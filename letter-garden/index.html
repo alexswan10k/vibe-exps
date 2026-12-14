@@ -19,11 +19,11 @@ html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif;
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overflow-x:hidden}
 [hidden]{display:none!important}
-.screen{display:none;min-height:100vh;padding:12px 16px 28px}
+.screen{display:none;min-height:100vh;min-height:100dvh;padding:12px 16px 28px}
 .screen.on{display:block}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 .bar h2{margin:0;font-size:1.7rem;flex:1;text-align:center}
-.btn{font:inherit;font-size:1.3rem;font-weight:bold;color:var(--ink);background:var(--card);border:0;border-radius:24px;padding:12px 20px;min-height:64px;box-shadow:0 6px 0 var(--shadow);cursor:pointer}
+.btn{font:inherit;font-size:1.3rem;font-weight:bold;color:var(--ink);background:var(--card);border:0;border-radius:24px;padding:12px 20px;min-height:72px;box-shadow:0 6px 0 var(--shadow);cursor:pointer}
 .btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--shadow)}
 .btn.round{width:72px;min-width:72px;padding:0;font-size:2rem}
 .btn.pulse{animation:pulse .6s infinite alternate}
@@ -85,6 +85,74 @@ body{background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Comic San
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
 @keyframes grow{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
 .grow span{animation:grow .6s ease-out}
+
+/* Zoo: header stays put, the 26-letter grid scrolls inside its own box when short */
+#zoo.on{display:flex;flex-direction:column;height:100vh;height:100dvh}
+#zoo .zoo-grid{flex:1 1 auto;min-height:0;min-width:0;width:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px}
+html,body{overflow-x:hidden}
+
+/* Short screens: compact the farm/trace stack (targets stay >= 72px) */
+@media (max-height:900px){
+  .screen{padding-bottom:16px}
+  .pic{width:min(168px,44vh);height:min(168px,44vh);font-size:6rem}
+  .strip{min-height:48px;margin-top:8px;font-size:2.2rem}
+  .slots{margin:8px 0}
+  .slot{height:clamp(80px,14vh,104px);width:clamp(72px,15vw,104px)}
+  .tray{margin:10px auto;gap:10px}
+  .tile{width:clamp(74px,12vh,98px);height:clamp(74px,12vh,98px);font-size:3rem}
+  .grow{margin-top:12px;font-size:1.6rem;min-height:36px}
+}
+/* Narrow phones: rooms in one row; farm picture and slots shrink, tiles stay >= 72px */
+@media (max-width:640px){
+  .logo{font-size:2.1rem;margin:.15em 0 0}
+  .sub{font-size:1.05rem;margin:.15em 0 .6em}
+  .rooms{grid-template-columns:repeat(3,1fr);gap:10px}
+  .room{padding:14px 6px;font-size:1.2rem;border-radius:28px}
+  .room .em{font-size:2.5rem}
+  .book{margin-top:14px}
+  #sticker-row{font-size:1.4rem;min-height:2rem}
+  .zoo-grid{grid-template-columns:repeat(auto-fill,minmax(106px,1fr))}
+  .lt{min-height:122px}
+  .lt .big{font-size:2.8rem}
+  #farm .pic{width:min(112px,32vw);height:min(112px,32vw);font-size:4.2rem;border-radius:30px}
+  #farm .strip{min-height:38px;font-size:1.9rem;margin-top:6px}
+  #farm .slots{margin:6px 0}
+  #farm .slot{height:74px;width:72px;font-size:3rem}
+  #farm .tray{margin:8px auto;gap:8px}
+  #farm .tile{width:74px;height:74px;font-size:2.8rem}
+  #farm .grow{margin-top:8px;font-size:1.35rem;min-height:30px}
+  #farm .met{display:none}
+  #farm .lvl{font-size:1rem;margin-bottom:4px}
+}
+/* Short landscape: farm becomes picture-left / play-right so all controls fit */
+@media (orientation:landscape) and (max-height:500px){
+  .screen{padding:8px 16px 8px}
+  .logo{font-size:1.8rem;margin:0}
+  .sub{font-size:1rem;margin:.1em 0 .4em}
+  .rooms{grid-template-columns:repeat(3,1fr);gap:12px}
+  .room{padding:10px 6px;font-size:1.15rem}
+  .room .em{font-size:2.1rem}
+  .book{margin-top:10px}
+  .book h3{margin-bottom:2px}
+  #sticker-row{font-size:1.3rem;min-height:1.8rem}
+  .bar{margin-bottom:4px}
+  .bar h2{font-size:1.35rem}
+  #farm.on{display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto;grid-template-areas:"bar bar" "pic lvl" "pic strip" "pic slots" "tray tray" "actions actions";column-gap:12px;row-gap:2px;align-content:start}
+  #farm .bar{grid-area:bar;margin-bottom:0}
+  #farm .lvl{grid-area:lvl;margin:0;font-size:1rem;align-self:center}
+  #farm .pic{grid-area:pic;width:104px;height:104px;font-size:3.6rem;border-radius:28px;align-self:start;justify-self:center;margin:0}
+  #farm .strip{grid-area:strip;margin:0;min-height:32px;font-size:1.9rem;align-self:center}
+  #farm .slots{grid-area:slots;margin:0;align-self:center}
+  #farm .slot{width:clamp(72px,14vw,92px);height:72px;font-size:2.8rem}
+  #farm .tray{grid-area:tray;margin:0;gap:8px}
+  #farm .tile{width:74px;height:74px;font-size:2.8rem}
+  #farm .actions{grid-area:actions}
+  #farm .grow{grid-area:pic;align-self:end;justify-self:center;margin:0;font-size:1.25rem;min-height:26px;max-width:150px}
+  #farm .met{display:none}
+  #trace-canvas{width:min(44vh,88vw);height:min(44vh,88vw)}
+  .tcenter{gap:8px}
+  #trace .met{display:none}
+}
 </style>
 </head>
 <body>

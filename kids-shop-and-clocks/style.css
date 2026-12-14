@@ -266,6 +266,58 @@ button:focus-visible{outline:4px solid #0f172a;outline-offset:2px}
   .coin-area .takeback-btn{flex:0 1 auto}
   .stack-empty{display:none}
 }
+/* Short landscape (e.g. 667x375 phones): prompt becomes a left rail, play area beside it.
+   Every target stays >=72px; shelf/list/basket compact into two columns. */
+@media (orientation:landscape) and (max-height:520px){
+  .app-shell{padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+  .home-view{gap:8px}
+  .home-hero{font-size:40px}
+  .home-grid{grid-template-columns:1fr 1fr;max-width:900px}
+  .home-big-card{min-height:132px;padding:10px}
+  .home-card-art{font-size:52px}
+  .home-card-name{font-size:1.5rem}
+  .home-foot{display:none}
+  .game-view{display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:8px}
+  .prompt-stage{flex-direction:column;align-items:stretch;gap:8px;min-height:0}
+  .mascot-btn{width:100%;min-width:72px;height:72px;min-height:72px;font-size:36px}
+  .prompt-card{min-height:72px;flex-wrap:wrap;padding:6px 10px}
+  .prompt-visual{font-size:30px}
+  .prompt-visual .pnum{min-width:48px;height:48px;font-size:26px}
+  #prompt-parent-hint{display:none!important}
+  .play-stage{min-height:0}
+  .shop-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"list next" "shelf basket";gap:8px;padding-bottom:48px}
+  .shop-layout .list-card{grid-area:list;padding:6px 8px}
+  .list-chip{width:56px;height:56px;font-size:32px}
+  .list-lab{font-size:.8rem}
+  .shop-layout .shelf{grid-area:shelf;grid-template-rows:repeat(2,minmax(72px,1fr));gap:6px}
+  .toy-card{min-height:72px;padding:3px 4px;gap:0}
+  .toy-card .toy-emoji{font-size:32px}
+  .toy-card .price-tag{font-size:17px;padding:0 8px;line-height:1.2}
+  .dots{min-height:9px}
+  .dots i{width:8px;height:8px}
+  .shop-layout .basket-panel{grid-area:basket;padding:6px 8px}
+  .basket-row{flex-direction:column;gap:6px}
+  .basket-total{order:-1}
+  .basket-slot{min-height:72px;font-size:26px}
+  .basket-total{min-width:0}
+  .eq-total{font-size:22px;padding:2px 8px}
+  .budget-bar{min-width:0;height:14px}
+  .shop-layout .shop-next-row{grid-area:next}
+  .shop-next-row .big-action-btn{min-height:72px;font-size:1.05rem;padding:8px 10px}
+  .till-layout{gap:6px;padding-bottom:52px}
+  .scan-row{padding:4px 8px}
+  .keeper-face{font-size:36px}
+  .scan-item{font-size:22px}
+  .num-card{min-height:72px;padding:4px 10px}
+  .num-card .num-big{font-size:30px}
+  .progress-bar{height:18px;border-width:2px}
+  .coin-btn{min-height:72px}
+  .clock-set-layout{flex-direction:row;align-items:flex-start;gap:10px}
+  .big-clock,.big-clock.has-minutes{width:min(34vh,150px)}
+  .clock-controls{flex:1 1 auto;min-width:0;gap:6px}
+  .minute-zone-btn{min-height:72px}
+  .check-btn{min-height:72px}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .hint-pulse{outline:5px solid #f59e0b}

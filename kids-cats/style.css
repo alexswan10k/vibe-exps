@@ -352,6 +352,10 @@ svg { display: block; }
   #screen-feelings .feel-choices { flex-direction: column; }
   #screen-feelings .feel-responses { flex-direction: column; }
   #screen-feelings .resp-card { min-height: 72px; flex-direction: row; }
+  #screen-feelings .feel-choices { flex-direction: row; }
+  #screen-feelings .feel-card { overflow: hidden; }
+  #screen-feelings .feel-card .feel-cat { flex: 1 1 auto; min-height: 0; width: auto; max-width: 100%; display: flex; align-items: center; justify-content: center; }
+  #screen-feelings .feel-card .feel-cat svg { height: 100%; width: auto; max-width: 100%; max-height: 100%; }
   #screen-count .hint-row { grid-area: hint; }
   #screen-count .count-stage { grid-area: stage; }
   #screen-count .count-choices { grid-area: choices; flex-direction: column; padding-top: 0; }

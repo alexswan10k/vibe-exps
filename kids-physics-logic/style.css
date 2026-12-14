@@ -292,6 +292,28 @@ button:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
   .hint-bubble-sort .hint-mascot { font-size: 34px; }
   .pattern-slot { width: 72px; height: 72px; min-width: 72px; min-height: 72px; font-size: 36px; }
 }
+/* very short landscape: controls wrap 2-across in the side column (targets stay >= 72px) */
+@media (orientation: landscape) and (max-height: 460px) {
+  #screen-ramp.active, #screen-seesaw.active {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  #screen-ramp .controls, #screen-seesaw .controls {
+    flex-direction: row; flex-wrap: wrap; gap: 6px; align-content: space-between; position: relative;
+  }
+  .hint-mascot { font-size: 30px; }
+  .hint-row { padding: 2px 4px 0; }
+  .screen { padding-bottom: 4px; }
+  .slope-art { max-width: 84px; }
+  #screen-ramp .controls .choice-btn, #screen-ramp .controls .go-btn,
+  #screen-seesaw .controls .choice-btn, #screen-seesaw .controls .go-btn {
+    flex: 1 1 44%; width: auto; min-height: 72px;
+  }
+  #screen-ramp .again-btn, #screen-seesaw .again-btn {
+    position: absolute; top: 6px; right: 6px; z-index: 3;
+    width: 72px; min-width: 72px; min-height: 72px; flex: 0 0 72px;
+  }
+  .controls { padding-top: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   .mascot, .go-btn, .again-btn, .predict-card, .down-arrow, .bin-slot .floater, .pattern-slot.gap {
     animation: none !important;

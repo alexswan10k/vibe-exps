@@ -24,7 +24,9 @@ body {
 }
 
 #game-container {
+    box-sizing: border-box;
     height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -118,8 +120,10 @@ body {
     position: absolute;
     top: -15px;
     right: -15px;
-    width: 60px;
-    height: 60px;
+    width: 72px;
+    height: 72px;
+    min-width: 72px;
+    min-height: 72px;
     border-radius: 50%;
     background: var(--secondary-color);
     border: none;
@@ -423,4 +427,28 @@ body {
     100% {
         transform: scale(1) rotate(360deg);
     }
+}
+/* ---------- short viewports: compact spacing, keep every target >= 72px ---------- */
+@media (max-height: 700px) {
+    #game-container { padding: 12px; }
+    .target-section { margin-bottom: 16px; }
+    #speak-target-btn { padding: 16px 20px; }
+    #target-word { font-size: clamp(2.2rem, 9vh, 3rem); }
+    .options-grid { gap: 10px; }
+    .option-card { padding: 10px; }
+    .lucide-icon { width: 48px; height: 48px; }
+    .action-bar { height: auto; min-height: 72px; margin-top: 10px; }
+}
+@media (max-height: 450px) {
+    #game-container { padding: 8px 12px; }
+    .target-section { margin-bottom: 10px; max-width: min(400px, 92vw); }
+    #speak-target-btn { padding: 10px 16px; }
+    #target-word { font-size: 2rem; }
+    .label-text { margin-bottom: 4px; }
+    .options-grid { max-width: 280px; gap: 8px; }
+    .action-bar { margin-top: 8px; }
+    .btn-story { padding: 12px 24px; font-size: 1.25rem; }
+}
+@media (max-width: 480px) {
+    #clue-btn { right: -4px; top: -12px; }
 }
