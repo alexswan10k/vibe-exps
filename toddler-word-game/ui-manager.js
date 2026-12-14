@@ -108,7 +108,7 @@ class UIManager {
 
         // Initialize Lucide Icons
         if (window.lucide) {
-            window.lucide.createIcons();
+            window.lucide.createIcons({ icons: window.lucide.icons, nameAttr: 'data-lucide' });
         }
     }
 

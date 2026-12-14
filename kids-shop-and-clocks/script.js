@@ -3,6 +3,15 @@
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  /* Safari <=10: SVG elements may lack Element.closest; walk parents instead. */
+  function closestUp(el, sel) {
+    while (el && el.nodeType === 1) {
+      var matches = el.matches || el.webkitMatchesSelector;
+      if (matches && matches.call(el, sel)) return el;
+      el = el.parentNode;
+    }
+    return null;
+  }
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------------- storage (guarded) ---------------- */
@@ -84,9 +93,11 @@
   function gentleSound() { tone(392, 0.16, 'sine', 0, 0.08); tone(440, 0.16, 'sine', 0.1, 0.06); }
   function successSound() { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.22, 'triangle', i * 0.11, 0.14); }); }
 
-  document.addEventListener('pointerdown', function () {
+  function unlockOnGesture() {
     if (!S.unlocked) { S.unlocked = true; ensureAudio(); }
-  }, { once: false });
+  }
+  document.addEventListener('pointerdown', unlockOnGesture);
+  document.addEventListener('touchstart', unlockOnGesture);
 
   /* ---------------- speech (guarded, only after first tap) ---------------- */
   function speak(text) {
@@ -962,7 +973,7 @@
   $('#game-mascot-btn').addEventListener('click', repeatClue);
   function repeatClue(ev) {
     popSound();
-    var hintEl = (ev && ev.target && ev.target.closest) ? ev.target.closest('#prompt-parent-hint') : null;
+    var hintEl = (ev && ev.target) ? closestUp(ev.target, '#prompt-parent-hint') : null;
     if (hintEl && cleanText(hintEl.textContent)) {
       speak(cleanText(hintEl.textContent));
     } else if (S.lastSpeech) {
@@ -976,15 +987,14 @@
      controls ([data-action]) keep their primary action and speak via it. */
   document.addEventListener('click', function (ev) {
     var t = ev.target;
-    if (!t.closest) return;
-    if (t.closest('[data-action]')) return;
-    if (t.closest('#prompt-card') || t.closest('#game-mascot-btn')) return;
-    var el = t.closest('.speakable');
+    if (closestUp(t, '[data-action]')) return;
+    if (closestUp(t, '#prompt-card') || closestUp(t, '#game-mascot-btn')) return;
+    var el = closestUp(t, '.speakable');
     if (el) speakElement(el);
   });
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Enter' && ev.key !== ' ') return;
-    var el = (ev.target && ev.target.closest) ? ev.target.closest('[data-speak-key]') : null;
+    var el = (ev.target) ? closestUp(ev.target, '[data-speak-key]') : null;
     if (!el) return;
     ev.preventDefault();
     if (!S.unlocked) { S.unlocked = true; ensureAudio(); }
@@ -993,14 +1003,14 @@
 
   document.addEventListener('click', function (ev) {
     var t = ev.target;
-    var hit = t.closest ? t.closest('[data-hour-hit]') : null;
+    var hit = closestUp(t, '[data-hour-hit]');
     if (hit && S.screen === 'game' && S.clock.mode === 'set' && !S.clock.done) {
       var hh = parseInt(hit.getAttribute('data-hour-hit'), 10);
       S.clock.setHour = hh; popSound();
       renderClockSet('Hour ' + hh + '. The short blue hand points at ' + hh + '.');
       return;
     }
-    var btn = t.closest ? t.closest('[data-action]') : null;
+    var btn = closestUp(t, '[data-action]');
     if (!btn) return;
     var action = btn.getAttribute('data-action');
     if (action === 'toy') {
@@ -1087,13 +1097,16 @@
     $('#parents-sound').textContent = '🔔 Sound: ' + (S.sound ? 'on' : 'off');
     $('#parents-speech').textContent = '🗣️ Talking: ' + (S.speech ? 'on' : 'off');
   }
-  parentsBtn.addEventListener('pointerdown', function () {
+  function startParentsHold() {
+    if (holdTimer) { window.clearTimeout(holdTimer); holdTimer = null; }
     holdTimer = window.setTimeout(function () {
       refreshParentsLabels();
       parentsPanel.classList.remove('hidden');
     }, 1000);
-  });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (evt) {
+  }
+  parentsBtn.addEventListener('pointerdown', startParentsHold);
+  parentsBtn.addEventListener('touchstart', startParentsHold);
+  ['pointerup', 'pointerleave', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (evt) {
     parentsBtn.addEventListener(evt, function () {
       if (holdTimer) { window.clearTimeout(holdTimer); holdTimer = null; }
     });

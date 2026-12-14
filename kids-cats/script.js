@@ -5,6 +5,9 @@
    Speech: speechSynthesis clues when available; fully playable silently. */
 
 const $ = (s, r) => (r || document).querySelector(s);
+if (typeof Element !== "undefined" && Element.prototype && !Element.prototype.remove) {
+  Element.prototype.remove = function () { if (this.parentNode) this.parentNode.removeChild(this); };
+}
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const prefersReduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -67,10 +70,15 @@ function initAudio() {
     state.audioCreated = true;
   } catch (e) { /* audio is optional */ }
 }
-document.addEventListener("pointerdown", () => {
+function unlockAudioOnGesture() {
   initAudio();
   if (actx && actx.state === "suspended") { try { actx.resume(); } catch (e) {} }
-}, { passive: true });
+}
+if (document.addEventListener) {
+  document.addEventListener("pointerdown", unlockAudioOnGesture, { passive: true });
+  // Safari <13 has no Pointer Events: touchstart drives the same unlock.
+  document.addEventListener("touchstart", unlockAudioOnGesture, { passive: true });
+}
 
 function tone(freqA, freqB, dur, type, vol, when) {
   if (!actx || state.muted) return;
@@ -494,12 +502,14 @@ let parentTimer = null, parentLongFired = false;
 const parentBtn = $("#parentBtn");
 function openParent() { $("#parentPanel").hidden = false; syncParentButtons(); }
 function closeParent() { const p = $("#parentPanel"); if (p) p.hidden = true; }
-parentBtn.addEventListener("pointerdown", () => {
+function startParentHold() {
   parentLongFired = false;
   clearTimeout(parentTimer);
   parentTimer = setTimeout(() => { parentLongFired = true; openParent(); tone(660, 990, 0.15, "triangle", 0.2); }, 1100);
-});
-["pointerup", "pointerleave", "pointercancel"].forEach(ev => parentBtn.addEventListener(ev, () => clearTimeout(parentTimer)));
+}
+parentBtn.addEventListener("pointerdown", startParentHold);
+parentBtn.addEventListener("touchstart", startParentHold);
+["pointerup", "pointerleave", "pointercancel", "touchend", "touchcancel"].forEach(ev => parentBtn.addEventListener(ev, () => clearTimeout(parentTimer)));
 parentBtn.addEventListener("contextmenu", e => e.preventDefault());
 parentBtn.addEventListener("click", () => {
   if (parentLongFired) { parentLongFired = false; return; }
@@ -636,7 +646,7 @@ function careResume() {
   speak(NEEDS[C.need].say);
   armIdleHint(() => { const b = $(".care-card[data-need=\"" + C.need + "\"]"); pulseHint(b, true); });
 }
-async function careAnimateAction(needId) {
+function careAnimateAction(needId) {
   const n = NEEDS[needId];
   careSetCat(n.mood === "normal" ? "happy" : n.mood, n.cls);
   if (needId === "food") sfx.munch();
@@ -646,27 +656,30 @@ async function careAnimateAction(needId) {
   else if (needId === "sleep") sfx.snore();
   else if (needId === "outside") sfx.chirp();
   careFx(n.fx, needId === "sleep" ? 4 : 7);
-  await wait(prefersReduced ? 160 : 1700);
-  careSetCat("happy", "");
-  careFx("hearts", 4);
+  return wait(prefersReduced ? 160 : 1700).then(() => {
+    careSetCat("happy", "");
+    careFx("hearts", 4);
+  });
 }
-async function careCompleteNeed(needId) {
+function careCompleteNeed(needId) {
   const C = state.care;
   C.busy = true;
   clearPulses($("#screen-care"));
-  await careAnimateAction(needId);
-  state.hearts++; C.completed++;
-  updateHearts(); saveProgress();
-  sfx.correct();
-  const praise = {
-    food: "Yum yum! Full tummy!", drink: "Glug glug! Nice drink!",
-    groom: "Purrrr! So soft and shiny!", play: "Wheee! Great playing!",
-    sleep: "Cosy nap time. Shhh...", outside: "Stretch! Fresh air!"
-  }[needId] || "Lovely!";
-  speak(praise + " Look what the cat wants next!");
-  await wait(prefersReduced ? 60 : 700);
-  C.busy = false;
-  careNextRound();
+  return careAnimateAction(needId).then(() => {
+    state.hearts++; C.completed++;
+    updateHearts(); saveProgress();
+    sfx.correct();
+    const praise = {
+      food: "Yum yum! Full tummy!", drink: "Glug glug! Nice drink!",
+      groom: "Purrrr! So soft and shiny!", play: "Wheee! Great playing!",
+      sleep: "Cosy nap time. Shhh...", outside: "Stretch! Fresh air!"
+    }[needId] || "Lovely!";
+    speak(praise + " Look what the cat wants next!");
+    return wait(prefersReduced ? 60 : 700);
+  }).then(() => {
+    C.busy = false;
+    careNextRound();
+  });
 }
 function careNextRound() {
   const C = state.care;
@@ -726,7 +739,7 @@ function renderScoopDots() {
     }
   });
 }
-$("#scoopBtn").addEventListener("click", async () => {
+$("#scoopBtn").addEventListener("click", () => {
   const C = state.care;
   if (C.busy || C.phase !== "scoop") return;
   C.busy = true;
@@ -738,18 +751,19 @@ $("#scoopBtn").addEventListener("click", async () => {
   bowlLevel(C.scoopsDone / C.scoopsNeeded);
   speak(NUMWORDS[C.scoopsDone] + "!");
   wiggle($("#scoopBtn"));
-  await wait(prefersReduced ? 60 : 450);
-  C.busy = false;
-  if (C.scoopsDone >= C.scoopsNeeded) {
-    pulseHint($("#scoopBtn"), false);
-    $("#scoopBar").hidden = true;
-    C.phase = "choose";
-    speak("Full bowl! Here you go!");
-    careCompleteNeed("food");
-  } else {
-    pulseHint($("#scoopBtn"), true);
-    armIdleHint(() => pulseHint($("#scoopBtn"), true));
-  }
+  wait(prefersReduced ? 60 : 450).then(() => {
+    C.busy = false;
+    if (C.scoopsDone >= C.scoopsNeeded) {
+      pulseHint($("#scoopBtn"), false);
+      $("#scoopBar").hidden = true;
+      C.phase = "choose";
+      speak("Full bowl! Here you go!");
+      careCompleteNeed("food");
+    } else {
+      pulseHint($("#scoopBtn"), true);
+      armIdleHint(() => pulseHint($("#scoopBtn"), true));
+    }
+  });
 });
 
 /* morning routine: wake -> breakfast -> play -> nap, tapped in order */
@@ -795,7 +809,7 @@ function carePresentRoutineStep(announce) {
   else speak(step.say);
   armIdleHint(() => { const b = $(".care-card[data-step=\"" + step.id + "\"]"); pulseHint(b, true); });
 }
-async function careHandleRoutine(stepId, btn) {
+function careHandleRoutine(stepId, btn) {
   const C = state.care;
   if (C.busy || C.phase !== "routine") return;
   const step = ROUTINE[C.routineStep];
@@ -813,6 +827,7 @@ async function careHandleRoutine(stepId, btn) {
   clearPulses($("#screen-care"));
   C.busy = true;
   sfx.correct();
+  let actDone;
   if (step.act) {
     const n = NEEDS[step.act];
     careSetCat(step.mood, step.cls);
@@ -820,33 +835,36 @@ async function careHandleRoutine(stepId, btn) {
     else if (step.act === "play") sfx.playWhoosh();
     else if (step.act === "sleep") sfx.snore();
     careFx(step.fx, 5);
-    await wait(prefersReduced ? 120 : 1100);
+    actDone = wait(prefersReduced ? 120 : 1100);
   } else {
     careSetCat("happy", "");
     careFx("sparkles", 5);
     sfx.chirp();
-    await wait(prefersReduced ? 80 : 700);
+    actDone = wait(prefersReduced ? 80 : 700);
   }
-  speak(step.doneSay);
-  state.hearts++;
-  updateHearts(); saveProgress();
-  C.routineStep++;
-  await wait(prefersReduced ? 40 : 450);
-  if (C.routineStep >= ROUTINE.length) {
-    C.completed++;
-    C.routineStep = -1;
-    C.phase = "choose";
-    C.queueIdx++;
-    C.need = NEED_ORDER[C.queueIdx % NEED_ORDER.length];
-    renderCareCards();
-    speak("Morning all done! Look what the cat wants next!");
-    await wait(prefersReduced ? 60 : 600);
-    C.busy = false;
-    carePresentNeed();
-  } else {
+  return actDone.then(() => {
+    speak(step.doneSay);
+    state.hearts++;
+    updateHearts(); saveProgress();
+    C.routineStep++;
+    return wait(prefersReduced ? 40 : 450);
+  }).then(() => {
+    if (C.routineStep >= ROUTINE.length) {
+      C.completed++;
+      C.routineStep = -1;
+      C.phase = "choose";
+      C.queueIdx++;
+      C.need = NEED_ORDER[C.queueIdx % NEED_ORDER.length];
+      renderCareCards();
+      speak("Morning all done! Look what the cat wants next!");
+      return wait(prefersReduced ? 60 : 600).then(() => {
+        C.busy = false;
+        carePresentNeed();
+      });
+    }
     C.busy = false;
     carePresentRoutineStep(true);
-  }
+  });
 }
 
 /* ================================================================
@@ -934,7 +952,7 @@ function feelStartRound(announce) {
     armIdleHint(() => { const b = $(".resp-card[data-correct=\"1\"]"); pulseHint(b, true); });
   }
 }
-async function feelFinishRound(praiseSay) {
+function feelFinishRound(praiseSay) {
   const F = state.feelings;
   F.busy = true;
   clearPulses($("#screen-feelings"));
@@ -945,10 +963,11 @@ async function feelFinishRound(praiseSay) {
   setTimeout(() => sfx.celebrate(), 200);
   burstStars($("#feelStage"), 18);
   speak(praiseSay + " Tap the arrow to play again soon!");
-  await wait(prefersReduced ? 80 : 1500);
-  F.roundIdx++;
-  F.busy = false;
-  feelStartRound(true);
+  return wait(prefersReduced ? 80 : 1500).then(() => {
+    F.roundIdx++;
+    F.busy = false;
+    feelStartRound(true);
+  });
 }
 function feelHandlePick(f, btn) {
   const F = state.feelings;
@@ -1200,7 +1219,7 @@ function renderNumeralChoices(target) {
     wrap.appendChild(b);
   });
 }
-async function countFinishRound(praiseSay) {
+function countFinishRound(praiseSay) {
   const N = state.count;
   N.busy = true;
   clearPulses($("#screen-count"));
@@ -1212,9 +1231,10 @@ async function countFinishRound(praiseSay) {
   setTimeout(() => sfx.celebrate(), 200);
   burstStars($("#countStage"), 18);
   speak(praiseSay);
-  await wait(prefersReduced ? 80 : 1600);
-  N.busy = false;
-  countStartRound(true);
+  return wait(prefersReduced ? 80 : 1600).then(() => {
+    N.busy = false;
+    countStartRound(true);
+  });
 }
 function countHandleTap(i, btn) {
   const N = state.count;

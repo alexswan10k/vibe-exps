@@ -48,7 +48,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Comic San
 .lt .em{font-size:2.2rem;line-height:1.2}
 .lt.seen::after{content:"\2B50";position:absolute;top:4px;right:8px;font-size:1rem}
 
-.card-wrap{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.card-wrap{position:fixed;top: 0; right: 0; bottom: 0; left: 0; inset: 0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
 .card{background:var(--card);border-radius:40px;padding:22px;text-align:center;max-width:560px;width:100%;box-shadow:0 14px 0 var(--shadow)}
 .card .letters{font-size:5.5rem;font-weight:bold;line-height:1}
 .card .em{font-size:9rem;line-height:1.15}
@@ -58,18 +58,18 @@ body{background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Comic San
 .close-note{font-size:1.2rem;color:var(--muted);margin:10px 0 0}
 
 .lvl{text-align:center;color:var(--muted);font-size:1.2rem;margin:0 0 8px}
-.pic{width:min(230px,58vw);height:min(230px,58vw);margin:0 auto;border-radius:40px;background:var(--card);box-shadow:0 10px 0 var(--shadow);display:flex;align-items:center;justify-content:center;font-size:8rem;cursor:pointer}
+.pic{width: 230px; width:min(230px,58vw);height: 230px; height:min(230px,58vw);margin:0 auto;border:0;font-family:inherit;border-radius:40px;background:var(--card);box-shadow:0 10px 0 var(--shadow);display:flex;align-items:center;justify-content:center;font-size:8rem;cursor:pointer}
 .pic:active{transform:translateY(4px)}
 .strip{display:flex;justify-content:center;gap:10px;margin:12px 0 0;min-height:64px;font-size:2.6rem;font-weight:bold}
 .strip span{opacity:.45;transition:all .15s}
 .strip span.lit{opacity:1;color:#e76f51;transform:scale(1.3)}
 .slots{display:flex;justify-content:center;gap:12px;margin:10px 0}
-.slot{width:clamp(70px,15vw,108px);height:clamp(88px,19vw,126px);border-radius:24px;border:4px dashed var(--muted);background:transparent;font:inherit;font-size:4rem;font-weight:bold;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.slot{width: 89px; width:clamp(70px,15vw,108px);height: 107px; height:clamp(88px,19vw,126px);border-radius:24px;border:4px dashed var(--muted);background:transparent;font:inherit;font-size:4rem;font-weight:bold;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .slot.full{border:0;background:var(--card);box-shadow:0 6px 0 var(--shadow)}
 .slot.ok{background:var(--good);color:#fff;border:0}
 .slot.bad{animation:shake .4s}
 .tray{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:14px auto;max-width:720px}
-.tile{width:clamp(74px,16vw,110px);height:clamp(74px,16vw,110px);border-radius:26px;border:0;background:var(--gold);box-shadow:0 7px 0 #d4a017;font:inherit;font-size:3.6rem;font-weight:bold;color:#2d2a32;cursor:pointer;padding:0}
+.tile{width: 92px; width:clamp(74px,16vw,110px);height: 92px; height:clamp(74px,16vw,110px);border-radius:26px;border:0;background:var(--gold);box-shadow:0 7px 0 #d4a017;font:inherit;font-size:3.6rem;font-weight:bold;color:#2d2a32;cursor:pointer;padding:0}
 .tile:active{transform:translateY(4px);box-shadow:0 3px 0 #d4a017}
 .tile.gone{visibility:hidden}
 .tile.hint{animation:pulse .5s infinite alternate;outline:6px solid #fff}
@@ -77,7 +77,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Comic San
 .grow{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;font-size:2rem;margin:22px auto 0;min-height:44px;max-width:820px}
 
 .tcenter{display:flex;flex-direction:column;align-items:center;gap:14px}
-#trace-canvas{width:min(88vw,60vh);height:min(88vw,60vh);background:var(--card);border-radius:36px;box-shadow:0 10px 0 var(--shadow);touch-action:none;cursor:crosshair}
+#trace-canvas{width: 88vw; width:min(88vw,60vh);height: 88vw; height:min(88vw,60vh);background:var(--card);border-radius:36px;box-shadow:0 10px 0 var(--shadow);touch-action:none;cursor:crosshair}
 
 .burst{position:fixed;top:42%;font-size:2.6rem;pointer-events:none;z-index:50;animation:fly 1.6s ease-out forwards}
 @keyframes fly{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),-40vh) scale(1.3);opacity:0}}
@@ -94,12 +94,12 @@ html,body{overflow-x:hidden}
 /* Short screens: compact the farm/trace stack (targets stay >= 72px) */
 @media (max-height:900px){
   .screen{padding-bottom:16px}
-  .pic{width:min(168px,44vh);height:min(168px,44vh);font-size:6rem}
+  .pic{width: 168px; width:min(168px,44vh);height: 168px; height:min(168px,44vh);font-size:6rem}
   .strip{min-height:48px;margin-top:8px;font-size:2.2rem}
   .slots{margin:8px 0}
-  .slot{height:clamp(80px,14vh,104px);width:clamp(72px,15vw,104px)}
+  .slot{height: 92px; height:clamp(80px,14vh,104px);width:clamp(72px,15vw,104px)}
   .tray{margin:10px auto;gap:10px}
-  .tile{width:clamp(74px,12vh,98px);height:clamp(74px,12vh,98px);font-size:3rem}
+  .tile{width: 86px; width:clamp(74px,12vh,98px);height: 86px; height:clamp(74px,12vh,98px);font-size:3rem}
   .grow{margin-top:12px;font-size:1.6rem;min-height:36px}
 }
 /* Short landscape tablets (<=760px tall, e.g. 1280x720, 1024x600): tighter farm/trace stack */
@@ -108,15 +108,15 @@ html,body{overflow-x:hidden}
   .bar{margin-bottom:4px}
   .bar h2{font-size:1.45rem}
   .lvl{margin-bottom:4px;font-size:1.05rem}
-  .pic{width:min(136px,20vh);height:min(136px,20vh);font-size:4.8rem}
+  .pic{width: 136px; width:min(136px,20vh);height: 136px; height:min(136px,20vh);font-size:4.8rem}
   .strip{min-height:38px;margin-top:6px;font-size:1.9rem}
   .slots{margin:6px 0}
   .slot{height:clamp(80px,13vh,96px)}
   .tray{margin:8px auto;gap:10px}
-  .tile{width:clamp(74px,11vh,90px);height:clamp(74px,11vh,90px);font-size:3rem}
+  .tile{width: 82px; width:clamp(74px,11vh,90px);height: 82px; height:clamp(74px,11vh,90px);font-size:3rem}
   .grow{margin-top:8px;font-size:1.25rem;min-height:28px}
   .met{margin-bottom:6px;font-size:1.05rem}
-  #trace-canvas{width:min(56vh,88vw);height:min(56vh,88vw)}
+  #trace-canvas{width: 56vh; width:min(56vh,88vw);height:min(56vh,88vw)}
 }
 /* Narrow phones: rooms in one row; farm picture and slots shrink, tiles stay >= 72px */
 @media (max-width:640px){
@@ -130,7 +130,7 @@ html,body{overflow-x:hidden}
   .zoo-grid{grid-template-columns:repeat(auto-fill,minmax(106px,1fr))}
   .lt{min-height:122px}
   .lt .big{font-size:2.8rem}
-  #farm .pic{width:min(112px,32vw);height:min(112px,32vw);font-size:4.2rem;border-radius:30px}
+  #farm .pic{width: 112px; width:min(112px,32vw);height: 112px; height:min(112px,32vw);font-size:4.2rem;border-radius:30px}
   #farm .strip{min-height:38px;font-size:1.9rem;margin-top:6px}
   #farm .slots{margin:6px 0}
   #farm .slot{height:74px;width:72px;font-size:3rem}
@@ -159,18 +159,25 @@ html,body{overflow-x:hidden}
   #farm .pic{grid-area:pic;width:104px;height:104px;font-size:3.6rem;border-radius:28px;align-self:start;justify-self:center;margin:0}
   #farm .strip{grid-area:strip;margin:0;min-height:32px;font-size:1.9rem;align-self:center}
   #farm .slots{grid-area:slots;margin:0;align-self:center}
-  #farm .slot{width:clamp(72px,14vw,92px);height:72px;font-size:2.8rem}
+  #farm .slot{width: 82px; width:clamp(72px,14vw,92px);height:72px;font-size:2.8rem}
   #farm .tray{grid-area:tray;margin:0;gap:8px}
   #farm .tile{width:74px;height:74px;font-size:2.8rem}
   #farm .actions{grid-area:actions}
   #farm .grow{grid-area:pic;align-self:end;justify-self:center;margin:0;font-size:1.25rem;min-height:26px;max-width:150px}
   #farm .met{display:none}
-  #trace-canvas{width:min(44vh,88vw);height:min(44vh,88vw)}
+  #trace-canvas{width: 44vh; width:min(44vh,88vw);height:min(44vh,88vw)}
   .tcenter{gap:8px}
   #trace .met{display:none}
 }
+/* Safari 10 fallback (html.legacy-gap): grids become wrapping flex, flex gaps become sibling margins. */
+html.legacy-gap .rooms,html.legacy-gap .zoo-grid{display:flex;flex-wrap:wrap;}
+html.legacy-gap .room{flex:1 1 30%;min-width:180px;}
+html.legacy-gap .lt{flex:1 1 118px;}
+html.legacy-gap .zoo-grid{flex-direction:row;}
+html.legacy-gap .bar>*+*,html.legacy-gap .strip>*+*,html.legacy-gap .slots>*+*,html.legacy-gap .tray>*+*,html.legacy-gap .actions>*+*{margin-left:10px;}
+html.legacy-gap .screen>*+*,html.legacy-gap .tcenter>*+*,html.legacy-gap .room>*+*,html.legacy-gap .card>*+*{margin-top:8px;}
 </style>
-</head>
+<script>if(!("gap" in document.documentElement.style)){document.documentElement.classList.add("legacy-gap");}</script></head>
 <body>
 
 <!-- Menu -->
@@ -215,7 +222,7 @@ html,body{overflow-x:hidden}
     <span class="stars">⭐ <span class="stars-count">0</span></span>
   </div>
   <p class="lvl" id="farm-level"></p>
-  <div class="pic" id="farm-pic" onclick="soundOut()" title="Tap to sound it out"></div>
+  <button type="button" class="pic" id="farm-pic" onclick="soundOut()" title="Tap to sound it out"></button>
   <div class="strip" id="strip"></div>
   <div class="slots" id="slots"></div>
   <div class="tray" id="tray"></div>
@@ -247,6 +254,9 @@ html,body{overflow-x:hidden}
 
 <script>
 const $ = s => document.querySelector(s);
+if (typeof Element !== 'undefined' && Element.prototype && !Element.prototype.remove) {
+  Element.prototype.remove = function () { if (this.parentNode) this.parentNode.removeChild(this); };
+}
 const $$ = s => Array.from(document.querySelectorAll(s));
 const ALPHA = 'abcdefghijklmnopqrstuvwxyz'.split('');
 
@@ -391,7 +401,9 @@ let cur = null, filled = [], wrongs = 0, busy = false, trayBtns = [];
 
 function distractors(word, n){
   const out = [];
-  const conf = [...new Set(word.split('').flatMap(l => (CONFUSE[l] || '').split('')))].filter(x => !word.includes(x));
+  const confSet = [];
+  word.split('').forEach(l => { (CONFUSE[l] || '').split('').forEach(c => { if (confSet.indexOf(c) < 0) confSet.push(c); }); });
+  const conf = confSet.filter(x => !word.includes(x));
   shuffle(conf).forEach(x => { if(out.length < n) out.push(x); });
   shuffle(ALPHA.slice()).forEach(x => { if(out.length < n && !word.includes(x) && !out.includes(x)) out.push(x); });
   return out;
@@ -575,12 +587,11 @@ function tp(e){
   return {x: (e.clientX - r.left) * N / r.width, y: (e.clientY - r.top) * N / r.height};
 }
 
-view.addEventListener('pointerdown', e => {
+function beginStroke(cx, cy){
   if(tBusy) return;
-  e.preventDefault();
-  view.setPointerCapture(e.pointerId);
   drawing = true;
-  last = tp(e);
+  const r = view.getBoundingClientRect();
+  last = {x: (cx - r.left) * N / r.width, y: (cy - r.top) * N / r.height};
   hue = (hue + 60) % 360;
   pctx.strokeStyle = 'hsl(' + hue + ' 75% 55%)';
   pctx.lineWidth = N * 0.12;
@@ -591,25 +602,53 @@ view.addEventListener('pointerdown', e => {
   pctx.lineTo(last.x + 0.01, last.y + 0.01);
   pctx.stroke();
   redraw();
-});
-view.addEventListener('pointermove', e => {
+}
+function moveStroke(cx, cy){
   if(!drawing) return;
-  e.preventDefault();
-  const p = tp(e);
+  const r = view.getBoundingClientRect();
+  const p = {x: (cx - r.left) * N / r.width, y: (cy - r.top) * N / r.height};
   pctx.beginPath();
   pctx.moveTo(last.x, last.y);
   pctx.lineTo(p.x, p.y);
   pctx.stroke();
   last = p;
   redraw();
-});
+}
 function endStroke(){
   if(!drawing) return;
   drawing = false;
   if(coverage() >= 0.5) win();
 }
-view.addEventListener('pointerup', endStroke);
-view.addEventListener('pointercancel', endStroke);
+if ('PointerEvent' in window) {
+  view.addEventListener('pointerdown', e => {
+    if(tBusy) return;
+    e.preventDefault();
+    try { view.setPointerCapture(e.pointerId); } catch(err) {}
+    beginStroke(e.clientX, e.clientY);
+  });
+  view.addEventListener('pointermove', e => { if(drawing){ e.preventDefault(); moveStroke(e.clientX, e.clientY); } });
+  view.addEventListener('pointerup', endStroke);
+  view.addEventListener('pointercancel', endStroke);
+} else {
+  // Safari <13 / iOS <=12: no Pointer Events — touch (and mouse) drive the trace.
+  view.addEventListener('touchstart', e => {
+    if(tBusy) return;
+    e.preventDefault();
+    const tch = e.changedTouches[0];
+    beginStroke(tch.clientX, tch.clientY);
+  }, {passive: false});
+  view.addEventListener('touchmove', e => {
+    if(!drawing) return;
+    e.preventDefault();
+    const tch = e.changedTouches[0];
+    moveStroke(tch.clientX, tch.clientY);
+  }, {passive: false});
+  view.addEventListener('touchend', endStroke);
+  view.addEventListener('touchcancel', endStroke);
+  view.addEventListener('mousedown', e => { e.preventDefault(); beginStroke(e.clientX, e.clientY); });
+  view.addEventListener('mousemove', e => { if(drawing) moveStroke(e.clientX, e.clientY); });
+  view.addEventListener('mouseup', endStroke);
+}
 
 // Share of the letter's pixels that have been painted over.
 function coverage(){

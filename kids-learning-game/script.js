@@ -5,6 +5,20 @@
 (function (global) {
     'use strict';
 
+    // Safari <=10: SVG elements may lack Element.closest, and tapping an
+    // inline-SVG icon inside a button must still find the button.
+    function closestUp(el, sel) {
+        while (el && el.nodeType === 1) {
+            var matches = el.matches || el.webkitMatchesSelector;
+            if (matches && matches.call(el, sel)) return el;
+            el = el.parentNode;
+        }
+        return null;
+    }
+    if (typeof Element !== 'undefined' && Element.prototype && !Element.prototype.remove) {
+        Element.prototype.remove = function () { if (this.parentNode) this.parentNode.removeChild(this); };
+    }
+
     const STAR_CAP = 5;
     const PROGRESS_KEY = 'kids_game_progress_v1';
     const GAME_IDS = ['colours', 'counting', 'animals', 'shapes', 'letters', 'patterns', 'oddone', 'calendar'];
@@ -232,7 +246,7 @@
             });
 
             this.els.homeGrid.addEventListener('click', function (event) {
-                const card = event.target.closest('.home-card');
+                const card = closestUp(event.target, '.home-card');
                 if (!card) return;
                 self.sound.unlock();
                 self.sound.playTap();
@@ -256,12 +270,12 @@
                 self.sound.unlock();
 
                 if (self.state.screen === 'calendar') {
-                    const calCell = event.target.closest('.calendar-cell');
+                    const calCell = closestUp(event.target, '.calendar-cell');
                     if (calCell) {
                         self._handleCalendarTap(calCell);
                         return;
                     }
-                    const calCard = event.target.closest('.choice-card');
+                    const calCard = closestUp(event.target, '.choice-card');
                     if (calCard) {
                         self._handleChoiceTap(calCard);
                     }
@@ -271,18 +285,18 @@
                 if (self.state.screen === 'counting') {
                     if (self.state.round &&
                         (self.state.round.kind === 'sum' || self.state.round.kind === 'multiply')) {
-                        const groupBox = event.target.closest('.group-box');
+                        const groupBox = closestUp(event.target, '.group-box');
                         if (groupBox) {
                             self._handleGroupBoxTap(groupBox);
                             return;
                         }
-                        const sumCard = event.target.closest('.choice-card');
+                        const sumCard = closestUp(event.target, '.choice-card');
                         if (sumCard) {
                             self._handleChoiceTap(sumCard);
                         }
                         return;
                     }
-                    const countBtn = event.target.closest('.count-item-btn');
+                    const countBtn = closestUp(event.target, '.count-item-btn');
                     if (countBtn) {
                         self._handleCountingTap(countBtn);
                     } else {
@@ -291,7 +305,7 @@
                     return;
                 }
 
-                const choiceCard = event.target.closest('.choice-card');
+                const choiceCard = closestUp(event.target, '.choice-card');
                 if (choiceCard) {
                     self._handleChoiceTap(choiceCard);
                 }

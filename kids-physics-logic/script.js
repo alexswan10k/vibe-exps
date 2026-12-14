@@ -3,6 +3,9 @@
    Sound: WebAudio synth created only after the first pointer tap. Speech: speechSynthesis clues. */
 
 const $ = (s, r) => (r || document).querySelector(s);
+if (typeof Element !== "undefined" && Element.prototype && !Element.prototype.remove) {
+  Element.prototype.remove = function () { if (this.parentNode) this.parentNode.removeChild(this); };
+}
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -36,10 +39,13 @@ function initAudio() {
     state.audioCreated = true;
   } catch (e) { /* audio is optional */ }
 }
-document.addEventListener("pointerdown", () => {
+function unlockAudioOnGesture() {
   initAudio();
   if (actx && actx.state === "suspended") { try { actx.resume(); } catch (e) {} }
-}, { passive: true });
+}
+document.addEventListener("pointerdown", unlockAudioOnGesture, { passive: true });
+// Safari <13 has no Pointer Events: touchstart drives the same unlock.
+document.addEventListener("touchstart", unlockAudioOnGesture, { passive: true });
 
 function tone(freqA, freqB, dur, type, vol, when) {
   if (!actx || state.muted) return;
@@ -269,7 +275,7 @@ $("#rampAgain").addEventListener("click", () => {
   speak("Pick a ramp! Then tap GO!");
   $$(".slope-btn").forEach(b => pulseHint(b, true));
 });
-$("#rampGo").addEventListener("click", async () => {
+$("#rampGo").addEventListener("click", () => {
   const R = state.ramp;
   if (R.busy) return;
   if (!R.ballAtTop) { rampResetBall(false); }
@@ -281,56 +287,57 @@ $("#rampGo").addEventListener("click", async () => {
   const start = rampTopBallPos();
   const groundBallY = RAMP.groundY - RAMP.ballR;
   let travelled = 0;
+  let endX = 0;
   sfx.whoosh(R.level);
-  // Phase 1: accelerate down the ramp.
-  await tween(prefersReduced ? 400 : L.rampMs, t => {
+  // Phase 1: accelerate down the ramp. Phase 2: jump (steep) or roll out.
+  tween(prefersReduced ? 400 : L.rampMs, t => {
     const e = Math.pow(t, 1.55);
     const x = start.x + (RAMP.bottomX - start.x) * e;
     const y = start.y + (groundBallY - start.y) * Math.pow(t, 1.1);
     ballPos(x, y, travelled * 2 + x * 0.4);
-  });
-  travelled += 260;
-  // Phase 2: jump (steep) or roll out with friction.
-  let endX;
-  if (L.flyDist > 0 && !prefersReduced) {
-    await tween(720, t => {
-      const x = RAMP.bottomX + L.flyDist * t;
-      const arc = Math.sin(t * Math.PI) * 105;
-      ballPos(x, groundBallY - arc, travelled * 2 + x * 0.4);
-    });
-    endX = RAMP.bottomX + L.flyDist + L.groundDist;
-    await tween(450, t => {
-      const x = RAMP.bottomX + L.flyDist + L.groundDist * (1 - Math.pow(1 - t, 2));
-      ballPos(x, groundBallY, travelled * 2 + x * 0.4);
-    });
-  } else {
+  }).then(() => {
+    travelled += 260;
+    if (L.flyDist > 0 && !prefersReduced) {
+      return tween(720, t => {
+        const x = RAMP.bottomX + L.flyDist * t;
+        const arc = Math.sin(t * Math.PI) * 105;
+        ballPos(x, groundBallY - arc, travelled * 2 + x * 0.4);
+      }).then(() => {
+        endX = RAMP.bottomX + L.flyDist + L.groundDist;
+        return tween(450, t => {
+          const x = RAMP.bottomX + L.flyDist + L.groundDist * (1 - Math.pow(1 - t, 2));
+          ballPos(x, groundBallY, travelled * 2 + x * 0.4);
+        });
+      });
+    }
     endX = RAMP.bottomX + L.groundDist + (L.flyDist || 0) * 0.55;
-    await tween(prefersReduced ? 350 : 780, t => {
+    return tween(prefersReduced ? 350 : 780, t => {
       const x = RAMP.bottomX + (endX - RAMP.bottomX) * (1 - Math.pow(1 - t, 2.1));
       ballPos(x, groundBallY, travelled * 2 + x * 0.4);
     });
-  }
-  R.ballAtTop = false;
-  R.busy = false;
-  rampMarkTried();
-  $("#rampAgain").style.visibility = "visible";
-  $$(".slope-btn").forEach(b => pulseHint(b, true));
-  const inBasket = endX >= 545 && endX <= 635;
-  if (inBasket) {
-    sfx.boing(); setTimeout(() => sfx.celebrate(), 180);
-    burstStars($("#screen-ramp .scene-wrap"), 20);
-    setBubble("rampHint", "⭐ 🏀 🎉", "Hoop! The ball reached the star!");
-    speak("Hoop! You reached the star! Try a different ramp!");
-  } else if (R.level === 3) {
-    sfx.boing();
-    burstStars($("#screen-ramp .scene-wrap"), 14);
-    setBubble("rampHint", "🚀 ✨", "Wheee! The steep ramp flew too far!");
-    speak("Wheee! Too fast! Too far! Try the middle ramp!");
-  } else {
-    sfx.thud();
-    setBubble("rampHint", "🐢 🎢", "Too slow! Try a steeper ramp!");
-    speak("Too slow! Try a steeper ramp!");
-  }
+  }).then(() => {
+    R.ballAtTop = false;
+    R.busy = false;
+    rampMarkTried();
+    $("#rampAgain").style.visibility = "visible";
+    $$(".slope-btn").forEach(b => pulseHint(b, true));
+    const inBasket = endX >= 545 && endX <= 635;
+    if (inBasket) {
+      sfx.boing(); setTimeout(() => sfx.celebrate(), 180);
+      burstStars($("#screen-ramp .scene-wrap"), 20);
+      setBubble("rampHint", "⭐ 🏀 🎉", "Hoop! The ball reached the star!");
+      speak("Hoop! You reached the star! Try a different ramp!");
+    } else if (R.level === 3) {
+      sfx.boing();
+      burstStars($("#screen-ramp .scene-wrap"), 14);
+      setBubble("rampHint", "🚀 ✨", "Wheee! The steep ramp flew too far!");
+      speak("Wheee! Too fast! Too far! Try the middle ramp!");
+    } else {
+      sfx.thud();
+      setBubble("rampHint", "🐢 🎢", "Too slow! Try a steeper ramp!");
+      speak("Too slow! Try a steeper ramp!");
+    }
+  });
 });
 
 /* ================================================================
@@ -375,9 +382,9 @@ function seesawAngleFor(blocks) {
   const diff = blocks - curChar().weight; // + : right (blocks) down
   return clamp(diff * 7.5, -21, 21);
 }
-async function seesawAnimateAngle(to, ms, bounce) {
+function seesawAnimateAngle(to, ms, bounce) {
   const from = state.seesaw.angle;
-  await tween(prefersReduced ? 200 : ms, t => {
+  return tween(prefersReduced ? 200 : ms, t => {
     const e = bounce && !prefersReduced ? easeOutBounce(t) : (1 - Math.pow(1 - t, 3));
     state.seesaw.angle = from + (to - from) * e;
     plankG.setAttribute("transform", `rotate(${state.seesaw.angle.toFixed(2)} 400 260)`);
@@ -407,50 +414,51 @@ function seesawResetRound(advanceChar) {
   seesawAnimateAngle(0, 450, true);
   pulseHint($("#blockAdd"), true); pulseHint($("#tipBtn"), false);
 }
-async function seesawAfterBlockChange() {
+function seesawAfterBlockChange() {
   const S = state.seesaw;
   if (S.tipped) { S.tipped = false; $("#balanceStar").setAttribute("opacity", "0"); }
   drawBlocks();
   seesawRefreshIdle(true);
-  await seesawAnimateAngle(seesawAngleFor(S.blocks), 520, true);
-  pulseHint($("#tipBtn"), S.blocks > 0);
-  pulseHint($("#blockAdd"), false);
+  return seesawAnimateAngle(seesawAngleFor(S.blocks), 520, true).then(() => {
+    pulseHint($("#tipBtn"), S.blocks > 0);
+    pulseHint($("#blockAdd"), false);
+  });
 }
-$("#blockAdd").addEventListener("click", async () => {
+$("#blockAdd").addEventListener("click", () => {
   const S = state.seesaw;
   if (S.busy) return;
   if (S.blocks >= 4) { wiggle($("#blockAdd")); sfx.gentle(); speak("Full! No more room."); return; }
   S.busy = true; sfx.pop();
   S.blocks++;
-  await seesawAfterBlockChange();
-  S.busy = false;
+  seesawAfterBlockChange().then(() => { S.busy = false; });
 });
-$("#blockRemove").addEventListener("click", async () => {
+$("#blockRemove").addEventListener("click", () => {
   const S = state.seesaw;
   if (S.busy) return;
   if (S.blocks <= 0) { wiggle($("#blockRemove")); sfx.gentle(); speak("No blocks to take away."); return; }
   S.busy = true; tone(700, 420, 0.14, "triangle", 0.2);
   S.blocks--;
-  await seesawAfterBlockChange();
-  S.busy = false;
+  seesawAfterBlockChange().then(() => { S.busy = false; });
 });
-$("#tipBtn").addEventListener("click", async () => {
+$("#tipBtn").addEventListener("click", () => {
   const S = state.seesaw;
   if (S.busy) return;
   const c = curChar();
   if (S.blocks === c.weight) {
     S.busy = true;
-    await seesawAnimateAngle(-4, 260, false);
-    await seesawAnimateAngle(3, 260, false);
-    await seesawAnimateAngle(0, 300, false);
-    $("#balanceStar").setAttribute("opacity", "1");
-    sfx.celebrate();
-    burstStars($("#screen-seesaw .scene-wrap"), 20);
-    setBubble("seesawHint", "⚖️ ⭐ 🎉", "Balanced! Just right!");
-    speak("Just right! Balanced! Great guessing!");
-    S.tipped = true; S.busy = false;
-    $("#seesawAgain").style.visibility = "visible";
-    pulseHint($("#seesawAgain"), true);
+    seesawAnimateAngle(-4, 260, false)
+      .then(() => seesawAnimateAngle(3, 260, false))
+      .then(() => seesawAnimateAngle(0, 300, false))
+      .then(() => {
+        $("#balanceStar").setAttribute("opacity", "1");
+        sfx.celebrate();
+        burstStars($("#screen-seesaw .scene-wrap"), 20);
+        setBubble("seesawHint", "⚖️ ⭐ 🎉", "Balanced! Just right!");
+        speak("Just right! Balanced! Great guessing!");
+        S.tipped = true; S.busy = false;
+        $("#seesawAgain").style.visibility = "visible";
+        pulseHint($("#seesawAgain"), true);
+      });
     return;
   }
   S.predicted = null;
@@ -465,7 +473,7 @@ $("#predictClose").addEventListener("click", () => {
   speak(seesawIntroText());
 });
 $$(".predict-card").forEach(card => {
-  card.addEventListener("click", async () => {
+  card.addEventListener("click", () => {
     const S = state.seesaw;
     if (S.busy || $("#predictPanel").hidden) return;
     const side = card.id === "predictLeft" ? "left" : "right";
@@ -476,7 +484,7 @@ $$(".predict-card").forEach(card => {
     const actual = S.blocks > c.weight ? "right" : "left";
     const target = seesawAngleFor(S.blocks);
     sfx.slide();
-    await seesawAnimateAngle(target, 750, true);
+    seesawAnimateAngle(target, 750, true).then(() => {
     $("#seesawAgain").style.visibility = "visible";
     pulseHint($("#seesawAgain"), true);
     if (side === actual) {
@@ -493,6 +501,7 @@ $$(".predict-card").forEach(card => {
       speak("Look! " + truth + " Tap again to try a new friend!");
     }
     S.busy = false;
+    });
   });
 });
 $("#seesawAgain").addEventListener("click", () => {
@@ -684,21 +693,23 @@ function sortFillSlot(binIdx, item) {
   slot.innerHTML = "";
   slot.appendChild(sp);
 }
-async function sortFlyToBin(binIdx) {
+function sortFlyToBin(binIdx) {
   const itemEl = $("#sortItem");
   const bin = $$(".bin-btn")[binIdx];
-  if (!itemEl || !bin || prefersReduced) return;
+  if (!itemEl || !bin || prefersReduced) return Promise.resolve();
   const a = itemEl.getBoundingClientRect(), b = bin.getBoundingClientRect();
   const dx = (b.left + b.width / 2) - (a.left + a.width / 2);
   const dy = (b.top + b.height * 0.35) - (a.top + a.height / 2);
+  let anim = null;
   try {
-    await itemEl.animate([
+    anim = itemEl.animate([
       { transform: "translate(0,0) scale(1)", opacity: 1 },
       { transform: `translate(${dx * 0.7}px,${dy * 0.5 - 30}px) scale(.8)`, opacity: 1, offset: 0.55 },
       { transform: `translate(${dx}px,${dy}px) scale(.45)`, opacity: 0.25 }
-    ], { duration: 480, easing: "cubic-bezier(.3,.7,.4,1)", fill: "forwards" }).finished;
+    ], { duration: 480, easing: "cubic-bezier(.3,.7,.4,1)", fill: "forwards" });
   } catch (e) {}
-  itemEl.style.visibility = "hidden";
+  const done = anim && anim.finished ? anim.finished.catch(() => {}) : Promise.resolve();
+  return done.then(() => { itemEl.style.visibility = "hidden"; });
 }
 function sortItemBack() {
   const itemEl = $("#sortItem");
@@ -717,12 +728,13 @@ function sortRoundComplete() {
   speak("Great sorting! Tap the big arrow for a new game!");
   pulseHint($("#sortNext"), true);
 }
-async function sortHandleBin(binIdx) {
+function sortHandleBin(binIdx) {
   const S = state.sort, round = curRound();
   if (S.busy || !S.item) return;
   const bin = $$(".bin-btn")[binIdx];
   const tappedKey = bin.dataset.key;
   $$(".bin-btn").forEach(b => pulseHint(b, false));
+  const waitMs = ms => new Promise(r => setTimeout(r, ms));
 
   /* ---- pattern rule ---- */
   if (round.id === "pattern") {
@@ -735,16 +747,17 @@ async function sortHandleBin(binIdx) {
       S.done++;
       sortStarsUpdate();
       speak("Yes! " + pair[0] + " comes next!");
-      await new Promise(r => setTimeout(r, prefersReduced ? 60 : 950));
-      S.busy = false;
-      if (S.done >= 3) { sortRoundComplete(); }
-      else { S.patternIndex = (S.patternIndex + 1 + Math.floor(Math.random() * 2)) % PATTERNS.length; sortRenderPattern(); }
+      waitMs(prefersReduced ? 60 : 950).then(() => {
+        S.busy = false;
+        if (S.done >= 3) { sortRoundComplete(); }
+        else { S.patternIndex = (S.patternIndex + 1 + Math.floor(Math.random() * 2)) % PATTERNS.length; sortRenderPattern(); }
+      });
     } else {
       sfx.gentle();
       wiggle(bin);
       const correctBin = $$(".bin-btn").find(b => b.dataset.key === pair[0]);
       pulseHint(correctBin, true);
-      setBubble("sortHint", round.hintPics, "Look! 🍎 🍌 🍎 🍌 — next is " + pair[0]);
+      setBubble("sortHint", round.hintPics, "Look! \u{1F34E} \u{1F34C} \u{1F34E} \u{1F34C} \u2014 next is " + pair[0]);
       speak("Look at the pattern! " + pair[0] + ", " + pair[1] + ", " + pair[0] + ", " + pair[1] + ". Next is " + pair[0] + "!");
       S.busy = false;
     }
@@ -755,51 +768,50 @@ async function sortHandleBin(binIdx) {
   S.busy = true;
   const item = S.item;
   const correct = tappedKey === item.cat;
-  await sortFlyToBin(binIdx);
-  sortFillSlot(binIdx, item);
-
-  if (correct) {
-    if (round.id === "float") {
-      if (item.cat === "float") { sfx.splash(); }
-      else { sfx.thud(); }
-    } else { sfx.correct(); }
-    if (round.id !== "float") { /* correct chime already */ }
-    const slot = bin.querySelector(".bin-slot");
-    if (slot) slot.classList.add("pop-in");
-    S.done++;
-    sortStarsUpdate();
-    if (round.id === "float") speak(item.cat === "float" ? `It floats! The ${item.name} floats!` : `It sinks! The ${item.name} sank to the bottom!`);
-    else speak("Yes! Great sorting!");
-    await new Promise(r => setTimeout(r, prefersReduced ? 80 : 750));
-    if (slot) slot.classList.remove("pop-in");
-    const el = $("#sortItem");
-    el.style.visibility = ""; el.style.transform = "";
-    S.busy = false;
-    if (S.done >= 3) { sortRoundComplete(); }
-    else { sortNextItem(); sortRenderItem(S.item); $("#sortItem").classList.remove("pop-in"); void $("#sortItem").offsetWidth; $("#sortItem").classList.add("pop-in"); }
-    return;
-  }
-
-  /* wrong bin — gentle: show the truth, then the item hops back */
-  sfx.gentle();
-  wiggle(bin);
-  if (round.id === "float" && tappedKey === "float" && item.cat === "sink") {
-    sfx.splash();
-    speak(`Splash! The ${item.name} sinks! Sinkers go on the shore!`);
-    setBubble("sortHint", "🪨 🏖️", "It sinks! Try the shore!");
-  } else if (round.id === "float" && item.cat === "float") {
-    speak(`The ${item.name} floats! Floaters go in the water!`);
-    setBubble("sortHint", "⛵ 🌊", "It floats! Try the water!");
-  } else {
-    speak("Try the other basket! " + round.hintText);
-  }
-  const correctBin = $$(".bin-btn").find(b => b.dataset.key === item.cat);
-  pulseHint(correctBin, true);
-  await new Promise(r => setTimeout(r, prefersReduced ? 80 : 900));
-  const slot = bin.querySelector(".bin-slot");
-  if (slot) slot.innerHTML = "";
-  sortItemBack();
-  S.busy = false;
+  sortFlyToBin(binIdx).then(() => {
+    sortFillSlot(binIdx, item);
+    if (correct) {
+      if (round.id === "float") {
+        if (item.cat === "float") { sfx.splash(); }
+        else { sfx.thud(); }
+      } else { sfx.correct(); }
+      const slot = bin.querySelector(".bin-slot");
+      if (slot) slot.classList.add("pop-in");
+      S.done++;
+      sortStarsUpdate();
+      if (round.id === "float") speak(item.cat === "float" ? `It floats! The ${item.name} floats!` : `It sinks! The ${item.name} sank to the bottom!`);
+      else speak("Yes! Great sorting!");
+      return waitMs(prefersReduced ? 80 : 750).then(() => {
+        if (slot) slot.classList.remove("pop-in");
+        const el = $("#sortItem");
+        el.style.visibility = ""; el.style.transform = "";
+        S.busy = false;
+        if (S.done >= 3) { sortRoundComplete(); }
+        else { sortNextItem(); sortRenderItem(S.item); $("#sortItem").classList.remove("pop-in"); void $("#sortItem").offsetWidth; $("#sortItem").classList.add("pop-in"); }
+      });
+    }
+    /* wrong bin — gentle: show the truth, then the item hops back */
+    sfx.gentle();
+    wiggle(bin);
+    if (round.id === "float" && tappedKey === "float" && item.cat === "sink") {
+      sfx.splash();
+      speak(`Splash! The ${item.name} sinks! Sinkers go on the shore!`);
+      setBubble("sortHint", "\u{1FAA8} \u{1F3D6}\uFE0F", "It sinks! Try the shore!");
+    } else if (round.id === "float" && item.cat === "float") {
+      speak(`The ${item.name} floats! Floaters go in the water!`);
+      setBubble("sortHint", "\u{26F5} \u{1F30A}", "It floats! Try the water!");
+    } else {
+      speak("Try the other basket! " + round.hintText);
+    }
+    const correctBin = $$(".bin-btn").find(b => b.dataset.key === item.cat);
+    pulseHint(correctBin, true);
+    return waitMs(prefersReduced ? 80 : 900).then(() => {
+      const slot = bin.querySelector(".bin-slot");
+      if (slot) slot.innerHTML = "";
+      sortItemBack();
+      S.busy = false;
+    });
+  });
 }
 $$(".bin-btn").forEach((bin, i) => {
   bin.addEventListener("click", () => { sortHandleBin(i); });

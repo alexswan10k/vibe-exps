@@ -35,98 +35,94 @@ class Game {
         if (this.onStateChange) this.onStateChange();
     }
 
-    async callGemini(prompt) {
+    // Promise chain (not async/await) so this parses on Safari 10 / iOS 10.
+    callGemini(prompt) {
+        var self = this;
         if (!this.geminiApiKey) {
             console.warn("Gemini API Key not set. Hint/Story functionality will be limited.");
-            return null;
+            return Promise.resolve(null);
         }
         this.isGenerating = true;
         if (this.onStateChange) this.onStateChange();
-
-        try {
-            const response = await fetch(
-                `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${this.geminiApiKey}`,
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: prompt }] }],
-                    }),
-                }
-            );
-
-            const data = await response.json();
+        var finish = function () {
+            self.isGenerating = false;
+            if (self.onStateChange) self.onStateChange();
+        };
+        return fetch(
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' + this.geminiApiKey,
+            {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }]
+                })
+            }
+        ).then(function (response) {
+            return response.json();
+        }).then(function (data) {
+            finish();
             if (data.error) {
                 throw new Error(data.error.message);
             }
             return data.candidates[0].content.parts[0].text;
-        } catch (error) {
+        }).catch(function (error) {
+            finish();
             console.error("Gemini API Error:", error);
             return null;
-        } finally {
-            this.isGenerating = false;
-            if (this.onStateChange) this.onStateChange();
-        }
+        });
     }
 
-    async generateClue() {
+    generateClue() {
+        var self = this;
         if (!this.target || this.gameState !== 'playing' || this.isGenerating) return;
-
-        let clue = null;
-
-        // Try API if key exists
+        var ask = Promise.resolve(null);
         if (this.geminiApiKey) {
-            const prompt = `You are a helpful assistant for a 3-year-old child. Write a very simple, fun, 5-8 word hint describing the sound or action of a "${this.target.word}". Do not use the word "${this.target.word}" in the hint. Keep it playful.`;
-            clue = await this.callGemini(prompt);
+            var prompt = 'You are a helpful assistant for a 3-year-old child. Write a very simple, fun, 5-8 word hint describing the sound or action of a "' + this.target.word + '". Do not use the word "' + this.target.word + '" in the hint. Keep it playful.';
+            ask = this.callGemini(prompt);
         }
-
-        // Fallback to static
-        if (!clue) {
-            clue = this.getStaticContent(STATIC_HINTS, GENERIC_HINT_TEMPLATES);
-        }
-
-        if (clue) {
-            this.speak(clue);
-        } else {
-            this.speak("Can you find it?");
-        }
+        return ask.then(function (clue) {
+            if (!clue) {
+                clue = self.getStaticContent(STATIC_HINTS, GENERIC_HINT_TEMPLATES);
+            }
+            if (clue) {
+                self.speak(clue);
+            } else {
+                self.speak("Can you find it?");
+            }
+        });
     }
 
-    async generateStory() {
+    generateStory() {
+        var self = this;
         if (!this.target || this.isGenerating) return;
-
         if (this.timer) {
             clearTimeout(this.timer);
             this.timer = null;
         }
-
         this.gameState = 'storytelling';
         if (this.onStateChange) this.onStateChange();
-
-        let story = null;
-
-        // Try API if key exists
+        var ask = Promise.resolve(null);
         if (this.geminiApiKey) {
-            const prompt = `Write a cute, very short (2 sentences max) story for a 3-year-old about a friendly "${this.target.word}". Use simple words. Make it happy.`;
-            story = await this.callGemini(prompt);
+            var prompt = 'Write a cute, very short (2 sentences max) story for a 3-year-old about a friendly "' + this.target.word + '". Use simple words. Make it happy.';
+            ask = this.callGemini(prompt);
         }
-
-        // Fallback to static
-        if (!story) {
+        return ask.then(function (story) {
+            if (story) {
+                self.speak(story);
+                return;
+            }
             // Simulate a brief delay so it feels like "making magic"
-            await new Promise(r => setTimeout(r, 600));
-            story = this.getStaticContent(STATIC_STORIES, GENERIC_STORY_TEMPLATES);
-        }
-
-        if (story) {
-            this.speak(story);
-        } else {
-            this.gameState = 'success';
-            if (this.onStateChange) this.onStateChange();
-            this.speak("Good job!");
-        }
+            return new Promise(function (r) { setTimeout(r, 600); }).then(function () {
+                var fallback = self.getStaticContent(STATIC_STORIES, GENERIC_STORY_TEMPLATES);
+                if (fallback) {
+                    self.speak(fallback);
+                } else {
+                    self.gameState = 'success';
+                    if (self.onStateChange) self.onStateChange();
+                    self.speak("Good job!");
+                }
+            });
+        });
     }
 
     getStaticContent(specificMap, genericTemplates) {
