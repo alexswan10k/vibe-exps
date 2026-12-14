@@ -38,7 +38,10 @@ button {
     touch-action: manipulation;
 }
 
-button:focus-visible {
+button:focus {
+    outline: 4px solid #0F172A;
+    outline-offset: 4px;
+}button:focus-visible {
     outline: 4px solid #0F172A;
     outline-offset: 4px;
 }
@@ -74,7 +77,7 @@ button:focus-visible {
     right: 0;
     bottom: 0;
     left: 0;
-    inset: 0;
+    top: 0; right: 0; bottom: 0; left: 0; inset: 0;
     pointer-events: none;
     overflow: hidden;
     z-index: 0;
@@ -1412,7 +1415,7 @@ button:focus-visible {
     right: 0;
     bottom: 0;
     left: 0;
-    inset: 0;
+    top: 0; right: 0; bottom: 0; left: 0; inset: 0;
     width: 100%;
     height: 100%;
     pointer-events: none;
@@ -2095,3 +2098,22 @@ button:focus-visible {
         outline-offset: 3px;
     }
 }
+
+/* Safari 10 fallback (html.legacy-gap): grids become wrapping flex, flex gaps become sibling margins. */
+html.legacy-gap .home-grid,html.legacy-gap .choice-grid,html.legacy-gap .count-groups,html.legacy-gap .numeral-row,html.legacy-gap .months-mini-row{display:flex;flex-wrap:wrap;}
+html.legacy-gap .game-view{display:flex;flex-direction:column;}
+@media (min-width:840px) and (min-aspect-ratio:6/5){
+  html.legacy-gap .game-view{flex-direction:row;}
+  html.legacy-gap .prompt-stage{flex:0 0 32%;}
+  html.legacy-gap #play-stage{flex:1 1 auto;min-width:0;}
+  html.legacy-gap .choice-card svg{max-height:170px;}
+}
+html.legacy-gap .home-card{flex:1 1 42%;}
+html.legacy-gap .choice-card{flex:1 1 45%;}
+html.legacy-gap .group-box{flex:1 1 30%;}
+html.legacy-gap .numeral-row>*{flex:1 1 30%;}
+html.legacy-gap .months-mini-row>*{flex:1 1 15%;}
+@media (min-width:840px) and (min-aspect-ratio:6/5){html.legacy-gap .home-card{flex:1 1 20%;}}
+html.legacy-gap .icon-pill-btn,html.legacy-gap .mascot-btn{display:flex;align-items:center;justify-content:center;}
+html.legacy-gap .top-bar>*+*,html.legacy-gap .home-mascot-row>*+*,html.legacy-gap .prompt-stage>*+*,html.legacy-gap .prompt-visual>*+*,html.legacy-gap .star-ribbon>*+*,html.legacy-gap .calendar-strip>*+*,html.legacy-gap .today-row>*+*,html.legacy-gap .pattern-row>*+*,html.legacy-gap .sum-row>*+*,html.legacy-gap .counting-meadow>*+*{margin-left:8px;}
+html.legacy-gap .app-shell>*+*,html.legacy-gap .home-view>*+*,html.legacy-gap .game-view>*+*,html.legacy-gap .parents-panel>*+*,html.legacy-gap .prompt-card>*+*,html.legacy-gap .home-card>*+*,html.legacy-gap .choice-card>*+*,html.legacy-gap .group-box>*+*{margin-top:8px;}

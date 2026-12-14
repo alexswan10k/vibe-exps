@@ -2,11 +2,11 @@
 *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;font-family:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",Nunito,Quicksand,"Trebuchet MS",system-ui,-apple-system,sans-serif;color:#1e293b;background:#d9f0ff}
 button{font:inherit;color:inherit;border:none;background:none;padding:0;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:4px solid #0f172a;outline-offset:2px}
+button:focus{outline:4px solid #0f172a;outline-offset:2px}button:focus-visible{outline:4px solid #0f172a;outline-offset:2px}
 .hidden{display:none!important}
 .parent-caption{font-size:.82rem;color:#64748b;font-weight:600}
 .app-shell{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding:8px 10px 10px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:linear-gradient(180deg,#bfe6ff 0%,#eef9ff 55%,#e2f7e8 100%)}
-.sky-decor{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.sky-decor{position:absolute;top: 0; right: 0; bottom: 0; left: 0; inset: 0;pointer-events:none;overflow:hidden;z-index:0}
 .cloud{position:absolute;background:rgba(255,255,255,.75);border-radius:999px}
 .cloud-1{width:150px;height:38px;top:34px;left:-30px}
 .cloud-2{width:110px;height:30px;top:70px;right:8%}
@@ -115,7 +115,7 @@ button:focus-visible{outline:4px solid #0f172a;outline-offset:2px}
 .coin-btn{min-width:76px;min-height:80px;border-radius:24px;display:flex;align-items:center;justify-content:center;line-height:1;padding:2px;background:transparent}
 .coin-btn svg{display:block;max-width:100%;height:auto}
 .speakable{cursor:pointer}
-.speakable:focus-visible{outline:4px solid #0f172a;outline-offset:2px}
+.speakable:focus{outline:4px solid #0f172a;outline-offset:2px}.speakable:focus-visible{outline:4px solid #0f172a;outline-offset:2px}
 .prompt-speaker{display:flex;align-items:center;color:#0284c7}
 .stack-coin.stack-silver{color:#334155}
 .stack-coin.stack-20{clip-path:polygon(50% 0%,89% 19%,99% 61%,72% 95%,28% 95%,1% 61%,11% 19%)}
@@ -129,7 +129,7 @@ button:focus-visible{outline:4px solid #0f172a;outline-offset:2px}
 .bag-toy{display:inline-block;animation:baghop 1s ease-in-out infinite;font-size:40px}
 @keyframes bagbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes baghop{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(4deg)}}
-.receipt{width:min(92vw,340px);background:#fffdf5;border:3px solid #d6c9a8;border-radius:6px 6px 18px 18px;padding:14px 18px;box-shadow:0 8px 18px rgba(15,23,42,.16);flex:0 0 auto}
+.receipt{width: 92vw; width:min(92vw,340px);background:#fffdf5;border:3px solid #d6c9a8;border-radius:6px 6px 18px 18px;padding:14px 18px;box-shadow:0 8px 18px rgba(15,23,42,.16);flex:0 0 auto}
 .receipt-title{text-align:center;font-weight:900;font-size:1.05rem;letter-spacing:.08em;border-bottom:2px dashed #cbd5e1;padding-bottom:8px;margin-bottom:8px}
 .receipt-line{display:flex;justify-content:space-between;align-items:center;font-size:26px;padding:3px 0;border-bottom:1px dotted #e2e8f0}
 .receipt-line .r-price{font-weight:900}
@@ -144,7 +144,7 @@ button:focus-visible{outline:4px solid #0f172a;outline-offset:2px}
 .clock-choice .choice-sky{font-size:26px;line-height:1}
 .clock-set-layout{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;align-items:center}
 .clock-main{flex:0 0 auto;display:flex;align-items:center;justify-content:center}
-.big-clock{width:min(88vw,29vh,330px);height:auto;max-width:100%}
+.big-clock{width: 88vw; width:min(88vw,29vh,330px);height:auto;max-width:100%}
 .big-clock.has-minutes{width:min(88vw,25vh,300px)}
 .clock-controls{width:100%;max-width:560px;display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
 .minute-zones{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
@@ -164,13 +164,13 @@ button:focus-visible{outline:4px solid #0f172a;outline-offset:2px}
 .target-digital{display:inline-flex;align-items:center;gap:8px}
 
 /* ---------- parents / confetti ---------- */
-.parents-btn{position:absolute;right:10px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 2px);z-index:6;min-width:72px;min-height:44px;border-radius:999px;background:rgba(255,255,255,.75);border:2px solid rgba(148,163,184,.7);color:#475569;font-size:.78rem;font-weight:800;display:flex;align-items:center;gap:6px;padding:8px 14px;opacity:.85}
-.parents-panel{position:absolute;inset:0;z-index:20;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}
-.parents-panel-inner{background:#fff;border-radius:24px;padding:18px;width:min(94vw,380px);display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.parents-btn{position:absolute;right:10px;bottom: 10px; bottom:calc(max(10px,env(safe-area-inset-bottom)) + 2px);z-index:6;min-width:72px;min-height:44px;border-radius:999px;background:rgba(255,255,255,.75);border:2px solid rgba(148,163,184,.7);color:#475569;font-size:.78rem;font-weight:800;display:flex;align-items:center;gap:6px;padding:8px 14px;opacity:.85}
+.parents-panel{position:absolute;top: 0; right: 0; bottom: 0; left: 0; inset: 0;z-index:20;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.parents-panel-inner{background:#fff;border-radius:24px;padding:18px;width: 94vw; width:min(94vw,380px);display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 40px rgba(0,0,0,.3)}
 .parents-title{font-weight:900;font-size:1.2rem;margin:0 0 4px}
 .parent-row-btn{min-height:64px;border-radius:16px;background:#f1f5f9;border:3px solid #cbd5e1;font-weight:800;font-size:1rem;padding:10px 14px;text-align:left}
 .parent-row-btn--danger{background:#fef2f2;border-color:#fecaca}
-.confetti-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+.confetti-canvas{position:fixed;top: 0; right: 0; bottom: 0; left: 0; inset: 0;width:100%;height:100%;pointer-events:none;z-index:15}
 
 /* ---------- landscape tablet (short height, wide) ---------- */
 @media (orientation:landscape) and (min-width:700px){
@@ -266,7 +266,82 @@ button:focus-visible{outline:4px solid #0f172a;outline-offset:2px}
   .coin-area .takeback-btn{flex:0 1 auto}
   .stack-empty{display:none}
 }
+/* Short landscape (e.g. 667x375 phones): prompt becomes a left rail, play area beside it.
+   Every target stays >=72px; shelf/list/basket compact into two columns. */
+@media (orientation:landscape) and (max-height:520px){
+  .app-shell{padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+  .home-view{gap:8px}
+  .home-hero{font-size:40px}
+  .home-grid{grid-template-columns:1fr 1fr;max-width:900px}
+  .home-big-card{min-height:132px;padding:10px}
+  .home-card-art{font-size:52px}
+  .home-card-name{font-size:1.5rem}
+  .home-foot{display:none}
+  .game-view{display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:8px}
+  .prompt-stage{flex-direction:column;align-items:stretch;gap:8px;min-height:0}
+  .mascot-btn{width:100%;min-width:72px;height:72px;min-height:72px;font-size:36px}
+  .prompt-card{min-height:72px;flex-wrap:wrap;padding:6px 10px}
+  .prompt-visual{font-size:30px}
+  .prompt-visual .pnum{min-width:48px;height:48px;font-size:26px}
+  #prompt-parent-hint{display:none!important}
+  .play-stage{min-height:0}
+  .shop-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"list next" "shelf basket";gap:8px;padding-bottom:48px}
+  .shop-layout .list-card{grid-area:list;padding:6px 8px}
+  .list-chip{width:56px;height:56px;font-size:32px}
+  .list-lab{font-size:.8rem}
+  .shop-layout .shelf{grid-area:shelf;grid-template-rows:repeat(2,minmax(72px,1fr));gap:6px}
+  .toy-card{min-height:72px;padding:3px 4px;gap:0}
+  .toy-card .toy-emoji{font-size:32px}
+  .toy-card .price-tag{font-size:17px;padding:0 8px;line-height:1.2}
+  .dots{min-height:9px}
+  .dots i{width:8px;height:8px}
+  .shop-layout .basket-panel{grid-area:basket;padding:6px 8px}
+  .basket-row{flex-direction:column;gap:6px}
+  .basket-total{order:-1}
+  .basket-slot{min-height:72px;font-size:26px}
+  .basket-total{min-width:0}
+  .eq-total{font-size:22px;padding:2px 8px}
+  .budget-bar{min-width:0;height:14px}
+  .shop-layout .shop-next-row{grid-area:next}
+  .shop-next-row .big-action-btn{min-height:72px;font-size:1.05rem;padding:8px 10px}
+  .till-layout{gap:6px;padding-bottom:52px}
+  .scan-row{padding:4px 8px}
+  .keeper-face{font-size:36px}
+  .scan-item{font-size:22px}
+  .num-card{min-height:72px;padding:4px 10px}
+  .num-card .num-big{font-size:30px}
+  .progress-bar{height:18px;border-width:2px}
+  .coin-btn{min-height:72px}
+  .clock-set-layout{flex-direction:row;align-items:flex-start;gap:10px}
+  .big-clock,.big-clock.has-minutes{width:min(34vh,150px)}
+  .clock-controls{flex:1 1 auto;min-width:0;gap:6px}
+  .minute-zone-btn{min-height:72px}
+  .check-btn{min-height:72px}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .hint-pulse{outline:5px solid #f59e0b}
 }
+
+/* Safari 10 fallback (html.legacy-gap): grids become wrapping flex, flex gaps become sibling margins.
+   Short-landscape rail/side grids stack to the base column layout (fits iPad 1024x768). */
+html.legacy-gap .home-grid,html.legacy-gap .shelf,html.legacy-gap .coin-row,html.legacy-gap .clock-choices,html.legacy-gap .minute-zones,html.legacy-gap .number-pad{display:flex;flex-wrap:wrap;}
+html.legacy-gap .home-big-card{flex:1 1 45%;}
+html.legacy-gap .toy-card{flex:1 1 30%;}
+html.legacy-gap .coin-btn{flex:1 1 18%;}
+html.legacy-gap .clock-choice{flex:1 1 30%;}
+html.legacy-gap .minute-zone-btn{flex:1 1 45%;}
+html.legacy-gap .minute-zones.four .minute-zone-btn{flex:1 1 22%;}
+html.legacy-gap .num-btn{flex:1 1 22%;}
+html.legacy-gap .game-view{display:flex;flex-direction:column;}
+html.legacy-gap .shelf{flex:0 0 auto;}
+html.legacy-gap .basket-panel{flex:0 0 auto;}
+html.legacy-gap .basket-row{flex-direction:row;}
+html.legacy-gap .till-layout>*{flex:0 0 auto;}
+html.legacy-gap .coin-area{flex:0 0 auto;}
+html.legacy-gap .list-chip{width:56px;height:56px;font-size:32px;}
+html.legacy-gap .toy-card{min-height:84px;}
+html.legacy-gap .toy-card .toy-emoji{font-size:38px;}
+html.legacy-gap .shop-layout{display:flex;flex-direction:column;}
+html.legacy-gap .top-bar>*+*,html.legacy-gap .top-left>*+*,html.legacy-gap .home-hero>*+*,html.legacy-gap .prompt-stage>*+*,html.legacy-gap .prompt-card>*+*,html.legacy-gap .prompt-visual>*+*,html.legacy-gap .list-row>*+*,html.legacy-gap .basket-row>*+*,html.legacy-gap .basket-slots>*+*,html.legacy-gap .eq-row>*+*,html.legacy-gap .shop-next-row>*+*,html.legacy-gap .scan-row>*+*,html.legacy-gap .totals-row>*+*,html.legacy-gap .coin-stack>*+*,html.legacy-gap .change-card>*+*,html.legacy-gap .bag-stage>*+*,html.legacy-gap .check-btn>*+*,html.legacy-gap .dots>*+*{margin-left:8px;}
+html.legacy-gap .home-view>*+*,html.legacy-gap .shop-layout>*+*,html.legacy-gap .till-layout>*+*,html.legacy-gap .clock-set-layout>*+*,html.legacy-gap .clock-controls>*+*,html.legacy-gap .coin-area>*+*,html.legacy-gap .home-big-card>*+*,html.legacy-gap .toy-card>*+*,html.legacy-gap .clock-choice>*+*,html.legacy-gap .basket-total>*+*,html.legacy-gap .done-layout>*+*,html.legacy-gap .clock-success>*+*,html.legacy-gap .parents-panel-inner>*+*{margin-top:8px;}

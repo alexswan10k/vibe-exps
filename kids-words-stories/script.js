@@ -14,6 +14,17 @@
   var D = window.WS_DATA || { RHYMES: [], BUILD_WORDS: [], STORIES: [], FEELING_SCENARIOS: [], TRACE_LETTERS: [], FEELINGS: {}, ACTIONS: {}, LETTER_SOUNDS: {}, LETTER_NAMES: {} };
 
   function $(id) { return document.getElementById(id); }
+  function makeBag(items) {
+    if (window.ProcGen && window.ProcGen.makeDeck) return window.ProcGen.makeDeck(items);
+    var deck = shuffle(items.slice());
+    return { next: function () { if (!deck.length) deck = shuffle(items.slice()); return deck.shift(); } };
+  }
+  var DECKS = {};
+  function deckFor(key, items) {
+    if (!DECKS[key]) DECKS[key] = makeBag(items.map(function (v, i) { return i; }));
+    return DECKS[key];
+  }
+
   function shuffle(arr) {
     var a = arr.slice(), i, j, t;
     for (i = a.length - 1; i > 0; i--) {
@@ -310,7 +321,9 @@
   }
   function startRhyme() {
     if (!D.RHYMES.length) return;
-    rhymeRound = D.RHYMES[rhymeIdx % D.RHYMES.length];
+    rhymeRound = (window.ProcGen && window.ProcGen.genRhyme)
+      ? window.ProcGen.genRhyme()
+      : D.RHYMES[rhymeIdx % D.RHYMES.length];
     rhymeDone = false;
     hideNext($('rhymeNext'));
     $('rhymePromptPic').textContent = rhymeRound.promptPic;
@@ -375,7 +388,7 @@
   }
   function startBuild() {
     if (!D.BUILD_WORDS.length) return;
-    var wordObj = D.BUILD_WORDS[buildIdx % D.BUILD_WORDS.length];
+    var wordObj = D.BUILD_WORDS[deckFor('build', D.BUILD_WORDS).next()];
     var scaffold = buildScaffold();
     var tiles = shuffle(wordObj.word.split('')).map(function (ch) { return { letter: ch, used: false }; });
     buildState = {
@@ -504,7 +517,7 @@
   }
   function startStory() {
     if (!D.STORIES.length) return;
-    var story = D.STORIES[storyIdx % D.STORIES.length];
+    var story = D.STORIES[deckFor('story', D.STORIES).next()];
     storyState = { story: story, placed: 0, mistakes: 0, done: false };
     hideNext($('storyNext'));
     var promptPic = $('storyPromptPic');
@@ -619,7 +632,7 @@
   function startFeelings() {
     if (!D.FEELING_SCENARIOS.length) return;
     feelToken++;
-    var scenario = D.FEELING_SCENARIOS[feelIdx % D.FEELING_SCENARIOS.length];
+    var scenario = D.FEELING_SCENARIOS[deckFor('feelings', D.FEELING_SCENARIOS).next()];
     feelState = { scenario: scenario, beat: 1, done: false };
     hideNext($('feelNext'));
     $('feelScene').textContent = scenario.scene;
@@ -835,7 +848,7 @@
   }
   function startTrace() {
     if (!D.TRACE_LETTERS.length) return;
-    var obj = D.TRACE_LETTERS[traceIdx % D.TRACE_LETTERS.length];
+    var obj = D.TRACE_LETTERS[deckFor('trace', D.TRACE_LETTERS).next()];
     traceState = {
       obj: obj, points: flattenTrace(obj), next: 0,
       done: false, tracing: false, trail: []
@@ -1001,4 +1014,27 @@
   updateParentLabels();
   sizeConfetti();
   showScreen('home');
+})();
+
+/* iOS 10 kiosk touch rules (ES5): kid taps/drags on play surfaces must not
+   scroll, zoom or bounce the page. Internal scrollers (zoo grid, grown-ups
+   panels) keep their own touch scrolling. */
+(function () {
+    function touchClosest(el, sel) {
+        while (el && el.nodeType === 1) {
+            var m = el.matches || el.webkitMatchesSelector;
+            if (m && m.call(el, sel)) return el;
+            el = el.parentNode;
+        }
+        return null;
+    }
+    function blockPlayTouchMove(e) {
+        var t = e.target;
+        if (t && (touchClosest(t, '.zoo-grid') || touchClosest(t, '.parents-panel') ||
+                  touchClosest(t, '#parentsPanel') || touchClosest(t, '#parentPanel') ||
+                  touchClosest(t, '#parents-panel'))) return;
+        if (e.preventDefault) e.preventDefault();
+    }
+    document.addEventListener('touchmove', blockPlayTouchMove, { passive: false });
+    document.addEventListener('gesturestart', function (e) { if (e.preventDefault) e.preventDefault(); });
 })();

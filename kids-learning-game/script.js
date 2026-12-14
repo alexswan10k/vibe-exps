@@ -5,6 +5,20 @@
 (function (global) {
     'use strict';
 
+    // Safari <=10: SVG elements may lack Element.closest, and tapping an
+    // inline-SVG icon inside a button must still find the button.
+    function closestUp(el, sel) {
+        while (el && el.nodeType === 1) {
+            var matches = el.matches || el.webkitMatchesSelector;
+            if (matches && matches.call(el, sel)) return el;
+            el = el.parentNode;
+        }
+        return null;
+    }
+    if (typeof Element !== 'undefined' && Element.prototype && !Element.prototype.remove) {
+        Element.prototype.remove = function () { if (this.parentNode) this.parentNode.removeChild(this); };
+    }
+
     const STAR_CAP = 5;
     const PROGRESS_KEY = 'kids_game_progress_v1';
     const GAME_IDS = ['colours', 'counting', 'animals', 'shapes', 'letters', 'patterns', 'oddone', 'calendar'];
@@ -232,7 +246,7 @@
             });
 
             this.els.homeGrid.addEventListener('click', function (event) {
-                const card = event.target.closest('.home-card');
+                const card = closestUp(event.target, '.home-card');
                 if (!card) return;
                 self.sound.unlock();
                 self.sound.playTap();
@@ -256,12 +270,12 @@
                 self.sound.unlock();
 
                 if (self.state.screen === 'calendar') {
-                    const calCell = event.target.closest('.calendar-cell');
+                    const calCell = closestUp(event.target, '.calendar-cell');
                     if (calCell) {
                         self._handleCalendarTap(calCell);
                         return;
                     }
-                    const calCard = event.target.closest('.choice-card');
+                    const calCard = closestUp(event.target, '.choice-card');
                     if (calCard) {
                         self._handleChoiceTap(calCard);
                     }
@@ -271,18 +285,18 @@
                 if (self.state.screen === 'counting') {
                     if (self.state.round &&
                         (self.state.round.kind === 'sum' || self.state.round.kind === 'multiply')) {
-                        const groupBox = event.target.closest('.group-box');
+                        const groupBox = closestUp(event.target, '.group-box');
                         if (groupBox) {
                             self._handleGroupBoxTap(groupBox);
                             return;
                         }
-                        const sumCard = event.target.closest('.choice-card');
+                        const sumCard = closestUp(event.target, '.choice-card');
                         if (sumCard) {
                             self._handleChoiceTap(sumCard);
                         }
                         return;
                     }
-                    const countBtn = event.target.closest('.count-item-btn');
+                    const countBtn = closestUp(event.target, '.count-item-btn');
                     if (countBtn) {
                         self._handleCountingTap(countBtn);
                     } else {
@@ -291,7 +305,7 @@
                     return;
                 }
 
-                const choiceCard = event.target.closest('.choice-card');
+                const choiceCard = closestUp(event.target, '.choice-card');
                 if (choiceCard) {
                     self._handleChoiceTap(choiceCard);
                 }
@@ -576,6 +590,42 @@
                 default:
                     this.goHome();
             }
+
+            // Recent-rounds memory (ES5): never deal the identical round
+            // (same prompt + same choice set) back-to-back within 3 rounds
+            // of the same mode. Re-rolls at most twice, then accepts.
+            if (!this._rerolling && this.state.screen !== 'home') {
+                var sig = this._roundSignature();
+                if (sig) {
+                    if (!this.state.recentSigs) this.state.recentSigs = {};
+                    var hist = this.state.recentSigs[this.state.screen] || [];
+                    if (hist.indexOf(sig) >= 0) {
+                        this._rerolling = true;
+                        this._startNextRound();
+                        this._rerolling = false;
+                        return;
+                    }
+                    hist.push(sig);
+                    while (hist.length > 3) hist.shift();
+                    this.state.recentSigs[this.state.screen] = hist;
+                }
+            }
+        }
+
+        _roundSignature() {
+            var round = this.state.round;
+            if (!round) return null;
+            var parts = [this.state.screen, round.kind || ''];
+            if (round.target && round.target.id) parts.push('t:' + round.target.id);
+            if (round.targetCount) parts.push('n:' + round.targetCount);
+            if (round.theme && round.theme.id) parts.push('th:' + round.theme.id);
+            if (round.sum) parts.push('s:' + round.sum);
+            if (round.total) parts.push('m:' + round.total);
+            if (round.choices && round.choices.length) {
+                var ids = round.choices.map(function (c) { return c.id; }).slice().sort();
+                parts.push('c:' + ids.join(','));
+            }
+            return parts.join('|');
         }
 
         _setupColourSortRound() {
@@ -683,20 +733,31 @@
 
             // Age-5 colour play beyond naming: sorting into a colour bucket
             // and simple colour mixing (red + yellow -> orange).
-            if (!eased && completed >= 4 && completed % 4 === 1) {
-                this._setupColourSortRound();
-                return;
-            }
-            if (!eased && completed >= 4 && completed % 4 === 2) {
-                this._setupColourMixRound();
-                return;
+            if (!eased && completed >= 4) {
+                var subPool = ['sort', 'mix', 'name'];
+                if (completed % 2 === 0) subPool.push('shade');
+                var sub = GD.pickRandomAvoiding(subPool, this.state.lastTargets.colourSub, function (v) { return v; });
+                this.state.lastTargets.colourSub = sub;
+                if (sub === 'sort') {
+                    this._setupColourSortRound();
+                    return;
+                }
+                if (sub === 'mix') {
+                    this._setupColourMixRound();
+                    return;
+                }
+                if (sub === 'shade') {
+                    this._setupColoursRoundShadeOnly = true;
+                }
             }
 
             let round;
 
             // Age-5 step-up: after two rounds, every other round asks for an
             // exact shade (light/dark/base) among near-shade choices.
-            if (!eased && completed >= 2 && completed % 2 === 0) {
+            var forceShade = this._setupColoursRoundShadeOnly === true;
+            this._setupColoursRoundShadeOnly = false;
+            if (!eased && completed >= 2 && (completed % 2 === 0 || forceShade)) {
                 const base = GD.pickRandomAvoiding(GD.COLOURS, this.state.lastTargets.coloursBase);
                 this.state.lastTargets.coloursBase = base.id;
                 const variant = GD.pickRandomAvoiding(GD.SHADE_VARIANTS, this.state.lastTargets.shadeVariant);
@@ -794,7 +855,8 @@
             function groupHtml(n) {
                 let h = '';
                 for (let i = 0; i < n; i += 1) {
-                    h += '<span class="sum-object">' + objSvg + '</span>';
+                    var jt2 = (global.ProcGen && global.ProcGen.jitterTransform) ? global.ProcGen.jitterTransform() : '';
+                    h += '<span class="sum-object" style="display:inline-block;transform:' + jt2 + '">' + objSvg + '</span>';
                 }
                 return '<span class="sum-group">' + h + '</span>';
             }
@@ -836,7 +898,8 @@
             function groupHtml(n) {
                 let h = '';
                 for (let i = 0; i < n; i += 1) {
-                    h += '<span class="sum-object">' + objSvg + '</span>';
+                    var jt2 = (global.ProcGen && global.ProcGen.jitterTransform) ? global.ProcGen.jitterTransform() : '';
+                    h += '<span class="sum-object" style="display:inline-block;transform:' + jt2 + '">' + objSvg + '</span>';
                 }
                 return '<span class="sum-group">' + h + '</span>';
             }
@@ -887,7 +950,8 @@
 
                 let objs = '';
                 for (let i = 0; i < size; i += 1) {
-                    objs += '<span class="group-object">' + objSvg + '</span>';
+                    var jt = (global.ProcGen && global.ProcGen.jitterTransform) ? global.ProcGen.jitterTransform() : '';
+                    objs += '<span class="group-object" style="display:inline-block;transform:' + jt + '">' + objSvg + '</span>';
                 }
                 box.innerHTML =
                     '<span class="group-label">' + groupName + (g + 1) + '</span>' +
@@ -1053,6 +1117,9 @@
                 btn.style.setProperty('--item-border', round.theme.borderHex);
                 btn.dataset.index = String(i);
                 btn.dataset.counted = 'false';
+                if (global.ProcGen && global.ProcGen.jitterTransform) {
+                    btn.style.transform = global.ProcGen.jitterTransform();
+                }
                 btn.setAttribute(
                     'aria-label',
                     'Count ' + round.theme.singular + ' ' + (i + 1) + ' of ' + round.targetCount
@@ -2166,3 +2233,26 @@
         global.kidsLearningApp = new KidsLearningApp();
     });
 })(window);
+
+/* iOS 10 kiosk touch rules (ES5): kid taps/drags on play surfaces must not
+   scroll, zoom or bounce the page. Internal scrollers (zoo grid, grown-ups
+   panels) keep their own touch scrolling. */
+(function () {
+    function touchClosest(el, sel) {
+        while (el && el.nodeType === 1) {
+            var m = el.matches || el.webkitMatchesSelector;
+            if (m && m.call(el, sel)) return el;
+            el = el.parentNode;
+        }
+        return null;
+    }
+    function blockPlayTouchMove(e) {
+        var t = e.target;
+        if (t && (touchClosest(t, '.zoo-grid') || touchClosest(t, '.parents-panel') ||
+                  touchClosest(t, '#parentsPanel') || touchClosest(t, '#parentPanel') ||
+                  touchClosest(t, '#parents-panel'))) return;
+        if (e.preventDefault) e.preventDefault();
+    }
+    document.addEventListener('touchmove', blockPlayTouchMove, { passive: false });
+    document.addEventListener('gesturestart', function (e) { if (e.preventDefault) e.preventDefault(); });
+})();

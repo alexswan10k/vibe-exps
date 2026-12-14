@@ -57,7 +57,17 @@
     { word: 'bun', pic: '🍞' },
     { word: 'rat', pic: '🐭' },
     { word: 'log', pic: '🪵' },
-    { word: 'dig', pic: '⛏️' }
+    { word: 'dig', pic: '⛏️' },
+    { word: 'ant', pic: '🐜' },
+    { word: 'box', pic: '📦' },
+    { word: 'web', pic: '🕸️' },
+    { word: 'nut', pic: '🌰' },
+    { word: 'top', pic: '🌀' },
+    { word: 'zip', pic: '🤐' },
+    { word: 'jam', pic: '🍓' },
+    { word: 'cup', pic: '☕' },
+    { word: 'ear', pic: '👂' },
+    { word: 'owl', pic: '🦉' }
   ];
 
   /* Short, speakable letter sounds for speechSynthesis (not letter names). */
@@ -124,6 +134,17 @@
         { pic: '🛏️', word: 'bed', say: 'Time for bed. Goodnight!' }
       ],
       finishSay: 'Bath, pyjamas, teeth, bed!'
+    },
+    {
+      id: 'bake',
+      titlePic: '🧁',
+      steps: [
+        { pic: '🥣', word: 'mix', say: 'First, mix it up.' },
+        { pic: '🔥', word: 'bake', say: 'Next, into the oven to bake.' },
+        { pic: '🍞', word: 'bread', say: 'Then, warm fresh bread!' },
+        { pic: '😋', word: 'yummy', say: 'Yummy! Time to eat!' }
+      ],
+      finishSay: 'Mix, bake, bread, yummy!'
     }
   ];
 
@@ -188,6 +209,22 @@
       feeling: 'worried', distractFeelings: ['happy', 'scared'],
       help: 'help', helpSay: 'Yes! Help pick them all up.',
       distractActions: ['hug', 'share']
+    },
+    {
+      id: 'balloon',
+      scene: '👧🎈',
+      say: 'Oops! The balloon flew away! How does your friend feel?',
+      feeling: 'sad', distractFeelings: ['happy', 'angry'],
+      help: 'hug', helpSay: 'Yes! A nice big hug will help.',
+      distractActions: ['share', 'umbrella']
+    },
+    {
+      id: 'birthday',
+      scene: '👦🎂',
+      say: 'It is your friend\'s birthday party! How does your friend feel?',
+      feeling: 'happy', distractFeelings: ['sad', 'scared'],
+      help: 'share', helpSay: 'Yes! Share the cake with everyone!',
+      distractActions: ['help', 'umbrella']
     },
     {
       id: 'tower', scene: '🧑🧱',

@@ -3,6 +3,15 @@
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  /* Safari <=10: SVG elements may lack Element.closest; walk parents instead. */
+  function closestUp(el, sel) {
+    while (el && el.nodeType === 1) {
+      var matches = el.matches || el.webkitMatchesSelector;
+      if (matches && matches.call(el, sel)) return el;
+      el = el.parentNode;
+    }
+    return null;
+  }
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------------- storage (guarded) ---------------- */
@@ -84,9 +93,11 @@
   function gentleSound() { tone(392, 0.16, 'sine', 0, 0.08); tone(440, 0.16, 'sine', 0.1, 0.06); }
   function successSound() { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.22, 'triangle', i * 0.11, 0.14); }); }
 
-  document.addEventListener('pointerdown', function () {
+  function unlockOnGesture() {
     if (!S.unlocked) { S.unlocked = true; ensureAudio(); }
-  }, { once: false });
+  }
+  document.addEventListener('pointerdown', unlockOnGesture);
+  document.addEventListener('touchstart', unlockOnGesture);
 
   /* ---------------- speech (guarded, only after first tap) ---------------- */
   function speak(text) {
@@ -209,7 +220,11 @@
     { id: 'rocket', emoji: '🚀', name: 'rocket' },
     { id: 'train', emoji: '🚂', name: 'train' },
     { id: 'guitar', emoji: '🎸', name: 'guitar' },
-    { id: 'blocks', emoji: '🧱', name: 'blocks' }
+    { id: 'blocks', emoji: '🧱', name: 'blocks' },
+    { id: 'balloon', emoji: '🎈', name: 'balloon' },
+    { id: 'duck', emoji: '🦆', name: 'duck' },
+    { id: 'umbrella', emoji: '☂️', name: 'umbrella' },
+    { id: 'violin', emoji: '🎻', name: 'violin' }
   ];
   var KEEPERS = [
     { emoji: '👩🏾', name: 'Amara' },
@@ -258,60 +273,103 @@
       '<text x="50" y="74" text-anchor="middle" font-size="17" font-weight="900" fill="' + m.ink + '" font-family="inherit">p</text></svg>';
   }
 
+  function makeDeck(items) {
+    var deck = shuffle(items.slice());
+    var last = null;
+    return {
+      next: function () {
+        if (!deck.length) {
+          deck = shuffle(items.slice());
+          if (deck.length > 1 && last !== null && deck[0] === last) {
+            var tmp = deck[0]; deck[0] = deck[1]; deck[1] = tmp;
+          }
+        }
+        last = deck.shift();
+        return last;
+      }
+    };
+  }
+  var clockFlowDeck = null;
+  function nextClockFlow() {
+    if (!clockFlowDeck) clockFlowDeck = makeDeck([0, 1, 2, 3, 4, 5]);
+    return clockFlowDeck.next();
+  }
+
+  /* By-construction feasible round data: prices are assigned first, then
+     the list (and budget on level 2) is derived from combos that provably
+     fit, so every generated round is solvable. Exact payment is always
+     feasible with UK coins (1p exists) to 20p and beyond. */
+  function genPricesFeasible(level) {
+    var lo = level === 0 ? 2 : (level === 1 ? 3 : 2);
+    var hi = level === 0 ? 5 : (level === 1 ? 7 : 9);
+    var prices = [];
+    var want = level === 0 ? 2 : (level === 2 ? 2 : (Math.random() < 0.5 ? 2 : 3));
+    var listIds = null;
+    var budget = null;
+    var tries, i, idxs, sum;
+    for (tries = 0; tries < 60 && !listIds; tries++) {
+      prices = [];
+      for (i = 0; i < 6; i++) prices.push(randInt(lo, hi));
+      idxs = shuffle([0, 1, 2, 3, 4, 5]).slice(0, want);
+      sum = 0;
+      for (i = 0; i < idxs.length; i++) sum += prices[idxs[i]];
+      if (level === 0 && sum >= 4 && sum <= 10) listIds = idxs;
+      else if (level === 1 && sum >= 8 && sum <= 16) listIds = idxs;
+      else if (level === 2) listIds = idxs;
+    }
+    if (!listIds) {
+      prices = [2, 3, 4, 5, 6, 7];
+      listIds = [0, 1];
+      sum = 5;
+    }
+    if (level === 2) {
+      // Cap the list pair so a budget from [10,12,15] can always cover it
+      // while a non-list temptation pair can still exceed that budget.
+      var capGuard = 0;
+      var capSum = 0;
+      for (var ci = 0; ci < listIds.length; ci++) capSum += prices[listIds[ci]];
+      while (capSum > 14 && capGuard++ < 40) {
+        for (var cj = 0; cj < listIds.length; cj++) {
+          if (prices[listIds[cj]] > 2) prices[listIds[cj]] -= 1;
+        }
+        capSum = 0;
+        for (var ck2 = 0; ck2 < listIds.length; ck2++) capSum += prices[listIds[ck2]];
+      }
+      var listSum = 0;
+      for (i = 0; i < listIds.length; i++) listSum += prices[listIds[i]];
+      var options = [10, 12, 15].filter(function (b) { return b >= listSum; });
+      budget = options.length ? options[randInt(0, options.length - 1)] : Math.max(10, listSum);
+      // Temptation: ensure the two priciest shelf toys together exceed the
+      // budget while the list pair still fits (adjust non-list prices only).
+      var byDesc = [0, 1, 2, 3, 4, 5].sort(function (a, b) { return prices[b] - prices[a]; });
+      var nonList = byDesc.filter(function (ix) { return listIds.indexOf(ix) < 0; });
+      var guard = 0;
+      while (nonList.length >= 2 && prices[nonList[0]] + prices[nonList[1]] <= budget && guard < 20) {
+        if (prices[nonList[0]] < 9) prices[nonList[0]] += 1;
+        else if (prices[nonList[1]] < 9) prices[nonList[1]] += 1;
+        else break;
+        guard += 1;
+      }
+    }
+    return { prices: prices, listIds: listIds, budget: budget };
+  }
+
   function genShopRound(levelOverride) {
     var sh = S.shop;
     sh.level = (typeof levelOverride === 'number') ? levelOverride : shopLevel(sh.round);
     sh.keeper = KEEPERS[randInt(0, KEEPERS.length - 1)];
     var chosen = pickN(TOYS, 6);
-    var lo = sh.level === 0 ? 2 : (sh.level === 1 ? 3 : 2);
-    var hi = sh.level === 0 ? 5 : (sh.level === 1 ? 7 : 9);
-    sh.shelf = chosen.map(function (toy) { return { toy: toy, price: randInt(lo, hi) }; });
+    var gen = genPricesFeasible(sh.level);
+    sh.shelf = chosen.map(function (toy, ix) { return { toy: toy, price: gen.prices[ix] }; });
     sh.basket = []; sh.paid = []; sh.changeMode = false; sh.changeNeeded = 0;
     sh.changePaid = []; sh.attempts = 0; sh.hintCoin = null; sh.usedChange = false; sh.done = false;
     sh.stage = 'list';
     if (sh.level === 2) {
-      sh.budget = [10, 12, 15][randInt(0, 2)];
-      sh.listIds = [];
-      // ensure a valid pair exists within budget
-      var ok = false, guard = 0;
-      while (!ok && guard++ < 100) {
-        var idxs = shuffle(sh.shelf.map(function (_, i) { return i; }));
-        for (var a = 0; a < idxs.length && !ok; a++) {
-          for (var b = a + 1; b < idxs.length && !ok; b++) {
-            if (sh.shelf[idxs[a]].price + sh.shelf[idxs[b]].price <= sh.budget) ok = true;
-          }
-        }
-        if (!ok) sh.shelf.forEach(function (it) { it.price = randInt(2, 6); });
-      }
-      // Guarantee a temptation: the two priciest toys together exceed the budget,
-      // while at least one pair still fits inside it.
-      var byPriceDesc = sh.shelf.map(function (_, i) { return i; }).sort(function (a, b) { return sh.shelf[b].price - sh.shelf[a].price; });
-      var bumpTo = Math.min(9, Math.floor(sh.budget / 2) + 2);
-      [byPriceDesc[0], byPriceDesc[1]].forEach(function (i) {
-        if (sh.shelf[i].price < bumpTo) sh.shelf[i].price = bumpTo;
-      });
-      var anyPair = false;
-      for (var p = 0; p < 6 && !anyPair; p++) {
-        for (var q = p + 1; q < 6 && !anyPair; q++) {
-          if (sh.shelf[p].price + sh.shelf[q].price <= sh.budget) anyPair = true;
-        }
-      }
-      if (!anyPair) { sh.shelf[byPriceDesc[4]].price = 2; sh.shelf[byPriceDesc[5]].price = 3; }
+      sh.budget = gen.budget;
+      sh.listIds = gen.listIds;
     } else {
       sh.budget = null;
-      var want = sh.level === 0 ? 2 : (Math.random() < 0.5 ? 2 : 3);
-      var found = null, tries = 0;
-      while (tries++ < 300 && !found) {
-        var cand = pickN(sh.shelf.map(function (_, i) { return i; }), want);
-        var sum = cand.reduce(function (s, i) { return s + sh.shelf[i].price; }, 0);
-        if (sh.level === 0 && sum >= 4 && sum <= 10) found = cand;
-        if (sh.level === 1 && sum >= 8 && sum <= 16) found = cand;
-      }
-      if (!found) { // deterministic fallback: forcibly lower prices
-        sh.shelf[0].price = 3; sh.shelf[1].price = 3;
-        found = [0, 1];
-      }
-      sh.listIds = found;
+      sh.listIds = gen.listIds;
     }
     return sh;
   }
@@ -962,7 +1020,7 @@
   $('#game-mascot-btn').addEventListener('click', repeatClue);
   function repeatClue(ev) {
     popSound();
-    var hintEl = (ev && ev.target && ev.target.closest) ? ev.target.closest('#prompt-parent-hint') : null;
+    var hintEl = (ev && ev.target) ? closestUp(ev.target, '#prompt-parent-hint') : null;
     if (hintEl && cleanText(hintEl.textContent)) {
       speak(cleanText(hintEl.textContent));
     } else if (S.lastSpeech) {
@@ -976,15 +1034,14 @@
      controls ([data-action]) keep their primary action and speak via it. */
   document.addEventListener('click', function (ev) {
     var t = ev.target;
-    if (!t.closest) return;
-    if (t.closest('[data-action]')) return;
-    if (t.closest('#prompt-card') || t.closest('#game-mascot-btn')) return;
-    var el = t.closest('.speakable');
+    if (closestUp(t, '[data-action]')) return;
+    if (closestUp(t, '#prompt-card') || closestUp(t, '#game-mascot-btn')) return;
+    var el = closestUp(t, '.speakable');
     if (el) speakElement(el);
   });
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Enter' && ev.key !== ' ') return;
-    var el = (ev.target && ev.target.closest) ? ev.target.closest('[data-speak-key]') : null;
+    var el = (ev.target) ? closestUp(ev.target, '[data-speak-key]') : null;
     if (!el) return;
     ev.preventDefault();
     if (!S.unlocked) { S.unlocked = true; ensureAudio(); }
@@ -993,14 +1050,14 @@
 
   document.addEventListener('click', function (ev) {
     var t = ev.target;
-    var hit = t.closest ? t.closest('[data-hour-hit]') : null;
+    var hit = closestUp(t, '[data-hour-hit]');
     if (hit && S.screen === 'game' && S.clock.mode === 'set' && !S.clock.done) {
       var hh = parseInt(hit.getAttribute('data-hour-hit'), 10);
       S.clock.setHour = hh; popSound();
       renderClockSet('Hour ' + hh + '. The short blue hand points at ' + hh + '.');
       return;
     }
-    var btn = t.closest ? t.closest('[data-action]') : null;
+    var btn = closestUp(t, '[data-action]');
     if (!btn) return;
     var action = btn.getAttribute('data-action');
     if (action === 'toy') {
@@ -1074,7 +1131,7 @@
       }
     } else if (action === 'clock-again') {
       popSound();
-      S.clock.flow = (S.clock.flow + 1) % 6;
+      S.clock.flow = nextClockFlow();
       startClock();
     }
   });
@@ -1087,13 +1144,16 @@
     $('#parents-sound').textContent = '🔔 Sound: ' + (S.sound ? 'on' : 'off');
     $('#parents-speech').textContent = '🗣️ Talking: ' + (S.speech ? 'on' : 'off');
   }
-  parentsBtn.addEventListener('pointerdown', function () {
+  function startParentsHold() {
+    if (holdTimer) { window.clearTimeout(holdTimer); holdTimer = null; }
     holdTimer = window.setTimeout(function () {
       refreshParentsLabels();
       parentsPanel.classList.remove('hidden');
     }, 1000);
-  });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (evt) {
+  }
+  parentsBtn.addEventListener('pointerdown', startParentsHold);
+  parentsBtn.addEventListener('touchstart', startParentsHold);
+  ['pointerup', 'pointerleave', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (evt) {
     parentsBtn.addEventListener(evt, function () {
       if (holdTimer) { window.clearTimeout(holdTimer); holdTimer = null; }
     });
@@ -1121,6 +1181,8 @@
     if (ev.target === parentsPanel) parentsPanel.classList.add('hidden');
   });
 
+  window.ProcGen = { makeDeck: makeDeck, genPricesFeasible: genPricesFeasible, nextClockFlow: nextClockFlow };
+
   window.addEventListener('resize', function () {
     var c = $('#confetti-canvas');
     if (c) { c.width = window.innerWidth; c.height = window.innerHeight; }
@@ -1140,4 +1202,27 @@
     coinSVG: coinSVG,
     COINS: COINS
   };
+})();
+
+/* iOS 10 kiosk touch rules (ES5): kid taps/drags on play surfaces must not
+   scroll, zoom or bounce the page. Internal scrollers (zoo grid, grown-ups
+   panels) keep their own touch scrolling. */
+(function () {
+    function touchClosest(el, sel) {
+        while (el && el.nodeType === 1) {
+            var m = el.matches || el.webkitMatchesSelector;
+            if (m && m.call(el, sel)) return el;
+            el = el.parentNode;
+        }
+        return null;
+    }
+    function blockPlayTouchMove(e) {
+        var t = e.target;
+        if (t && (touchClosest(t, '.zoo-grid') || touchClosest(t, '.parents-panel') ||
+                  touchClosest(t, '#parentsPanel') || touchClosest(t, '#parentPanel') ||
+                  touchClosest(t, '#parents-panel'))) return;
+        if (e.preventDefault) e.preventDefault();
+    }
+    document.addEventListener('touchmove', blockPlayTouchMove, { passive: false });
+    document.addEventListener('gesturestart', function (e) { if (e.preventDefault) e.preventDefault(); });
 })();

@@ -35,10 +35,10 @@ body {
   -webkit-user-select: none;
 }
 button { font-family: inherit; touch-action: manipulation; cursor: pointer; }
-button:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
+button:focus { outline: 5px solid #4361ee; outline-offset: 3px; }button:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
 /* tap-to-hear display text (non-button elements wired in script.js) */
 .narratable-text { cursor: pointer; }
-.narratable-text:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
+.narratable-text:focus { outline: 5px solid #4361ee; outline-offset: 3px; }.narratable-text:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
 .icon-btn svg { width: 38px; height: 38px; display: block; }
 .prompt-speaker svg { width: 30px; height: 30px; display: block; }
 .speaker-badge { display: grid; place-items: center; flex: 0 0 auto; }
@@ -72,7 +72,7 @@ button:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
 #homeBtn { background: #ff8fab; }
 #stationTitle {
   flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 10px;
-  font-size: clamp(20px, 3.4vw, 32px); font-weight: 800; min-width: 0;
+  font-size: 26px; font-size: clamp(20px, 3.4vw, 32px); font-weight: 800; min-width: 0;
   min-height: 72px; border-radius: 999px; padding: 4px 10px;
 }
 #stationTitleIcon { font-size: 1.3em; }
@@ -93,15 +93,15 @@ button:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
   flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 14px;
   padding: 2px 6px 2px; min-width: 0;
 }
-.mascot { font-size: clamp(56px, 11vh, 96px); line-height: 1; animation: mascotBob 2.4s ease-in-out infinite; flex: 0 0 auto; }
+.mascot { font-size: 76px; font-size: clamp(56px, 11vh, 96px); line-height: 1; animation: mascotBob 2.4s ease-in-out infinite; flex: 0 0 auto; }
 @keyframes mascotBob { 0%,100% { transform: translateY(0) rotate(-3deg);} 50% { transform: translateY(-9px) rotate(3deg);} }
 .bubble {
   background: #fff; border: 4px solid #ffd166; border-radius: var(--radius);
   padding: 10px 18px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
   box-shadow: 0 6px 14px rgba(34,48,74,.15); max-width: 520px; min-width: 0; min-height: 72px;
 }
-.bubble-pics { font-size: clamp(22px, 4vw, 34px); letter-spacing: 2px; white-space: nowrap; overflow: hidden; }
-.bubble-text { font-size: clamp(14px, 2.2vw, 19px); font-weight: 700; color: var(--soft); white-space: nowrap; }
+.bubble-pics { font-size: 28px; font-size: clamp(22px, 4vw, 34px); letter-spacing: 2px; white-space: nowrap; overflow: hidden; }
+.bubble-text { font-size: 16.5px; font-size: clamp(14px, 2.2vw, 19px); font-weight: 700; color: var(--soft); white-space: nowrap; }
 .home-cards-main {
   flex: 1 1 auto; min-height: 0;
   display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr; gap: 14px;
@@ -123,11 +123,11 @@ button:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
   flex-direction: row; justify-content: center;
   flex: 0 0 auto; min-height: 80px; padding: 8px 18px;
 }
-.card-art { font-size: clamp(34px, 6.5vmin, 58px); line-height: 1.2; text-align: center; max-width: 100%; overflow: hidden; flex: 0 0 auto; }
-.card-art-trace { font-size: clamp(28px, 5vmin, 42px); }
-.card-label { font-size: clamp(20px, 3.2vw, 32px); font-weight: 900; text-align: center; }
-.card-trace .card-label { font-size: clamp(19px, 2.8vw, 27px); }
-.card-sub { font-size: clamp(17px, 2.6vw, 25px); letter-spacing: 3px; }
+.card-art { font-size: 46px; font-size: clamp(34px, 6.5vmin, 58px); line-height: 1.2; text-align: center; max-width: 100%; overflow: hidden; flex: 0 0 auto; }
+.card-art-trace { font-size: 35px; font-size: clamp(28px, 5vmin, 42px); }
+.card-label { font-size: 26px; font-size: clamp(20px, 3.2vw, 32px); font-weight: 900; text-align: center; }
+.card-trace .card-label { font-size: 23px; font-size: clamp(19px, 2.8vw, 27px); }
+.card-sub { font-size: 21px; font-size: clamp(17px, 2.6vw, 25px); letter-spacing: 3px; }
 .card-trace .card-sub { margin-left: auto; }
 
 /* ---------- shared prompt card (tap = hear the clue again) ---------- */
@@ -139,20 +139,20 @@ button:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
   color: var(--ink); text-align: left; position: relative;
 }
 .prompt-card:active { transform: translateY(3px); }
-.prompt-pic { font-size: clamp(72px, 17vmin, 132px); line-height: 1.05; flex: 0 0 auto; }
-.prompt-pic-scene { font-size: clamp(58px, 14vmin, 110px); }
-.prompt-card-build .prompt-pic { font-size: clamp(64px, 15vmin, 116px); }
-.story-prompt-pic { font-size: clamp(52px, 11vmin, 84px); line-height: 1.05; flex: 0 0 auto; }
+.prompt-pic { font-size: 102px; font-size: clamp(72px, 17vmin, 132px); line-height: 1.05; flex: 0 0 auto; }
+.prompt-pic-scene { font-size: 84px; font-size: clamp(58px, 14vmin, 110px); }
+.prompt-card-build .prompt-pic { font-size: 90px; font-size: clamp(64px, 15vmin, 116px); }
+.story-prompt-pic { font-size: 68px; font-size: clamp(52px, 11vmin, 84px); line-height: 1.05; flex: 0 0 auto; }
 .prompt-words { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.prompt-q { font-size: clamp(20px, 3.6vw, 32px); font-weight: 900; line-height: 1.15; }
-.prompt-hint { font-size: clamp(20px, 3.4vw, 30px); letter-spacing: 2px; }
+.prompt-q { font-size: 26px; font-size: clamp(20px, 3.6vw, 32px); font-weight: 900; line-height: 1.15; }
+.prompt-hint { font-size: 25px; font-size: clamp(20px, 3.4vw, 30px); letter-spacing: 2px; }
 .prompt-speaker {
   flex: 0 0 auto; width: 56px; height: 56px; border-radius: 50%;
   background: #ffd166; border: 4px solid #fff; display: grid; place-items: center;
   font-size: 28px; box-shadow: 0 4px 0 rgba(34,48,74,.2);
 }
 .prompt-card-compact { padding: 6px 14px; }
-.prompt-card-compact .prompt-q { font-size: clamp(18px, 3vw, 27px); }
+.prompt-card-compact .prompt-q { font-size: 22.5px; font-size: clamp(18px, 3vw, 27px); }
 
 /* ---------- choice rows & big picture buttons ---------- */
 .choice-row {
@@ -168,16 +168,16 @@ button:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
 }
 .choice-btn:active { transform: translateY(4px); }
 .choice-btn.is-correct { border-color: var(--go); background: #eafff5; }
-.choice-pic { font-size: clamp(58px, 15vmin, 118px); line-height: 1.15; display: block; }
-.choice-word { font-size: clamp(16px, 2.6vw, 23px); font-weight: 800; color: var(--soft); letter-spacing: 1px; }
+.choice-pic { font-size: 88px; font-size: clamp(58px, 15vmin, 118px); line-height: 1.15; display: block; }
+.choice-word { font-size: 19.5px; font-size: clamp(16px, 2.6vw, 23px); font-weight: 800; color: var(--soft); letter-spacing: 1px; }
 .choice-star {
-  position: absolute; top: 6px; right: 10px; font-size: clamp(26px, 5vmin, 40px);
+  position: absolute; top: 6px; right: 10px; font-size: 33px; font-size: clamp(26px, 5vmin, 40px);
 }
 .choice-check { border-color: #ffb703; }
 
 /* letter tiles (Build-a-Word) */
 .tile-btn { border-radius: 26px; }
-.tile-letter { font-size: clamp(54px, 13vmin, 104px); font-weight: 900; line-height: 1.1; color: var(--ink); }
+.tile-letter { font-size: 79px; font-size: clamp(54px, 13vmin, 104px); font-weight: 900; line-height: 1.1; color: var(--ink); }
 .tile-0 { background: #ffe3b3; } .tile-1 { background: #c8f7dc; }
 .tile-2 { background: #d6e8ff; } .tile-3 { background: #ffe8c9; }
 .tile-used { opacity: .28; }
@@ -188,23 +188,23 @@ button:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
   min-height: 84px;
 }
 .slot {
-  flex: 0 1 auto; width: clamp(76px, 18vmin, 118px); min-width: 72px; min-height: 84px;
+  flex: 0 1 auto; width: 97px; width: clamp(76px, 18vmin, 118px); min-width: 72px; min-height: 84px;
   border-radius: 24px; border: 5px dashed #ffd166; background: rgba(255,255,255,.85);
   display: grid; place-items: center; position: relative; overflow: hidden;
 }
-.slot-letter { font-size: clamp(46px, 11vmin, 76px); font-weight: 900; line-height: 1; }
-.slot-empty { font-size: clamp(30px, 7vmin, 44px); color: #9aa7c2; }
-.slot-story-pic { font-size: clamp(44px, 10vmin, 72px); line-height: 1.1; display: block; }
+.slot-letter { font-size: 61px; font-size: clamp(46px, 11vmin, 76px); font-weight: 900; line-height: 1; }
+.slot-empty { font-size: 37px; font-size: clamp(30px, 7vmin, 44px); color: #9aa7c2; }
+.slot-story-pic { font-size: 58px; font-size: clamp(44px, 10vmin, 72px); line-height: 1.1; display: block; }
 .slot-next { border-style: solid; border-color: var(--accent); }
 .slot-done { border-style: solid; border-color: var(--go); background: #eafff5; }
 .slot-star { position: absolute; top: 2px; right: 6px; font-size: 26px; }
-.slot-row-story .slot { width: clamp(76px, 20vmin, 126px); }
-.story-svg { width: clamp(52px, 12vmin, 84px); height: auto; display: block; }
+.slot-row-story .slot { width: 101px; width: clamp(76px, 20vmin, 126px); }
+.story-svg { width: 68px; width: clamp(52px, 12vmin, 84px); height: auto; display: block; }
 
 /* story order cards */
 .choice-row-story .choice-btn { padding: 6px 4px; }
-.choice-row-story .choice-pic { font-size: clamp(46px, 12vmin, 96px); }
-.choice-row-story .choice-btn .story-svg { width: clamp(56px, 14vmin, 104px); }
+.choice-row-story .choice-pic { font-size: 71px; font-size: clamp(46px, 12vmin, 96px); }
+.choice-row-story .choice-btn .story-svg { width: 80px; width: clamp(56px, 14vmin, 104px); }
 .choice-btn.is-placed { opacity: .25; }
 
 /* feelings beat dots */
@@ -224,9 +224,9 @@ button:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
 .next-row { flex: 0 0 auto; display: flex; justify-content: center; padding-top: 2px; }
 .go-btn {
   visibility: hidden;
-  width: min(340px, 72vw); min-width: 72px; min-height: 84px; border-radius: 28px;
+  width: 340px; width: min(340px, 72vw); min-width: 72px; min-height: 84px; border-radius: 28px;
   border: 5px solid #fff; background: var(--go); color: #fff;
-  font-size: clamp(32px, 6vw, 48px); font-weight: 900;
+  font-size: 40px; font-size: clamp(32px, 6vw, 48px); font-weight: 900;
   box-shadow: 0 7px 0 var(--go-dark), 0 12px 20px rgba(34,48,74,.2);
 }
 .go-btn.ready { visibility: visible; animation: goPulse 1.5s ease-in-out infinite; }
@@ -251,11 +251,11 @@ button:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
   border: 5px solid #fff; box-shadow: inset 0 0 0 3px rgba(67,97,238,.12);
   overflow: hidden;
 }
-#traceCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#traceCanvas { position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
 /* ---------- confetti ---------- */
 .confetti-canvas {
-  position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; width: 100vw; height: 100vh; height: 100dvh;
   pointer-events: none; z-index: 60; display: block;
 }
 
@@ -274,7 +274,7 @@ button:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
 }
 .parents-btn:active { opacity: 1; }
 .parents-panel {
-  position: fixed; z-index: 80; inset: 0;
+  position: fixed; z-index: 80; top: 0; right: 0; bottom: 0; left: 0; inset: 0;
   background: rgba(34,48,74,.55);
   display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end;
   gap: 10px; padding: 18px calc(18px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(18px + env(safe-area-inset-left, 0px));
@@ -291,7 +291,7 @@ button:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
 /* ---------- portrait tablet: 2x2 home cards ---------- */
 @media (orientation: portrait) and (min-width: 641px) {
   .home-cards-main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
-  .card-art { font-size: clamp(44px, 7vmin, 68px); }
+  .card-art { font-size: 56px; font-size: clamp(44px, 7vmin, 68px); }
   .card-trace { flex-direction: row; }
 }
 
@@ -314,7 +314,7 @@ button:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
     padding: 8px 14px; border-radius: 26px; min-height: 72px; gap: 10px;
   }
   .card-art { font-size: 30px; flex: 0 0 auto; max-width: 44%; }
-  .card-label { font-size: clamp(19px, 5.4vw, 26px); text-align: left; }
+  .card-label { font-size: 22.5px; font-size: clamp(19px, 5.4vw, 26px); text-align: left; }
   .card-sub { margin-left: auto; font-size: 19px; }
   .card-trace { flex: 0 0 auto; flex-direction: row; min-height: 72px; }
   .prompt-q { font-size: 19px; }
@@ -333,24 +333,24 @@ button:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
   .bubble-text { font-size: 13px; }
   .home-card { padding: 6px 8px; gap: 4px; }
   .card-label { font-size: 19px; }
-  .card-art { font-size: clamp(24px, 6vmin, 34px); }
+  .card-art { font-size: 29px; font-size: clamp(24px, 6vmin, 34px); }
   .card-trace { min-height: 72px; padding: 6px 14px; }
   /* decorative sub-pictures give way so the main picture art always fits */
   .card-sub { display: none; }
   .prompt-card { padding: 6px 12px; }
-  .prompt-pic { font-size: clamp(56px, 15vmin, 88px); }
-  .prompt-card-build .prompt-pic { font-size: clamp(52px, 14vmin, 82px); }
-  .story-prompt-pic { font-size: clamp(42px, 10vmin, 64px); }
-  .prompt-q { font-size: clamp(17px, 2.8vw, 24px); }
+  .prompt-pic { font-size: 72px; font-size: clamp(56px, 15vmin, 88px); }
+  .prompt-card-build .prompt-pic { font-size: 67px; font-size: clamp(52px, 14vmin, 82px); }
+  .story-prompt-pic { font-size: 53px; font-size: clamp(42px, 10vmin, 64px); }
+  .prompt-q { font-size: 20.5px; font-size: clamp(17px, 2.8vw, 24px); }
   .prompt-hint { font-size: 20px; }
-  .choice-pic { font-size: clamp(46px, 13vmin, 84px); }
-  .choice-row-story .choice-pic { font-size: clamp(40px, 11vmin, 72px); }
-  .tile-letter { font-size: clamp(44px, 11vmin, 72px); }
+  .choice-pic { font-size: 65px; font-size: clamp(46px, 13vmin, 84px); }
+  .choice-row-story .choice-pic { font-size: 56px; font-size: clamp(40px, 11vmin, 72px); }
+  .tile-letter { font-size: 58px; font-size: clamp(44px, 11vmin, 72px); }
   .slot { min-height: 72px; }
-  .slot-letter { font-size: clamp(38px, 10vmin, 58px); }
-  .slot-story-pic { font-size: clamp(38px, 9vmin, 56px); }
+  .slot-letter { font-size: 48px; font-size: clamp(38px, 10vmin, 58px); }
+  .slot-story-pic { font-size: 47px; font-size: clamp(38px, 9vmin, 56px); }
   .slot-row { min-height: 72px; }
-  .go-btn { min-height: 76px; font-size: clamp(26px, 5vw, 36px); }
+  .go-btn { min-height: 76px; font-size: 31px; font-size: clamp(26px, 5vw, 36px); }
   .beat-row { min-height: 40px; }
   .beat-dot { width: 48px; height: 48px; font-size: 25px; }
 }
@@ -361,3 +361,11 @@ button:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
   .hint-pulse, .wiggle, .pop-in { animation: none !important; }
   * { scroll-behavior: auto !important; }
 }
+
+/* Safari 10 fallback (html.legacy-gap): grids become wrapping flex, flex gaps become sibling margins. */
+html.legacy-gap .home-cards-main{display:flex;flex-wrap:wrap;}
+html.legacy-gap .home-card{flex:1 1 45%;}
+@media (orientation:portrait) and (min-width:641px){html.legacy-gap .home-card{flex:1 1 45%;}}
+html.legacy-gap .speaker-badge,html.legacy-gap .icon-btn,html.legacy-gap .prompt-speaker,html.legacy-gap .slot,html.legacy-gap .beat-dot{display:flex;align-items:center;justify-content:center;}
+html.legacy-gap #topbar>*+*,html.legacy-gap #stationTitle>*+*,html.legacy-gap .home-hero>*+*,html.legacy-gap .prompt-card>*+*,html.legacy-gap .choice-row>*+*,html.legacy-gap .slot-row>*+*,html.legacy-gap .beat-row>*+*{margin-left:10px;}
+html.legacy-gap .screen>*+*,html.legacy-gap .bubble>*+*,html.legacy-gap .home-card>*+*,html.legacy-gap .prompt-words>*+*,html.legacy-gap .choice-btn>*+*,html.legacy-gap .parents-panel>*+*{margin-top:8px;}
