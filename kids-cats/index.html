@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Paws and Whiskers — Cat Playground</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header id="topbar">
+        <button id="homeBtn" class="icon-btn" type="button" aria-label="Home">🏠</button>
+        <div id="stationTitle" data-narrate="self" tabindex="0" role="button" aria-label="Hear the title"><span id="stationTitleIcon" aria-hidden="true">🐱</span><span id="stationTitleText">Paws and Whiskers</span><span class="narrate-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div>
+        <button id="speakBtn" class="icon-btn" type="button" aria-label="Hear the clue again"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <button id="parentBtn" class="icon-btn" type="button" aria-label="Grown-ups: press and hold for sound and talking controls">👪</button>
+      </header>
+
+      <!-- grown-ups panel (press-and-hold the family button to open) -->
+      <div id="parentPanel" class="parent-panel" hidden role="dialog" aria-label="Grown-up controls">
+        <div class="parent-inner">
+          <div class="parent-title" data-narrate="self" tabindex="0" role="button" aria-label="Hear this">🐾 Grown-ups</div>
+          <button id="soundToggle" class="parent-btn" type="button" aria-pressed="false"><span class="parent-btn-icon" aria-hidden="true">🔊</span><span>Sound</span></button>
+          <button id="speechToggle" class="parent-btn" type="button" aria-pressed="true"><span class="parent-btn-icon" aria-hidden="true">🗣️</span><span>Talking</span></button>
+          <button id="resetBtn" class="parent-btn" type="button"><span class="parent-btn-icon" aria-hidden="true">↺</span><span>Start again</span></button>
+          <button id="parentClose" class="parent-btn parent-close" type="button"><span class="parent-btn-icon" aria-hidden="true">✕</span><span>Close</span></button>
+        </div>
+      </div>
+
+      <!-- ======= HOME ======= -->
+      <section id="screen-home" class="screen active" aria-label="Choose a cat game">
+        <div class="home-hero">
+          <div class="mascot" id="homeMascot" aria-hidden="true"></div>
+          <button class="bubble prompt-bubble" id="homeBubble" type="button" aria-label="Hear what to tap">
+            <span class="bubble-pics" aria-hidden="true">👆 🐱 🔢</span>
+            <span class="bubble-text">Tap a picture to play!</span>
+            <span class="narrate-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          </button>
+        </div>
+        <div class="station-cards">
+          <button class="station-card card-care" type="button" data-goto="care" aria-label="Care for Cat">
+            <span class="card-art" id="homeCardCare" aria-hidden="true"></span>
+            <span class="card-label">Care for Cat</span>
+            <span class="card-sub">🐟 💧 🧶</span>
+          </button>
+          <button class="station-card card-feel" type="button" data-goto="feelings" aria-label="Cat Feelings">
+            <span class="card-art" id="homeCardFeel" aria-hidden="true"></span>
+            <span class="card-label">Cat Feelings</span>
+            <span class="card-sub">😻 😴 ❓</span>
+          </button>
+          <button class="station-card card-count" type="button" data-goto="count" aria-label="Count with Cats">
+            <span class="card-art" id="homeCardCount" aria-hidden="true"></span>
+            <span class="card-label">Count with Cats</span>
+            <span class="card-sub">🐾 1 2 3</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ======= STATION 1: CARE FOR CAT ======= -->
+      <section id="screen-care" class="screen" aria-label="Care for Cat">
+        <div class="care-scene" id="careScene">
+          <svg class="room-svg" viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+            <rect x="0" y="0" width="800" height="300" fill="#ffe9d6"/>
+            <rect x="0" y="300" width="800" height="120" fill="#f3b57e"/>
+            <rect x="0" y="300" width="800" height="10" fill="#e09a5f"/>
+            <rect x="44" y="36" width="150" height="130" rx="12" fill="#bde8ff" stroke="#ffffff" stroke-width="10"/>
+            <line x1="119" y1="36" x2="119" y2="166" stroke="#ffffff" stroke-width="8"/>
+            <line x1="44" y1="102" x2="194" y2="102" stroke="#ffffff" stroke-width="8"/>
+            <circle cx="168" cy="62" r="16" fill="#ffd166"/>
+            <g id="roomDoor">
+              <rect x="620" y="70" width="130" height="232" rx="14" fill="#8a5a33"/>
+              <rect x="636" y="88" width="98" height="200" rx="10" fill="#c98a4b"/>
+              <circle cx="716" cy="190" r="9" fill="#ffd166"/>
+              <path d="M640 300 q45 -26 90 0" fill="none" stroke="#8a5a33" stroke-width="6"/>
+            </g>
+            <ellipse cx="400" cy="368" rx="250" ry="42" fill="#ef8fb5"/>
+            <ellipse cx="400" cy="362" rx="205" ry="32" fill="#ffd166"/>
+            <ellipse cx="400" cy="358" rx="150" ry="22" fill="#ff8fab"/>
+            <g id="roomBasket">
+              <path d="M96 300 h140 l-16 52 h-108 z" fill="#c98a4b"/>
+              <rect x="88" y="288" width="156" height="18" rx="9" fill="#a06a35"/>
+              <path d="M110 318 h112 M116 334 h100" stroke="#8a5a33" stroke-width="5"/>
+              <ellipse cx="166" cy="292" rx="52" ry="14" fill="#ffd166"/>
+            </g>
+            <g id="roomYarn">
+              <circle cx="596" cy="352" r="30" fill="#ef476f"/>
+              <path d="M572 340 q24 18 48 0 M578 366 q18 -20 36 0 M566 356 h60" fill="none" stroke="#c9184a" stroke-width="4"/>
+              <path d="M626 358 q40 10 30 34" fill="none" stroke="#ef476f" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <g id="roomBowl">
+              <path d="M212 344 h96 l-14 34 h-68 z" fill="#118ab2"/>
+              <ellipse id="bowlFood" cx="260" cy="344" rx="46" ry="10" fill="#f4a259" opacity="0.25"/>
+              <ellipse cx="260" cy="342" rx="48" ry="11" fill="#0b6e8f"/>
+            </g>
+          </svg>
+          <div class="care-cat" id="careCat" aria-hidden="true"></div>
+          <button class="thought-bubble" id="careThought" type="button" aria-label="What does the cat need? Tap to hear again">
+            <span class="thought-icon" id="careThoughtIcon" aria-hidden="true"></span>
+            <span class="thought-speak" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          </button>
+          <div class="care-fx" id="careFx" aria-hidden="true"></div>
+          <div class="scene-badge" id="careHearts" data-narrate="hearts" tabindex="0" role="button" aria-label="Hear how many hearts"><span>♥</span></div>
+        </div>
+        <div class="hint-row">
+          <span class="hint-mascot" aria-hidden="true">🐾</span>
+          <button class="bubble bubble-small prompt-bubble" id="careHint" type="button" aria-label="Hear the clue again">
+            <span class="bubble-pics" id="careHintPics" aria-hidden="true">🐱</span>
+            <span class="bubble-text" id="careHintText">Look at the thought bubble!</span>
+            <span class="narrate-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          </button>
+        </div>
+        <div class="care-cards" id="careCards"></div>
+        <div class="scoop-bar" id="scoopBar" hidden>
+          <div class="scoop-dots" id="scoopDots" aria-hidden="true"></div>
+          <button class="scoop-btn" id="scoopBtn" type="button" aria-label="Add one scoop"><span class="scoop-icon" aria-hidden="true"></span><span class="choice-label">Tap for a scoop!</span></button>
+          <div class="scoop-dots" id="scoopDots2" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- ======= STATION 2: CAT FEELINGS ======= -->
+      <section id="screen-feelings" class="screen" aria-label="Cat Feelings">
+        <div class="hint-row feelings-hint">
+          <span class="hint-mascot" aria-hidden="true">🐱</span>
+          <button class="bubble bubble-small prompt-bubble" id="feelHint" type="button" aria-label="Hear the clue again">
+            <span class="bubble-pics" id="feelHintPics" aria-hidden="true">😻</span>
+            <span class="bubble-text" id="feelHintText">Which cat feels happy?</span>
+            <span class="narrate-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          </button>
+          <div class="feel-stars" id="feelStars" data-narrate="stars-feel" tabindex="0" role="button" aria-label="Hear how many stars"><span data-star="1">☆</span><span data-star="2">☆</span><span data-star="3">☆</span></div>
+        </div>
+        <div class="feel-stage" id="feelStage">
+          <div class="feel-choices" id="feelChoices"></div>
+          <div class="feel-kind" id="feelKind" hidden>
+            <span class="bigcat-speak" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+            <div class="feel-bigcat" id="feelBigCat" data-narrate="feel" tabindex="0" role="button" aria-label="Hear the question"></div>
+            <div class="feel-responses" id="feelResponses"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======= STATION 3: COUNT WITH CATS ======= -->
+      <section id="screen-count" class="screen" aria-label="Count with Cats">
+        <div class="hint-row count-hint">
+          <span class="hint-mascot" aria-hidden="true">🐾</span>
+          <button class="bubble bubble-small prompt-bubble" id="countHint" type="button" aria-label="Hear the clue again">
+            <span class="bubble-pics" id="countHintPics" aria-hidden="true">🐱</span>
+            <span class="bubble-text" id="countHintText">Tap each cat and count!</span>
+            <span class="narrate-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          </button>
+          <div class="feel-stars" id="countStars" data-narrate="stars-count" tabindex="0" role="button" aria-label="Hear how many stars"><span data-star="1">☆</span><span data-star="2">☆</span><span data-star="3">☆</span></div>
+        </div>
+        <div class="count-stage" id="countStage">
+          <div class="count-grid" id="countGrid" aria-label="Cats to count"></div>
+          <div class="count-scene" id="countScene" hidden></div>
+          <div class="pattern-row" id="patternRow" hidden aria-label="Paw pattern"></div>
+          <div class="count-dots" id="countDots" aria-hidden="true"></div>
+        </div>
+        <div class="count-choices" id="countChoices"></div>
+      </section>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>

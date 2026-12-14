@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Shop &amp; Clocks — Toy Shop and Clock Games for 5-Year-Olds</title>
+<meta name="description" content="A toy-shop simulator and analogue-clock playground for 5-year-olds: buy toys, add prices, pay exact coins in pence, stay in budget, then learn o'clock, half past and quarter past/to. No reading required, huge picture targets, spoken prompts, gentle encouragement only." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%A7%B8%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app" class="app-shell" data-screen="home">
+  <div class="sky-decor" aria-hidden="true">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="hill hill-back"></div>
+    <div class="hill hill-front"></div>
+  </div>
+
+  <header class="top-bar">
+    <div class="top-left">
+      <button id="home-btn" type="button" class="home-circle-btn hidden" aria-label="Back to home">
+        <span aria-hidden="true">🏠</span>
+      </button>
+      <div id="home-title-pill" class="brand-pill" aria-hidden="true">🧸 Shop &amp; Clocks 🕐</div>
+    </div>
+    <div id="star-ribbon" class="star-ribbon" aria-label="Celebration stars"></div>
+  </header>
+
+  <main id="home-view" class="home-view" aria-label="Choose a game">
+    <div class="home-hero" aria-hidden="true">
+      <span class="hero-emoji hero-left">🧸🛒</span>
+      <span class="hero-emoji hero-right">🕐</span>
+    </div>
+    <div class="home-grid" role="group" aria-label="Pick a picture">
+      <button id="home-shop-btn" type="button" class="home-big-card shop-card" data-action="open-shop" aria-label="Toy Shop. Buy toys and pay with coins.">
+        <span class="home-card-art" aria-hidden="true">🧸🛒</span>
+        <span class="home-card-name">Toy Shop</span>
+        <span class="parent-caption">Buy toys · add prices · pay exact coins</span>
+      </button>
+      <button id="home-clock-btn" type="button" class="home-big-card clock-card" data-action="open-clock" aria-label="Clocks. Learn to read the big clock.">
+        <span class="home-card-art" aria-hidden="true">🕐</span>
+        <span class="home-card-name">Clocks</span>
+        <span class="parent-caption">O'clock · half past · quarter past and to</span>
+      </button>
+    </div>
+    <p class="home-foot parent-caption speakable" tabindex="0" role="button" aria-label="Hear this message" data-speak-key="1">Tap a big picture. No reading needed — tap the picture at the top any time to hear the clue again.</p>
+  </main>
+
+  <main id="game-view" class="game-view hidden" aria-label="Play area">
+    <section class="prompt-stage" aria-live="polite">
+      <button id="game-mascot-btn" type="button" class="mascot-btn" aria-label="Hear the question again">
+        <span id="game-mascot-art" class="mascot-art" aria-hidden="true">🧸</span>
+      </button>
+      <button id="prompt-card" type="button" class="prompt-card" aria-label="Hear the question">
+        <span id="prompt-visual" class="prompt-visual"></span>
+        <span id="prompt-speaker" class="prompt-speaker" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" focusable="false"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 5.8a9 9 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <span id="prompt-parent-hint" class="parent-caption"></span>
+      </button>
+    </section>
+    <section id="play-stage" class="play-stage"></section>
+  </main>
+
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <button id="parents-btn" type="button" class="parents-btn" aria-label="Grown-up settings. Press and hold to open.">
+    <span aria-hidden="true">⚙</span><span class="parents-btn-text">Grown-ups</span>
+  </button>
+  <div id="parents-panel" class="parents-panel hidden" role="dialog" aria-label="Grown-up settings">
+    <div class="parents-panel-inner">
+      <p class="parents-title speakable">Grown-ups</p>
+      <button id="parents-sound" type="button" class="parent-row-btn">🔔 Sound: on</button>
+      <button id="parents-speech" type="button" class="parent-row-btn">🗣️ Talking: on</button>
+      <button id="parents-reset" type="button" class="parent-row-btn parent-row-btn--danger">Reset stars &amp; progress</button>
+      <button id="parents-close" type="button" class="parent-row-btn">✕ Close</button>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
