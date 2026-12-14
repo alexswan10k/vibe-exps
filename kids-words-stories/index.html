@@ -13,8 +13,8 @@
       <!-- ======= Top bar (always: big Home + hear-the-clue-again) ======= -->
       <header id="topbar">
         <button id="homeBtn" class="icon-btn" type="button" aria-label="Home">🏠</button>
-        <div id="stationTitle" aria-hidden="true"><span id="stationTitleIcon">🦉</span><span id="stationTitleText">Words &amp; Stories</span></div>
-        <button id="speakBtn" class="icon-btn" type="button" aria-label="Hear the clue again">🗣️</button>
+        <div id="stationTitle"><span id="stationTitleIcon" aria-hidden="true">🦉</span><span id="stationTitleText">Words &amp; Stories</span><span class="speaker-badge" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="#22304a"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="#22304a" stroke-width="2.1" stroke-linecap="round"/></svg></span></div>
+        <button id="speakBtn" class="icon-btn" type="button" aria-label="Hear the clue again"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="#22304a"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="#22304a" stroke-width="2.1" stroke-linecap="round"/></svg></button>
       </header>
 
       <!-- ======= HOME ======= -->
@@ -23,7 +23,7 @@
           <div class="mascot" aria-hidden="true">🦉</div>
           <div class="bubble">
             <span class="bubble-pics" aria-hidden="true">👆 🐱 🔢 📖 😊</span>
-            <span class="bubble-text">Tap a picture to play!</span>
+            <span class="bubble-text" id="bubbleText">Tap a picture to play!<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="#22304a"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="#22304a" stroke-width="2.1" stroke-linecap="round"/></svg></span>
           </div>
         </div>
         <div class="home-cards-main">
@@ -57,13 +57,13 @@
 
       <!-- ======= 1. RHYME TIME ======= -->
       <section id="screen-rhyme" class="screen" aria-label="Rhyme Time">
-        <button id="rhymePrompt" class="prompt-card" type="button" aria-label="Hear the rhyme clue again">
+        <button id="rhymePrompt" class="prompt-card" type="button" tabindex="0" role="button" aria-label="Hear the question">
           <span class="prompt-pic" id="rhymePromptPic" aria-hidden="true">🐱</span>
           <span class="prompt-words">
             <span class="prompt-q" id="rhymePromptText">Which one rhymes with cat?</span>
             <span class="prompt-hint" aria-hidden="true">👂 🎧</span>
           </span>
-          <span class="prompt-speaker" aria-hidden="true">🔊</span>
+          <span class="prompt-speaker" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="#22304a"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="#22304a" stroke-width="2.1" stroke-linecap="round"/></svg></span>
         </button>
         <div class="choice-row" id="rhymeChoices"></div>
         <div class="next-row">
@@ -73,13 +73,13 @@
 
       <!-- ======= 2. BUILD-A-WORD ======= -->
       <section id="screen-build" class="screen" aria-label="Build a Word">
-        <button id="buildPrompt" class="prompt-card prompt-card-build" type="button" aria-label="Hear the word again">
+        <button id="buildPrompt" class="prompt-card prompt-card-build" type="button" tabindex="0" role="button" aria-label="Hear the question">
           <span class="prompt-pic" id="buildPic" aria-hidden="true">🐱</span>
           <span class="prompt-words">
-            <span class="prompt-q" id="buildPromptText">Can you build… cat?</span>
+            <span class="prompt-q" id="buildPromptText">Can you build the word cat?</span>
             <span class="prompt-hint" aria-hidden="true">👆 🔤</span>
           </span>
-          <span class="prompt-speaker" aria-hidden="true">🔊</span>
+          <span class="prompt-speaker" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="#22304a"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="#22304a" stroke-width="2.1" stroke-linecap="round"/></svg></span>
         </button>
         <div class="slot-row" id="buildSlots" aria-label="Word you are building" aria-live="polite"></div>
         <div class="choice-row" id="buildTiles"></div>
@@ -90,13 +90,13 @@
 
       <!-- ======= 3. STORY ORDER ======= -->
       <section id="screen-story" class="screen" aria-label="Story Order">
-        <button id="storyPrompt" class="prompt-card prompt-card-compact" type="button" aria-label="Hear the story clue again">
+        <button id="storyPrompt" class="prompt-card prompt-card-compact" type="button" tabindex="0" role="button" aria-label="Hear the question">
           <span class="story-prompt-pic" id="storyPromptPic" aria-hidden="true">🌱</span>
           <span class="prompt-words">
             <span class="prompt-q" id="storyPromptText">Put the story in order!</span>
             <span class="prompt-hint" aria-hidden="true">1️⃣ 2️⃣ 3️⃣</span>
           </span>
-          <span class="prompt-speaker" aria-hidden="true">🔊</span>
+          <span class="prompt-speaker" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="#22304a"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="#22304a" stroke-width="2.1" stroke-linecap="round"/></svg></span>
         </button>
         <div class="slot-row slot-row-story" id="storySlots" aria-label="Your story so far" aria-live="polite"></div>
         <div class="choice-row choice-row-story" id="storyCards"></div>
@@ -107,13 +107,13 @@
 
       <!-- ======= 4. FEELINGS & KINDNESS ======= -->
       <section id="screen-feelings" class="screen" aria-label="Feelings and Kindness">
-        <button id="feelPrompt" class="prompt-card prompt-card-build" type="button" aria-label="Hear the clue again">
+        <button id="feelPrompt" class="prompt-card prompt-card-build" type="button" tabindex="0" role="button" aria-label="Hear the question">
           <span class="prompt-pic prompt-pic-scene" id="feelScene" aria-hidden="true">🧒🍦</span>
           <span class="prompt-words">
             <span class="prompt-q" id="feelPromptText">How does your friend feel?</span>
             <span class="prompt-hint" id="feelHintPics" aria-hidden="true">😊 😢 😨</span>
           </span>
-          <span class="prompt-speaker" aria-hidden="true">🔊</span>
+          <span class="prompt-speaker" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="#22304a"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="#22304a" stroke-width="2.1" stroke-linecap="round"/></svg></span>
         </button>
         <div class="beat-row" aria-hidden="true"><span id="feelBeat1" class="beat-dot on">😊</span><span class="beat-arrow">➡️</span><span id="feelBeat2" class="beat-dot">🤗</span></div>
         <div class="choice-row" id="feelChoices"></div>
@@ -124,13 +124,13 @@
 
       <!-- ======= 5. TRACE-A-LETTER (bonus) ======= -->
       <section id="screen-trace" class="screen" aria-label="Trace a Letter">
-        <button id="tracePrompt" class="prompt-card prompt-card-compact" type="button" aria-label="Hear the letter clue again">
+        <button id="tracePrompt" class="prompt-card prompt-card-compact" type="button" tabindex="0" role="button" aria-label="Hear the question">
           <span class="story-prompt-pic" id="tracePic" aria-hidden="true">🍎</span>
           <span class="prompt-words">
-            <span class="prompt-q" id="tracePromptText">Trace the letter A!</span>
+            <span class="prompt-q" id="tracePromptText">Trace the letter A! Follow the dots!</span>
             <span class="prompt-hint" aria-hidden="true">👉 ✨ 👆</span>
           </span>
-          <span class="prompt-speaker" aria-hidden="true">🔊</span>
+          <span class="prompt-speaker" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="#22304a"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="#22304a" stroke-width="2.1" stroke-linecap="round"/></svg></span>
         </button>
         <div class="trace-wrap" id="traceWrap">
           <canvas id="traceCanvas" aria-label="Finger tracing area. Follow the dots to trace the letter."></canvas>

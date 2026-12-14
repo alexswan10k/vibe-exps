@@ -20,9 +20,36 @@ dependencies, no external assets. Open `index.html` from `file://`.
 
 ## How a non-reader knows what to do
 
-Every prompt picture is tappable to repeat the spoken clue, and the 🗣️ top
-button does the same. Pictures carry the task; written words are small
-secondary labels for an early reader.
+Every prompt picture **and its question words** are tappable to hear the
+clue again: the tap reads the prompt element's *current* `textContent`
+through the guarded `speak()` helper (so the Talking toggle, cancel-on-new-
+speech and the silent speech-absent fallback all apply), and the 🗣️ top
+button (now an inline-SVG speaker, like every prompt card's 🔊 badge — no
+emoji affordance that could tofu) does the same. Prompt cards are real
+buttons with `tabIndex=0`, `role="button"` and a dynamic
+`aria-label="Hear the question: …"`, so Enter/Space narrates too. The
+visible prompt text now carries the full spoken clue: Story Order's prompt
+includes the current narration line and updates as steps are placed, the
+Feelings prompt shows the whole scenario sentence, and Trace reads
+"Trace the letter X! Follow the dots!". Also tap-to-hear (keyboard too):
+the home "Tap a picture to play!" bubble, the top-bar activity title,
+Build-a-Word slots (filled slot = its letter sound, empty slot = the
+question), Story Order slots (placed slot = its narration line, empty
+slot = what comes next) and the Grown-ups panel tip (speaks its own text,
+no badge). Pictures carry the task; written words are small secondary
+labels for an early reader.
+
+Deliberately *not* separately narratable (tapping them still speaks, via
+their primary action — no second conflicting narration is layered on):
+choice/tile/story-card buttons (their word labels ride inside the button;
+a correct tap speaks the word, sound or narration, a wrong tap speaks the
+hint/clue), home cards (navigate, then the destination clue is spoken;
+the arrived activity's title is then tappable in the top bar), the ➡️
+Next buttons (icon-only; the new clue is spoken on arrival), the feelings
+beat dots and hint-picture rows (decorative, `aria-hidden`), the trace
+canvas (tapping starts tracing; the instruction is tappable above it),
+and the Grown-ups pill (press-and-hold control — a child's quick tap
+deliberately does nothing).
 
 1. **Rhyme Time** — big prompt picture (🐱) + spoken "Which one rhymes with
    cat?"; tap the rhyming picture (🎩). Mistaps wiggle, repeat the clue and
@@ -61,6 +88,16 @@ so a child's tap does nothing.
 - Viewports 375×667, 820×1180, 1180×820, 1024×768 and 812×375: no horizontal
   overflow/clipping, all play targets ≥72px (except the intentional small
   Grown-ups pill), landscape-tablet screenshot per activity.
+- Tap-to-hear harness (headless Chrome over `file://`, fake
+  `speechSynthesis` recording every utterance): 175/175 assertions —
+  every prompt's picture, question text and speaker badge tapped in every
+  mode speaking the element's current text (including a mutated-question
+  tap and the dynamic Story/Feelings question changes), Enter/Space on
+  prompt/title/bubble, home bubble/title/slot taps, correct+wrong paths
+  in all five modes, Talking-Off silence then Talking-On recovery,
+  speech-absent completion, reduced-motion completion, and per-viewport
+  (375×667, 820×1180, 1180×820, 1024×768) layout metrics plus a screenshot
+  of home and of each activity's prompt area.
 
 ## Known limits
 

@@ -96,6 +96,35 @@
     var synth = window.speechSynthesis;
     if (synth && typeof synth.cancel === 'function') { try { synth.cancel(); } catch (e) {} }
   }
+  /* Tap-to-hear: read an element's CURRENT text at click time (so a new
+     round narrates its own question) and speak it through speak(), which
+     respects the Talking toggle and the speech-absent fallback. */
+  function speakTextOf(node) {
+    return node ? (node.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  }
+  function setPromptAria(btn, textNode) {
+    if (btn && textNode) btn.setAttribute('aria-label', 'Hear the question: ' + speakTextOf(textNode));
+  }
+  function makeNarratable(node, getText, label) {
+    if (!node || node.dataset.narratableBound) return;
+    node.dataset.narratableBound = '1';
+    node.classList.add('narratable-text');
+    if (!node.hasAttribute('tabindex')) node.setAttribute('tabindex', '0');
+    if (!node.hasAttribute('role')) node.setAttribute('role', 'button');
+    if (label && !node.getAttribute('aria-label')) node.setAttribute('aria-label', label);
+    function narrate() {
+      ensureAudio();
+      var t = (typeof getText === 'function') ? getText() : getText;
+      speak(t ? ('' + t).replace(/\s+/g, ' ').trim() : '');
+    }
+    node.addEventListener('click', narrate);
+    node.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
+        ev.preventDefault();
+        narrate();
+      }
+    });
+  }
 
   /* first tap anywhere unlocks audio + speech (autoplay rules) */
   function onFirstGesture() { ensureAudio(); }
@@ -236,7 +265,7 @@
     if (name !== 'feelings') invalidateFeelings();
     currentSay = null;
     if (name === 'home') {
-      currentSay = function () { speak(TITLES.home.say); };
+      currentSay = function () { speak(speakTextOf($('bubbleText'))); };
     }
   }
 
@@ -268,6 +297,9 @@
     if (currentSay) currentSay();
     else speak(TITLES[currentScreen] ? TITLES[currentScreen].say : '');
   });
+  /* headings / guidance display text: tap (or Enter/Space) hears the words */
+  makeNarratable($('stationTitle'), function () { return speakTextOf($('stationTitleText')); }, 'Hear the title');
+  makeNarratable(document.querySelector('.bubble'), function () { return speakTextOf($('bubbleText')); }, 'Hear the instruction');
 
   /* ============================================================
      1. RHYME TIME
@@ -283,6 +315,7 @@
     hideNext($('rhymeNext'));
     $('rhymePromptPic').textContent = rhymeRound.promptPic;
     $('rhymePromptText').textContent = rhymeClueText();
+    setPromptAria($('rhymePrompt'), $('rhymePromptText'));
     var choices = [{ word: rhymeRound.answer, pic: rhymeRound.answerPic, correct: true }]
       .concat(rhymeRound.wrong.map(function (w) { return { word: w.word, pic: w.pic, correct: false }; }));
     choices = shuffle(choices);
@@ -298,7 +331,7 @@
       b.addEventListener('click', function () { onRhymePick(b, c); });
       row.appendChild(b);
     });
-    currentSay = function () { speak(rhymeClueText()); };
+    currentSay = function () { speak(speakTextOf($('rhymePromptText'))); };
     speak(rhymeClueText());
   }
   function onRhymePick(btn, choice) {
@@ -323,7 +356,7 @@
       hint(correctBtn);
     }
   }
-  $('rhymePrompt').addEventListener('click', function () { ensureAudio(); speak(rhymeClueText()); });
+  $('rhymePrompt').addEventListener('click', function () { ensureAudio(); speak(speakTextOf($('rhymePromptText'))); });
   $('rhymeNext').addEventListener('click', function () {
     ensureAudio();
     rhymeIdx++;
@@ -357,7 +390,8 @@
     }
     hideNext($('buildNext'));
     $('buildPic').textContent = wordObj.pic;
-    $('buildPromptText').textContent = 'Can you build… ' + wordObj.word + '?';
+    $('buildPromptText').textContent = 'Can you build the word ' + wordObj.word + '?';
+    setPromptAria($('buildPrompt'), $('buildPromptText'));
     renderBuildSlots();
     var row = $('buildTiles');
     row.innerHTML = '';
@@ -371,7 +405,7 @@
       row.appendChild(b);
     });
     applyBuildHint(false);
-    currentSay = function () { speak('Can you build the word ' + buildState.word + '?'); };
+    currentSay = function () { speak(speakTextOf($('buildPromptText'))); };
     speak('Can you build the word ' + buildState.word + '? Tap the letters.');
   }
   function renderBuildSlots() {
@@ -386,6 +420,14 @@
       } else {
         slot.appendChild(el('span', 'slot-empty', '•'));
       }
+      /* filled slot hears its letter sound; an empty slot hears the question */
+      makeNarratable(slot, (function (idx) {
+        return function () {
+          if (!buildState) return '';
+          if (idx < buildState.progress) return D.LETTER_SOUNDS[buildState.word[idx]] || buildState.word[idx];
+          return speakTextOf($('buildPromptText'));
+        };
+      })(i), i < buildState.progress ? ('Hear letter ' + w[i]) : 'Hear the question');
       row.appendChild(slot);
     }
   }
@@ -440,7 +482,7 @@
   }
   $('buildPrompt').addEventListener('click', function () {
     ensureAudio();
-    if (buildState) speak('Can you build the word ' + buildState.word + '?');
+    speak(speakTextOf($('buildPromptText')));
   });
   $('buildNext').addEventListener('click', function () {
     ensureAudio();
@@ -469,7 +511,8 @@
     promptPic.innerHTML = '';
     promptPic.appendChild(picSpan(isSvgPic(story.titlePic) ? '' : '', story.titlePic));
     promptPic.firstChild.className = 'story-prompt-pic-inner';
-    $('storyPromptText').textContent = 'Put the story in order!';
+    $('storyPromptText').textContent = 'Put the story in order! ' + storySay();
+    setPromptAria($('storyPrompt'), $('storyPromptText'));
     renderStorySlots();
     var order = shuffle(story.steps.map(function (step, i) { return { step: step, stepIndex: i }; }));
     storyState.order = order;
@@ -487,7 +530,7 @@
       row.appendChild(b);
     });
     applyStoryHint();
-    currentSay = function () { speak(storySay()); };
+    currentSay = function () { speak(speakTextOf($('storyPromptText'))); };
     speak('Put the story in order! ' + storySay());
   }
   function storySay() {
@@ -508,6 +551,13 @@
       } else {
         slot.appendChild(el('span', 'slot-empty', '?'));
       }
+      /* placed slot re-hears its narration line; an empty slot hears what's next */
+      makeNarratable(slot, (function (idx) {
+        return function () {
+          if (!storyState) return '';
+          return idx < storyState.placed ? storyState.story.steps[idx].say : storySay();
+        };
+      })(i), i < storyState.placed ? 'Hear this story part' : 'Hear the question');
       row.appendChild(slot);
     }
   }
@@ -537,9 +587,13 @@
         playSuccess();
         celebrate();
         speak(item.step.say + ' ' + storyState.story.finishSay);
+        $('storyPromptText').textContent = 'Put the story in order! ' + storyState.story.finishSay;
+        setPromptAria($('storyPrompt'), $('storyPromptText'));
         showNext($('storyNext'));
       } else {
         speak(item.step.say);
+        $('storyPromptText').textContent = 'Put the story in order! ' + storySay();
+        setPromptAria($('storyPrompt'), $('storyPromptText'));
         applyStoryHint();
       }
     } else {
@@ -550,7 +604,7 @@
       applyStoryHint();
     }
   }
-  $('storyPrompt').addEventListener('click', function () { ensureAudio(); speak(storySay()); });
+  $('storyPrompt').addEventListener('click', function () { ensureAudio(); speak(speakTextOf($('storyPromptText'))); });
   $('storyNext').addEventListener('click', function () {
     ensureAudio();
     storyIdx++;
@@ -569,17 +623,18 @@
     feelState = { scenario: scenario, beat: 1, done: false };
     hideNext($('feelNext'));
     $('feelScene').textContent = scenario.scene;
-    $('feelPromptText').textContent = 'How does your friend feel?';
+    /* visible question carries the whole spoken scenario, so tapping
+       the picture or the words re-hears the full clue */
+    $('feelPromptText').textContent = scenario.say;
+    setPromptAria($('feelPrompt'), $('feelPromptText'));
     $('feelHintPics').textContent = '😊 😢 😨';
     updateFeelBeats();
     renderFeelChoices();
-    currentSay = function () { speak(currentFeelSay()); };
+    currentSay = function () { speak(speakTextOf($('feelPromptText'))); };
     speak(scenario.say);
   }
   function currentFeelSay() {
-    if (!feelState) return '';
-    if (feelState.beat === 1) return feelState.scenario.say;
-    return 'What can we do to help?';
+    return speakTextOf($('feelPromptText'));
   }
   function updateFeelBeats() {
     if (!feelState) return;
@@ -633,6 +688,7 @@
       feelState.beat = 2;
       updateFeelBeats();
       $('feelPromptText').textContent = 'What can we do to help?';
+      setPromptAria($('feelPrompt'), $('feelPromptText'));
       $('feelHintPics').textContent = Object.keys(D.ACTIONS).map(function (k) { return D.ACTIONS[k].pic; }).join(' ');
       var token = feelToken;
       window.setTimeout(function () {
@@ -648,7 +704,7 @@
       showNext($('feelNext'));
     }
   }
-  $('feelPrompt').addEventListener('click', function () { ensureAudio(); speak(currentFeelSay()); });
+  $('feelPrompt').addEventListener('click', function () { ensureAudio(); speak(speakTextOf($('feelPromptText'))); });
   $('feelNext').addEventListener('click', function () {
     ensureAudio();
     feelIdx++;
@@ -786,15 +842,16 @@
     };
     hideNext($('traceNext'));
     $('tracePic').textContent = obj.pic;
-    $('tracePromptText').textContent = 'Trace the letter ' + obj.letter + '!';
-    currentSay = function () { speak('Trace the letter ' + obj.letter + '. Follow the dots!'); };
+    $('tracePromptText').textContent = 'Trace the letter ' + obj.letter + '! Follow the dots!';
+    setPromptAria($('tracePrompt'), $('tracePromptText'));
+    currentSay = function () { speak(speakTextOf($('tracePromptText'))); };
     stopTraceLoop();
     window.requestAnimationFrame(function () {
       if (currentScreen !== 'trace') return;
       drawTrace();
       if (!reducedMotion()) traceRAF = window.requestAnimationFrame(traceLoop);
     });
-    speak('Trace the letter ' + obj.letter + '. Follow the dots!');
+    speak(speakTextOf($('tracePromptText')));
   }
   function traceProcess(clientX, clientY) {
     if (!traceState || traceState.done || !traceCanvas) return;
@@ -864,7 +921,7 @@
   }
   $('tracePrompt').addEventListener('click', function () {
     ensureAudio();
-    if (traceState) speak('Trace the letter ' + traceState.obj.letter + '. Follow the dots!');
+    speak(speakTextOf($('tracePromptText')));
   });
   $('traceNext').addEventListener('click', function () {
     ensureAudio();
@@ -936,6 +993,9 @@
   parentsPanel.addEventListener('click', function (event) {
     if (event.target === parentsPanel) closeParents();
   });
+  /* grown-ups-only text: tapping it simply speaks its own words */
+  var parentsTip = document.querySelector('.parents-panel-tip');
+  makeNarratable(parentsTip, function () { return speakTextOf(parentsTip); }, 'Hear this tip');
 
   /* ================= init ================= */
   updateParentLabels();
