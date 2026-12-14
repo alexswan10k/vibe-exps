@@ -103,6 +103,18 @@
     } catch (e) { /* silent play still works */ }
   }
 
+  /* ---------------- narratable text (tap to hear) ---------------- */
+  function cleanText(t) { return (t || '').replace(/\s+/g, ' ').trim(); }
+  function speakableText(el) {
+    var d = el.getAttribute('data-speak-text');
+    if (d) return d;
+    var t = cleanText(el.textContent);
+    var a = el.getAttribute('aria-label');
+    if (a && !/[A-Za-z0-9]/.test(t)) return a; /* emoji-only display, e.g. list chips */
+    return t || a || '';
+  }
+  function speakElement(el) { var t = speakableText(el); if (t) speak(t); }
+
   /* ---------------- prompt ---------------- */
   function setPrompt(opts) {
     $('#prompt-visual').innerHTML = opts.visual || '';
@@ -207,8 +219,44 @@
     { emoji: '🧑🏾', name: 'Kai' },
     { emoji: '👩🏻', name: 'Mia' }
   ];
-  var COINS = [1, 2, 5, 10];
-  var COIN_CLASS = { 1: 'coin-1', 2: 'coin-2', 5: 'coin-5', 10: 'coin-10' };
+  var COINS = [1, 2, 5, 10, 20];
+  var COIN_CLASS = { 1: 'coin-1', 2: 'coin-2', 5: 'coin-5', 10: 'coin-10', 20: 'coin-20' };
+  /* Real UK coins: 1p/2p copper, 5p/10p/20p silver; 20p is seven-sided.
+     Diameters (mm): 1p 20.3, 2p 25.9, 5p 18.5, 10p 24.5, 20p 21.4 — scaled x2.9 for children. */
+  var COIN_META = {
+    1: { mm: 20.3, fill: '#c47a4a', edge: '#9a5527', ink: '#4a2410' },
+    2: { mm: 25.9, fill: '#d8935c', edge: '#a35f2c', ink: '#4a2410' },
+    5: { mm: 18.5, fill: '#c7cfd6', edge: '#8a97a3', ink: '#334155' },
+    10: { mm: 24.5, fill: '#d3dae0', edge: '#93a3b0', ink: '#334155' },
+    20: { mm: 21.4, fill: '#e2e8ee', edge: '#9fb0bd', ink: '#334155' }
+  };
+  function heptagonPoints(r) {
+    var pts = [];
+    for (var i = 0; i < 7; i++) {
+      var a = (Math.PI * 2 * i / 7) - Math.PI / 2;
+      pts.push((50 + r * Math.cos(a)).toFixed(1) + ',' + (50 + r * Math.sin(a)).toFixed(1));
+    }
+    return pts.join(' ');
+  }
+  function coinSVG(v) {
+    var m = COIN_META[v];
+    if (!m) return '';
+    var px = Math.round(m.mm * 2.9);
+    var shape, beaded;
+    if (v === 20) {
+      shape = '<polygon points="' + heptagonPoints(47) + '" fill="' + m.fill + '" stroke="' + m.edge + '" stroke-width="4" stroke-linejoin="round"/>';
+      beaded = '<polygon points="' + heptagonPoints(38) + '" fill="none" stroke="' + m.ink + '" stroke-width="3" stroke-dasharray="0.1 5" stroke-linecap="round" opacity="0.55"/>';
+    } else {
+      shape = '<circle cx="50" cy="50" r="47" fill="' + m.fill + '" stroke="' + m.edge + '" stroke-width="4"/>';
+      beaded = '<circle cx="50" cy="50" r="38" fill="none" stroke="' + m.ink + '" stroke-width="3" stroke-dasharray="0.1 5" stroke-linecap="round" opacity="0.55"/>';
+    }
+    var fs = String(v).length > 1 ? 27 : 32;
+    return '<svg class="coin-svg coin-svg-' + v + '" viewBox="0 0 100 100" width="' + px + '" height="' + px + '" aria-hidden="true" focusable="false">' +
+      shape + beaded +
+      '<circle cx="50" cy="50" r="31" fill="none" stroke="' + m.edge + '" stroke-width="2" opacity="0.7"/>' +
+      '<text x="50" y="56" text-anchor="middle" font-size="' + fs + '" font-weight="900" fill="' + m.ink + '" font-family="inherit">' + v + '</text>' +
+      '<text x="50" y="74" text-anchor="middle" font-size="17" font-weight="900" fill="' + m.ink + '" font-family="inherit">p</text></svg>';
+  }
 
   function genShopRound(levelOverride) {
     var sh = S.shop;
@@ -295,17 +343,16 @@
     var missing = firstMissingListIdx();
     var headHTML;
     if (sh.level === 2) {
-      headHTML = '<div class="purse-card" role="img" aria-label="You have ' + sh.budget + 'p">' +
-        '<span class="list-lab">💰 Your purse</span> <span class="purse-amount">' + sh.budget + 'p</span> ' +
+      headHTML = '<div class="purse-card"><span class="list-lab speakable" tabindex="0" role="button" aria-label="Hear: your purse" data-speak-key="1">💰 Your purse</span> <span class="purse-amount speakable" tabindex="0" role="button" aria-label="Hear: you have ' + sh.budget + 'p" data-speak-key="1" data-speak-text="You have ' + sh.budget + 'p">' + sh.budget + 'p</span> ' +
         '<span style="font-size:34px" aria-hidden="true">🪙</span>' +
-        '<span class="parent-caption" style="display:block">Buy any 2 toys. Basket must not cost more than ' + sh.budget + 'p.</span></div>';
+        '<span class="parent-caption speakable" style="display:block">Buy any 2 toys. Basket must not cost more than ' + sh.budget + 'p.</span></div>';
     } else {
       var chips = sh.listIds.map(function (i) {
         var done = sh.basket.indexOf(i) !== -1;
-        return '<span class="list-chip' + (done ? ' done' : '') + '" aria-label="' + sh.shelf[i].toy.name + (done ? ' in basket' : '') + '">' +
+        return '<span class="list-chip speakable' + (done ? ' done' : '') + '" aria-label="' + sh.shelf[i].toy.name + (done ? ' in basket' : '') + '" data-speak-text="' + sh.shelf[i].toy.name + (done ? ' in basket' : ' on your list') + '">' +
           sh.shelf[i].toy.emoji + (done ? '<span class="tick">✓</span>' : '') + '</span>';
       }).join('');
-      headHTML = '<div class="list-card"><div class="list-row"><span class="list-lab">🛒 Shopping list</span>' + chips + '</div></div>';
+      headHTML = '<div class="list-card"><div class="list-row"><span class="list-lab speakable" tabindex="0" role="button" aria-label="Hear: shopping list" data-speak-key="1">🛒 Shopping list</span>' + chips + '</div></div>';
     }
 
     var toyHTML = sh.shelf.map(function (item, idx) {
@@ -342,7 +389,7 @@
     var budgetHTML = '';
     if (sh.level === 2) {
       var pct = Math.min(100, Math.round(total / sh.budget * 100));
-      budgetHTML = '<span class="parent-caption">' + total + 'p of ' + sh.budget + 'p' + (total > sh.budget ? ' — more than your purse!' : '') + '</span>' +
+      budgetHTML = '<span class="parent-caption speakable">' + total + 'p of ' + sh.budget + 'p' + (total > sh.budget ? ' — more than your purse!' : '') + '</span>' +
         '<span class="budget-bar" aria-hidden="true"><span class="budget-fill' + (total > sh.budget ? ' over' : '') + '" style="display:block;width:' + pct + '%"></span></span>';
     }
     var ready = listComplete();
@@ -353,8 +400,8 @@
       '<div class="shop-layout">' + headHTML +
       '<div class="shelf" role="group" aria-label="Toy shelf">' + toyHTML + '</div>' +
       '<div class="basket-panel"><div class="basket-row"><div class="basket-slots" aria-label="Basket">' + slots.join('') + '</div>' +
-      '<div class="basket-total" data-testid="basket-total">' + budgetHTML + '<div class="eq-row">' + eqHTML + '</div>' +
-      '<span class="parent-caption">Basket total</span></div></div></div>' +
+      '<div class="basket-total" data-testid="basket-total">' + budgetHTML + '<div class="eq-row speakable">' + eqHTML + '</div>' +
+      '<span class="parent-caption speakable">Basket total</span></div></div></div>' +
       '<div class="shop-next-row">' + nextHTML + '</div></div>';
 
     var visual;
@@ -380,42 +427,42 @@
     var scanHTML = '<span class="keeper-face" aria-hidden="true">' + sh.keeper.emoji + '</span>' +
       sh.basket.map(function (idx, k) {
         var it = sh.shelf[idx];
-        return '<span class="scan-item" data-scan="' + k + '"><span aria-hidden="true">' + it.toy.emoji +
+        return '<span class="scan-item speakable" data-scan="' + k + '" data-speak-text="' + it.toy.name + ', ' + it.price + 'p"><span aria-hidden="true">' + it.toy.emoji +
           '</span><span class="scan-price">' + it.price + 'p</span></span>';
       }).join('');
 
     var stackHTML;
     if (sh.paid.length) {
       stackHTML = sh.paid.map(function (v) {
-        return '<span class="stack-coin" style="background:' + coinColor(v) + '">' + v + 'p</span>';
+        return '<span class="stack-coin speakable' + (v >= 5 ? ' stack-silver' : '') + (v === 20 ? ' stack-20' : '') + '" style="background:' + coinColor(v) + '">' + v + 'p</span>';
       }).join('');
     } else {
-      stackHTML = '<span class="stack-empty" aria-hidden="true">🪙</span><span class="parent-caption">Tap coins to pay</span>';
+      stackHTML = '<span class="stack-empty" aria-hidden="true">🪙</span><span class="parent-caption speakable">Tap coins to pay</span>';
     }
 
     var changeHTML = '';
     if (sh.changeMode) {
       var cPaid = paidTotalOf(sh.changePaid);
       var cStack = sh.changePaid.length
-        ? sh.changePaid.map(function (v) { return '<span class="stack-coin" style="background:' + coinColor(v) + '">' + v + 'p</span>'; }).join('')
+        ? sh.changePaid.map(function (v) { return '<span class="stack-coin speakable' + (v >= 5 ? ' stack-silver' : '') + (v === 20 ? ' stack-20' : '') + '" style="background:' + coinColor(v) + '">' + v + 'p</span>'; }).join('')
         : '<span class="stack-empty" aria-hidden="true">🪙</span>';
       changeHTML = '<div class="change-card" data-testid="change-card"><span style="font-size:36px" aria-hidden="true">💸</span>' +
-        '<span>Your change:</span><span class="change-num">' + sh.changeNeeded + 'p</span><span class="coin-stack">' + cStack + '</span>' +
-        '<span class="parent-caption">You paid ' + cPaid + 'p of ' + sh.changeNeeded + 'p change</span></div>';
+        '<span class="speakable">Your change:</span><span class="change-num speakable">' + sh.changeNeeded + 'p</span><span class="coin-stack">' + cStack + '</span>' +
+        '<span class="parent-caption speakable">You paid ' + cPaid + 'p of ' + sh.changeNeeded + 'p change</span></div>';
     }
 
     var coinsHTML = COINS.map(function (v) {
       return '<button type="button" class="coin-btn ' + COIN_CLASS[v] + (sh.hintCoin === v ? ' hint-pulse' : '') +
         '" data-action="coin" data-coin="' + v + '" data-testid="coin-' + v + '" aria-label="' + v + 'p coin">' +
-        '<span class="coin-num">' + v + '</span><span class="coin-p">p</span></button>';
+        coinSVG(v) + '</button>';
     }).join('');
 
     $('#play-stage').innerHTML =
       '<div class="till-layout">' +
       '<div class="scan-row" aria-label="Items at the till">' + scanHTML + '</div>' +
       '<div class="totals-row">' +
-        '<div class="num-card cost-card" data-testid="cost-card"><span class="num-lab">🧾 BASKET COSTS</span><span class="num-big">' + total + 'p</span></div>' +
-        '<div class="num-card paid-card' + (exact ? ' exact' : '') + '" data-testid="paid-card"><span class="num-lab">🪙 YOU PAY</span><span class="num-big">' + paid + 'p</span></div>' +
+        '<div class="num-card cost-card" data-testid="cost-card"><span class="num-lab speakable">🧾 BASKET COSTS</span><span class="num-big speakable">' + total + 'p</span></div>' +
+        '<div class="num-card paid-card' + (exact ? ' exact' : '') + '" data-testid="paid-card"><span class="num-lab speakable">🪙 YOU PAY</span><span class="num-big speakable">' + paid + 'p</span></div>' +
       '</div>' +
       '<div class="progress-wrap"><div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + Math.min(paid, total) + '" aria-label="Paid so far"><div class="progress-fill" style="width:' + pct + '%"></div></div></div>' +
       changeHTML +
@@ -451,9 +498,9 @@
     scheduleTillHint();
   }
 
-  function coinColor(v) { return { 1: '#b46a3c', 2: '#d9a441', 5: '#7d9bb3', 10: '#eab308' }[v] || '#94a3b8'; }
+  function coinColor(v) { return { 1: '#b46a3c', 2: '#d8935c', 5: '#aeb9c2', 10: '#c3ccd4', 20: '#9fb0bd' }[v] || '#94a3b8'; }
   function suggestCoin(amount) {
-    var desc = [10, 5, 2, 1];
+    var desc = [20, 10, 5, 2, 1];
     for (var i = 0; i < desc.length; i++) if (desc[i] <= amount) return desc[i];
     return 1;
   }
@@ -479,15 +526,15 @@
     var toys = sh.basket.map(function (idx) { return '<span class="bag-toy" aria-hidden="true">' + sh.shelf[idx].toy.emoji + '</span>'; }).join('');
     var lines = sh.basket.map(function (idx) {
       var it = sh.shelf[idx];
-      return '<div class="receipt-line"><span aria-hidden="true">' + it.toy.emoji + ' ' + it.toy.name + '</span><span class="r-price">' + it.price + 'p</span></div>';
+      return '<div class="receipt-line speakable" data-speak-text="' + it.toy.name + ', ' + it.price + 'p"><span aria-hidden="true">' + it.toy.emoji + ' ' + it.toy.name + '</span><span class="r-price">' + it.price + 'p</span></div>';
     }).join('');
     var changeLine = sh.usedChange
       ? '<div class="receipt-line"><span aria-hidden="true">💸 change</span><span class="r-price">-' + sh.changeNeeded + 'p</span></div>' : '';
     $('#play-stage').innerHTML =
       '<div class="done-layout">' +
       '<div class="bag-stage" aria-hidden="true">' + toys + '<span class="bag-emoji">🛍️</span></div>' +
-      '<div class="receipt" data-testid="receipt"><div class="receipt-title">🧾 THANK YOU!</div>' + lines + changeLine +
-        '<div class="receipt-total"><span>Total paid</span><span>' + total + 'p</span></div>' +
+      '<div class="receipt" data-testid="receipt"><div class="receipt-title speakable">🧾 THANK YOU!</div>' + lines + changeLine +
+        '<div class="receipt-total speakable"><span>Total paid</span><span>' + total + 'p</span></div>' +
         '<div class="receipt-stars" aria-hidden="true">⭐⭐⭐</div></div>' +
       '<button type="button" class="big-action-btn again" data-action="shop-again" data-testid="shop-again" aria-label="Play shop again">🔁 Again!</button>' +
       '</div>';
@@ -598,12 +645,13 @@
 
     var paid = paidTotalOf(sh.paid);
     if (paid + v > total) {
-      // simple change moment: one 10p coin for a cheaper basket, change <= 4p
-      if (v === 10 && paid === 0 && total < 10 && (10 - total) <= 4 && (10 - total) >= 1) {
-        sh.paid = [10]; sh.changeMode = true; sh.usedChange = true;
-        sh.changeNeeded = 10 - total; sh.changePaid = [];
+      // simple change moment: one bigger coin (10p or 20p) for a cheaper basket, change <= 9p
+      var changeDue = v - total;
+      if (paid === 0 && v > total && changeDue >= 1 && changeDue <= 9) {
+        sh.paid = [v]; sh.changeMode = true; sh.usedChange = true;
+        sh.changeNeeded = changeDue; sh.changePaid = [];
         clinkSound();
-        renderShopTill('10p coin! The basket is ' + total + 'p, so your change is ' + sh.changeNeeded + 'p. Tap coins to count your change.');
+        renderShopTill(v + 'p coin! The basket is ' + total + 'p, so your change is ' + changeDue + 'p. Tap coins to count your change.');
         return;
       }
       wiggleEl(btnEl); gentleSound(); sh.attempts++;
@@ -912,12 +960,36 @@
   $('#home-clock-btn').addEventListener('click', function () { popSound(); startClock(); });
   $('#prompt-card').addEventListener('click', repeatClue);
   $('#game-mascot-btn').addEventListener('click', repeatClue);
-  function repeatClue() {
+  function repeatClue(ev) {
     popSound();
-    if (S.lastSpeech) speak(S.lastSpeech);
+    var hintEl = (ev && ev.target && ev.target.closest) ? ev.target.closest('#prompt-parent-hint') : null;
+    if (hintEl && cleanText(hintEl.textContent)) {
+      speak(cleanText(hintEl.textContent));
+    } else if (S.lastSpeech) {
+      speak(S.lastSpeech);
+    }
     var card = $('#prompt-card');
     wiggleEl(card);
   }
+
+  /* Tap any narratable display text to hear its current text. Interactive
+     controls ([data-action]) keep their primary action and speak via it. */
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t.closest) return;
+    if (t.closest('[data-action]')) return;
+    if (t.closest('#prompt-card') || t.closest('#game-mascot-btn')) return;
+    var el = t.closest('.speakable');
+    if (el) speakElement(el);
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    var el = (ev.target && ev.target.closest) ? ev.target.closest('[data-speak-key]') : null;
+    if (!el) return;
+    ev.preventDefault();
+    if (!S.unlocked) { S.unlocked = true; ensureAudio(); }
+    speakElement(el);
+  });
 
   document.addEventListener('click', function (ev) {
     var t = ev.target;
@@ -1064,6 +1136,8 @@
     startClock: startClock,
     shopLevel: shopLevel,
     basketTotal: basketTotal,
-    paidTotalOf: paidTotalOf
+    paidTotalOf: paidTotalOf,
+    coinSVG: coinSVG,
+    COINS: COINS
   };
 })();

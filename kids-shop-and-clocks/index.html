@@ -44,17 +44,17 @@
         <span class="parent-caption">O'clock · half past · quarter past and to</span>
       </button>
     </div>
-    <p class="home-foot parent-caption">Tap a big picture. No reading needed — tap the picture at the top any time to hear the clue again.</p>
+    <p class="home-foot parent-caption speakable" tabindex="0" role="button" aria-label="Hear this message" data-speak-key="1">Tap a big picture. No reading needed — tap the picture at the top any time to hear the clue again.</p>
   </main>
 
   <main id="game-view" class="game-view hidden" aria-label="Play area">
     <section class="prompt-stage" aria-live="polite">
-      <button id="game-mascot-btn" type="button" class="mascot-btn" aria-label="Hear the clue again">
+      <button id="game-mascot-btn" type="button" class="mascot-btn" aria-label="Hear the question again">
         <span id="game-mascot-art" class="mascot-art" aria-hidden="true">🧸</span>
       </button>
-      <button id="prompt-card" type="button" class="prompt-card" aria-label="Repeat the clue">
+      <button id="prompt-card" type="button" class="prompt-card" aria-label="Hear the question">
         <span id="prompt-visual" class="prompt-visual"></span>
-        <span id="prompt-speaker" class="prompt-speaker" aria-hidden="true">🔊</span>
+        <span id="prompt-speaker" class="prompt-speaker" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" focusable="false"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 5.8a9 9 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
         <span id="prompt-parent-hint" class="parent-caption"></span>
       </button>
     </section>
@@ -68,7 +68,7 @@
   </button>
   <div id="parents-panel" class="parents-panel hidden" role="dialog" aria-label="Grown-up settings">
     <div class="parents-panel-inner">
-      <p class="parents-title">Grown-ups</p>
+      <p class="parents-title speakable">Grown-ups</p>
       <button id="parents-sound" type="button" class="parent-row-btn">🔔 Sound: on</button>
       <button id="parents-speech" type="button" class="parent-row-btn">🗣️ Talking: on</button>
       <button id="parents-reset" type="button" class="parent-row-btn parent-row-btn--danger">Reset stars &amp; progress</button>

@@ -14,12 +14,15 @@ Open `index.html` (or serve the repo root and visit
    rise) to a big running total: *"4 and 3 more makes 7."* Totals start
    within 10 and grow into the teens.
 2. **Pay exact** — at the till the basket is scanned (beep per item), then
-   the child pays with big 1p/2p/5p/10p coins. Paid total must equal the
+   the child pays with big recognisable UK coins: copper 1p and (larger)
+   2p, silver 5p (smallest), 10p and seven-sided 20p, drawn as inline SVG
+   at real relative sizes with beaded rims. Paid total must equal the
    basket total — any valid combination works (7 = 5+2 = 2+2+2+1). Two big
    numeral cards and a filling progress bar compare cost vs paid; a too-big
    coin gently bounces back, a stuck child gets a pulsing hint coin. Exact
-   payment bags the toys and prints a picture receipt. Occasionally a 10p
-   coin for a cheaper basket becomes a simple change-counting moment.
+   payment bags the toys and prints a picture receipt. Overpaying with a
+   single 10p or 20p coin for a cheaper basket becomes a simple
+   change-counting moment.
 3. **Budget missions** — *"You have 10p. Buy 2 toys."* Choosing over budget
    wiggles gently and shows `12p > 10p`; then pay exact as above. Basket
    items can be taken out before paying.
@@ -40,7 +43,13 @@ Very large friendly SVG clocks: short thick **blue** hour hand, long thin
 ## Shared rules
 
 No reading required (spoken prompts via `speechSynthesis` when available,
-fully playable silently), tap-the-prompt repeats the clue, pulsing hints,
+fully playable silently), tapping the prompt picture, the prompt question
+text, or any other child-facing display text (shopping-list and purse
+labels, basket/till/readout totals, change caption, receipt lines, home
+guidance) reads that text aloud through the same `speak()` path, so the
+Talking toggle and speech-absent fallback apply everywhere; interactive
+controls keep their game action. The prompt bar carries a speaker-icon
+affordance and is a real focusable button (Enter/Space repeats). Pulsing hints,
 targets ≥ 72px, one clear task at a time, no timers/fail states/score
 pressure, big home button everywhere, sound only after the first tap,
 press-and-hold **Grown-ups** corner for sound/talking controls,

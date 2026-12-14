@@ -61,7 +61,7 @@ button:focus-visible{outline:4px solid #0f172a;outline-offset:2px}
 .num-card .num-lab{font-size:.78rem;font-weight:800;color:#64748b;letter-spacing:.04em}
 
 /* ---------- shop: list / shelf / basket ---------- */
-.shop-layout{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px}
+.shop-layout{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;padding-bottom:60px}
 .list-card,.purse-card,.basket-panel{background:rgba(255,255,255,.94);border:3px solid #fdba74;border-radius:20px;padding:8px 10px;flex:0 0 auto}
 .list-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .list-chip{position:relative;width:76px;height:76px;border-radius:18px;background:#fff7ed;border:3px dashed #fb923c;display:flex;align-items:center;justify-content:center;font-size:44px;line-height:1}
@@ -92,7 +92,7 @@ button:focus-visible{outline:4px solid #0f172a;outline-offset:2px}
 .shop-next-row .big-action-btn{flex:1}
 
 /* ---------- shop: till ---------- */
-.till-layout{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px}
+.till-layout{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;padding-bottom:64px}
 .scan-row{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.94);border:3px solid #fdba74;border-radius:20px;padding:8px 10px;flex:0 0 auto;overflow:hidden}
 .keeper-face{font-size:52px;line-height:1;flex:0 0 auto}
 .scan-item{display:flex;flex-direction:column;align-items:center;background:#fff7ed;border:3px solid #fdba74;border-radius:14px;padding:4px 8px;font-size:30px;line-height:1.1;opacity:.45;transform:scale(.96)}
@@ -111,14 +111,14 @@ button:focus-visible{outline:4px solid #0f172a;outline-offset:2px}
 .stack-coin{width:48px;height:48px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;color:#fff;border:3px solid rgba(15,23,42,.35);box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
 .stack-empty{font-size:34px;opacity:.5}
 .takeback-btn{min-height:72px;border-radius:18px;background:#f1f5f9;border:3px solid #94a3b8;font-weight:900;font-size:1.05rem;padding:8px 12px}
-.coin-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;flex:0 0 auto}
-.coin-btn{min-width:76px;min-height:88px;border-radius:50%;color:#fff;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:5px solid rgba(15,23,42,.35);box-shadow:inset 0 0 0 4px rgba(255,255,255,.4),0 5px 10px rgba(15,23,42,.2);line-height:1}
-.coin-btn .coin-num{font-size:34px}
-.coin-btn .coin-p{font-size:16px}
-.coin-1{background:#b46a3c}
-.coin-2{background:#d9a441}
-.coin-5{background:#7d9bb3}
-.coin-10{background:#eab308;min-height:96px}
+.coin-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;flex:0 0 auto}
+.coin-btn{min-width:76px;min-height:80px;border-radius:24px;display:flex;align-items:center;justify-content:center;line-height:1;padding:2px;background:transparent}
+.coin-btn svg{display:block;max-width:100%;height:auto}
+.speakable{cursor:pointer}
+.speakable:focus-visible{outline:4px solid #0f172a;outline-offset:2px}
+.prompt-speaker{display:flex;align-items:center;color:#0284c7}
+.stack-coin.stack-silver{color:#334155}
+.stack-coin.stack-20{clip-path:polygon(50% 0%,89% 19%,99% 61%,72% 95%,28% 95%,1% 61%,11% 19%)}
 .change-card{display:flex;align-items:center;gap:10px;background:#fef9c3;border:4px solid #eab308;border-radius:18px;padding:8px 12px;flex:0 0 auto}
 .change-card .change-num{font-size:36px;font-weight:900;color:#854d0e}
 
@@ -226,9 +226,7 @@ button:focus-visible{outline:4px solid #0f172a;outline-offset:2px}
   .coin-area{padding:6px 8px}
   .coin-stack{min-height:44px}
   .stack-coin{width:42px;height:42px;font-size:15px}
-  .coin-btn{min-height:80px}
-  .coin-10{min-height:84px}
-  .coin-btn .coin-num{font-size:28px}
+  .coin-btn{min-height:76px}
   .prompt-visual{font-size:30px;flex-wrap:nowrap}
   .prompt-visual .pnum{min-width:48px;height:48px;font-size:26px}
   .prompt-visual .pword{font-size:.9rem;white-space:nowrap}
@@ -239,7 +237,8 @@ button:focus-visible{outline:4px solid #0f172a;outline-offset:2px}
   .prompt-visual .pword{font-size:.62rem}
   .prompt-visual{gap:6px}
   #prompt-parent-hint{display:none!important}
-  .prompt-speaker{display:none}
+  .prompt-speaker{display:flex}
+  .prompt-speaker svg{width:20px;height:20px}
   .mascot-btn{min-width:72px;width:72px;min-height:72px;font-size:36px}
   .prompt-card{min-height:72px;flex-wrap:nowrap;padding:4px 10px}
   .prompt-stage{gap:8px}
@@ -257,6 +256,15 @@ button:focus-visible{outline:4px solid #0f172a;outline-offset:2px}
   .toy-card .price-tag{font-size:26px;padding:3px 14px}
   .basket-slot{min-height:104px;font-size:46px}
   .basket-slot .slot-price{font-size:1.05rem}
+}
+/* narrow portrait: five >=72px coin targets wrap to two rows; stack + take-back side by side */
+@media (orientation:portrait) and (max-width:600px){
+  .coin-row{display:flex;flex-wrap:wrap;justify-content:center}
+  .coin-btn{flex:0 0 76px}
+  .coin-area{flex-direction:row;align-items:stretch}
+  .coin-area .coin-stack{flex:1 1 auto}
+  .coin-area .takeback-btn{flex:0 1 auto}
+  .stack-empty{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
