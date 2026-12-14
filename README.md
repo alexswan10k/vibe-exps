@@ -23,6 +23,7 @@ A collection of interactive web-based experiments, games, and tools built with H
 - **Image Segmentation**: An image segmentation tool using RMBG-1.4
 - **Infinite Maze Explorer**: An infinite maze exploration game
 - **Pip's Play Park — Kids Physics & Logic**: Intuitive physics/logic playground for non-reading 4–5 year olds — ramp steepness vs ball distance, seesaw balance with picture predictions, and tap-to-sort rounds (float/sink, big/small, colour families, ABAB patterns), with spoken clues and WebAudio synth sounds
+- **Shop & Clocks — Toy Shop & Clock Time**: Practical-life playground for a 5-year-old — a toy-shop simulator that genuinely requires addition and number understanding (picture shopping list with a running total and fading dot scaffold, exact payment with 1p/2p/5p/10p coins in any valid combination, budget missions against a purse, simple change, bagging and a picture receipt) and learning to read an analogue clock (o'clock → half past → quarter past/to; recognition rounds then set-the-clock with routine pictures, short blue hour hand and long orange minute hand). No reading required: huge picture targets, spoken prompts, pulsing hints, no timers or fail states. See `kids-shop-and-clocks/`
 - **Marathon 1 Clone**: Fan web remake of Bungie's Marathon (1994) raycaster FPS
 - **Quantum Wave Lab**: Real-time 2D Schrödinger equation solver with painting potential walls and wave packet drops
 - **Lenia**: Interactive continuous cellular automaton (artificial life) — paint life, tune evolution, discover self-organizing creatures
