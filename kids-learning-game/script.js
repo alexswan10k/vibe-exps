@@ -308,17 +308,22 @@
                         holdTimer = null;
                     }
                 };
-                this.els.parentsBtn.addEventListener('pointerdown', function () {
+                const startHold = function () {
                     holdOpened = false;
                     clearHold();
                     holdTimer = global.setTimeout(function () {
                         holdOpened = true;
                         self._openParentsPanel();
                     }, 900);
-                });
+                };
+                // Safari <13 has no Pointer Events: touchstart/touchend drive the same hold (clear+restart if both fire).
+                this.els.parentsBtn.addEventListener('pointerdown', startHold);
+                this.els.parentsBtn.addEventListener('touchstart', startHold);
                 this.els.parentsBtn.addEventListener('pointerup', clearHold);
                 this.els.parentsBtn.addEventListener('pointercancel', clearHold);
                 this.els.parentsBtn.addEventListener('pointerleave', clearHold);
+                this.els.parentsBtn.addEventListener('touchend', clearHold);
+                this.els.parentsBtn.addEventListener('touchcancel', clearHold);
                 this.els.parentsBtn.addEventListener('click', function (event) {
                     // Keyboard activation (detail === 0) opens directly;
                     // a child's tap (detail >= 1, no hold) is ignored.
@@ -1939,20 +1944,21 @@
             const artEl = cardEl.querySelector('.choice-art');
             const reduced = Boolean(this.reducedMotionQuery && this.reducedMotionQuery.matches);
 
-            const finishDrop = () => {
-                if (this.state.screen !== 'shapes') return;
+            const self = this;
+            const finishDrop = function () {
+                if (self.state.screen !== 'shapes') return;
                 if (holeEl) {
                     holeEl.innerHTML = VF.createShapeHoleSvg(targetShape, true);
                     holeEl.classList.add('is-filled');
                 }
-                this.sound.playSlotSnap();
+                self.sound.playSlotSnap();
                 const targetRect = holeEl ? holeEl.getBoundingClientRect() : cardEl.getBoundingClientRect();
-                this.confetti.burst(targetRect.left + targetRect.width / 2, targetRect.top + targetRect.height / 2, 34);
-                this._awardStar();
-                this.sound.speak(global.GameData.pickPraise() + ' ' + targetShape.label + '!');
+                self.confetti.burst(targetRect.left + targetRect.width / 2, targetRect.top + targetRect.height / 2, 34);
+                self._awardStar();
+                self.sound.speak(global.GameData.pickPraise() + ' ' + targetShape.label + '!');
 
-                this._schedule(() => {
-                    this._startNextRound();
+                self._schedule(function () {
+                    self._startNextRound();
                 }, 1300);
             };
 
@@ -2007,9 +2013,10 @@
                 this.sound.playAnimalSound(chosenId);
                 if (picked && this.state.round && !suppressSpeech) {
                     const targetLabel = this.state.round.target.label;
-                    this._schedule(() => {
-                        if (this.state.screen === 'animals' && !this.state.locked) {
-                            this.sound.speak(picked.label + ' says ' + picked.soundText + ' Find the ' + targetLabel + '!');
+                    const self = this;
+                    this._schedule(function () {
+                        if (self.state.screen === 'animals' && !self.state.locked) {
+                            self.sound.speak(picked.label + ' says ' + picked.soundText + ' Find the ' + targetLabel + '!');
                         }
                     }, 350);
                 }

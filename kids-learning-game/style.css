@@ -21,6 +21,8 @@ body {
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     font-family: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Nunito", "Quicksand", "Trebuchet MS", system-ui, -apple-system, sans-serif;
     color: #1E293B;
     background: #DCF2FF;
@@ -55,6 +57,8 @@ button:focus-visible {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    /* Fallback where max()/env() are unsupported: plain padding applies there and is overridden below where supported. */
+    padding: 10px 12px 12px 12px;
     padding:
         max(10px, env(safe-area-inset-top))
         max(12px, env(safe-area-inset-right))
@@ -66,6 +70,10 @@ button:focus-visible {
 /* Decorative Backdrop */
 .sky-decor {
     position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     inset: 0;
     pointer-events: none;
     overflow: hidden;
@@ -1400,6 +1408,10 @@ button:focus-visible {
 /* Confetti Canvas */
 .confetti-canvas {
     position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     inset: 0;
     width: 100%;
     height: 100%;
@@ -1413,6 +1425,7 @@ button:focus-visible {
 
 @media (min-width: 720px) {
     .app-shell {
+        padding: 16px 24px 20px 24px;
         padding:
             max(16px, env(safe-area-inset-top))
             max(24px, env(safe-area-inset-right))
@@ -1903,8 +1916,11 @@ button:focus-visible {
 /* Grown-ups corner (press-and-hold pill + settings panel) */
 .parents-btn {
     position: fixed;
+    right: 10px;
     right: max(10px, env(safe-area-inset-right));
+    bottom: 10px;
     bottom: max(10px, env(safe-area-inset-bottom));
+    -webkit-touch-callout: none;
     z-index: 65;
     min-width: 72px;
     min-height: 72px;
@@ -1941,9 +1957,12 @@ button:focus-visible {
 
 .parents-panel {
     position: fixed;
+    right: 10px;
     right: max(10px, env(safe-area-inset-right));
+    bottom: 92px;
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 82px);
     z-index: 66;
+    width: 320px;
     width: min(320px, calc(100vw - 24px));
     padding: 12px;
     border-radius: 24px;

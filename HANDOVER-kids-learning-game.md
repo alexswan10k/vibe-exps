@@ -282,6 +282,93 @@ teen-sum prompts wrap group-coherently onto two lines at 375px
 (dense 20px thumbs); all previous headless-only limits still apply
 (no real child/tablet/TTS voice).
 
+## Old Safari / iPad compatibility audit (2026-12-14)
+
+Owner report: renders poorly in an old Safari iPad browser. Audit of every CSS/JS
+feature actually used in `kids-learning-game/*` (thresholds from caniuse/MDN/WebKit
+blog unless marked estimate). Answer: expected on old WebKit, and mostly solvable
+without rearchitecting — except flex-`gap` fidelity below iOS 14.5 (see below).
+
+Minimum realistic versions:
+
+- **As designed: iOS Safari 14.5+** (flex `gap` + `inset`); fully, including
+  dynamic viewport units and `:focus-visible`: **15.4+**.
+- Playable but cramped: iOS 12–14.4 (grid `gap` works from Safari 12, flex `gap`
+  silently ignored → items touch; borders/padding keep cards distinct and tappable).
+- Playable, edge-clipped: iOS 10.3–11.x (CSS Grid exists from iOS 10.3 but buggy;
+  `gap` shorthand in grid missing until 12 → grid cards touch).
+- Not supported: iOS ≤9 (no CSS Grid; `class`/`let`/`const` only partial in
+  Safari 9 — a transpiled ES5 rewrite would be needed, deliberately not done).
+
+Culprits found and classified:
+
+- (a) Parse-fatal: the only 3 arrow functions in the codebase (`script.js`,
+  shapes fly-drop + animals miss timer) — Safari <10 rejects them and kills
+  `script.js` outright. **Fixed** (converted to `function` + `self`); no other
+  post-ES6 syntax exists (no `?.`, `??`, logical assignment, `.at()`,
+  `replaceAll`, spread, template literals, `async`, class fields — all zero).
+  Remaining floor is ES6 classes/`let`/`const` (Safari 9 partial / 10 reliable).
+- (b) Layout: `gap` on flex containers (52 `gap` declarations total, ~42 flex)
+  needs iOS 14.5; `inset: 0` (2 sites) needs 14.5; `max()`/`env()` safe-area
+  padding (12 sites) needs ~11.1/11.2 (iOS 11.0–11.1 was `constant()`-only).
+  **Fixed cheaply:** plain `padding`/`right`/`bottom`/`width` fallback lines
+  before each `max()`/`env()`/`min()` declaration, and `top/right/bottom/left: 0`
+  before each `inset: 0` (same pattern as the pre-existing `100vh`→`100dvh`).
+  **Flex-gap deliberately not margin-hacked:** ~42 flex sites, many wrapped
+  rows where margins break wrapping/centering (e.g. teen counting at 375px),
+  and old Safari cannot be feature-detected with `@supports` for flex-gap
+  (WebKit blog, Safari 14.1 release). Perfect fidelity <14.5 needs a JS-detect
+  + margin tier for non-wrapping containers — possible later, not a rewrite,
+  but not clean enough to bolt on blind. Simulated gap-loss screenshots show
+  touching-but-playable, no collapse/overflow.
+- (b/c) `100vh` (pre-15.4): fallback line already existed; bottom slice can
+  sit under the iOS toolbar until it hides (no safe CSS-only fix; JS viewport
+  sizing would be a bigger change).
+- (c) Degraded: `:focus-visible` (15.4+, cosmetic only, touch game);
+  Pointer Events hold for the Grown-ups pill (13+) — **fixed** with
+  `touchstart`/`touchend` fallback; `overscroll-behavior` (~16, estimate),
+  `touch-action` partial in old Safari (estimate ~13); iOS font inflation —
+  `-webkit-text-size-adjust: 100%` **added** (iPad historically defaulted to
+  none, so cheap insurance rather than a proven iPad culprit today).
+- (d) Fine already: all 9 `localStorage` accesses are try/catch-guarded
+  (verified by simulating a throwing `localStorage` getter — init, mute/speech
+  prefs and progress load/save all survive); `webkitAudioContext` fallback,
+  gesture-only unlock and guarded `resume()` were already in `audio.js`;
+  `speechSynthesis` is fully guarded (empty voice list falls back to the
+  default voice; known iOS cancel-then-speak drops remain possible on-device
+  but untestable here); `Element.closest` (iOS 9+), `.remove()` (7+),
+  `Array.find` (8+, est.), custom properties (10+ full), `Object.freeze`;
+  game art is inline SVG — no emoji/ZWJ dependence (only the 🐥 favicon and
+  ★/⚙ text glyphs; the 🧒 in the root index card needs iOS 11.1+, listing only).
+  No `:has()`, container queries, `backdrop-filter`, `sticky`, scroll-snap,
+  CSS `clamp()`, `aspect-ratio` property, or logical properties are used.
+
+Fixes made (39 insertions / 13 deletions, `style.css` +19, `script.js` net +7):
+fallbacks above, arrows→functions, touch hold fallback. Modern rendering
+unchanged (fallback lines are overridden where the modern feature works).
+
+Verification: headless Chrome 158.0.8127.109 (CDP harness in
+`T/opencode/kids-safari-test/`, shots-before/ + shots-after/): zero console errors,
+exceptions or log errors; all 8 modes played (incl. shapes fly-drop and
+animals wrong-tap paths covering the converted arrows); parents pill short-tap
+inert, pointer-hold and synthetic touch-hold both open (touch failed before
+the fix); viewports 375×667 / 820×1180 / 1180×820 / 1024×768 — min target 72px,
+no overflow/clipping; `file://` load OK. **Engines NOT tested:** no old Safari
+exists on this Mac (macOS Safari is 26.5.2, a modern engine and not evidence
+about an old iPad); a Playwright WebKit 18.2 download (modern WebKit, not old
+Safari) was attempted in temp only. Flex-gap-loss screenshots are a labelled
+simulation (gap zeroed on flex containers in Chrome), not a real old engine:
+`T/opencode/kids-safari-test/shots-after/04-sim-noflexgap-home-375x667.png`
+(plus counting/colours sim shots 05–06 there, and the pre-fix set in
+`shots-before/`).
+
+Sibling note (read-only spot-check, `kids-physics-logic`): same flex-gap issue,
+plus worse on old Safari — `100dvh` with *no* `vh` fallback, `aspect-ratio`
+(15+), CSS `clamp()` ×26, `async`/`await` (parse floor ~iOS 11), pointerdown-only
+audio unlock (silent on touch <13), and heavy newer emoji (e.g. 🪨 needs
+iOS 14.2+) that will tofu on old fonts. It has no `localStorage` (one less
+risk) and does have the `webkitAudioContext` fallback.
+
 ## Known limitations
 
 - No real-device (tablet/phone) test — verification is headless Chrome/CDP emulation only.
