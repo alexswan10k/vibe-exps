@@ -102,6 +102,22 @@ html,body{overflow-x:hidden}
   .tile{width:clamp(74px,12vh,98px);height:clamp(74px,12vh,98px);font-size:3rem}
   .grow{margin-top:12px;font-size:1.6rem;min-height:36px}
 }
+/* Short landscape tablets (<=760px tall, e.g. 1280x720, 1024x600): tighter farm/trace stack */
+@media (orientation:landscape) and (max-height:760px){
+  .screen{padding-bottom:12px}
+  .bar{margin-bottom:4px}
+  .bar h2{font-size:1.45rem}
+  .lvl{margin-bottom:4px;font-size:1.05rem}
+  .pic{width:min(136px,20vh);height:min(136px,20vh);font-size:4.8rem}
+  .strip{min-height:38px;margin-top:6px;font-size:1.9rem}
+  .slots{margin:6px 0}
+  .slot{height:clamp(80px,13vh,96px)}
+  .tray{margin:8px auto;gap:10px}
+  .tile{width:clamp(74px,11vh,90px);height:clamp(74px,11vh,90px);font-size:3rem}
+  .grow{margin-top:8px;font-size:1.25rem;min-height:28px}
+  .met{margin-bottom:6px;font-size:1.05rem}
+  #trace-canvas{width:min(56vh,88vw);height:min(56vh,88vw)}
+}
 /* Narrow phones: rooms in one row; farm picture and slots shrink, tiles stay >= 72px */
 @media (max-width:640px){
   .logo{font-size:2.1rem;margin:.15em 0 0}
