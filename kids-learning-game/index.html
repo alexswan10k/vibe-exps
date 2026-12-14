@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Little Explorer — Kids Learning Games</title>
+    <meta name="description" content="Playful, tap-friendly learning mini-games for 5-year-olds: colours, shades, sorting and mixing, counting 1-20 with visual sums and multiplication as equal groups, animals, shapes, letters, patterns, odd-one-out, and a tap-along calendar (days and months). No reading required." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%A5%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div id="app" class="app-shell" data-screen="home">
+        <!-- Decorative soft sky clouds (non-interactive) -->
+        <div class="sky-decor" aria-hidden="true">
+            <div class="cloud cloud-1"></div>
+            <div class="cloud cloud-2"></div>
+            <div class="hill hill-back"></div>
+            <div class="hill hill-front"></div>
+        </div>
+
+        <!-- Top Navigation & Parent Controls -->
+        <header class="top-bar">
+            <div class="top-left">
+                <button
+                    id="home-btn"
+                    type="button"
+                    class="icon-pill-btn home-btn hidden"
+                    aria-label="Back to home"
+                >
+                    <span id="home-btn-icon" class="btn-icon"></span>
+                    <span class="btn-parent-tag">Home</span>
+                </button>
+                <div id="home-title-pill" class="parent-brand-pill" aria-hidden="true">
+                    Little Explorer
+                </div>
+            </div>
+
+            <div id="star-ribbon" class="star-ribbon" aria-label="Celebration stars"></div>
+
+            <div class="top-right">
+                <button
+                    id="sound-btn"
+                    type="button"
+                    class="icon-pill-btn sound-btn"
+                    aria-label="Turn sound off"
+                    aria-pressed="false"
+                >
+                    <span id="sound-btn-icon" class="btn-icon"></span>
+                    <span id="sound-btn-tag" class="btn-parent-tag">Sound</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Home Screen: 4 Huge Picture Cards -->
+        <main id="home-view" class="home-view" aria-label="Choose a game">
+            <div class="home-mascot-row">
+                <button
+                    id="home-mascot-btn"
+                    type="button"
+                    class="mascot-btn"
+                    aria-label="Say hello to Bibo"
+                >
+                    <span id="home-mascot-art" class="mascot-art"></span>
+                </button>
+                <div class="home-guide-bubble">
+                    <span id="home-guide-arrow" class="guide-arrow-down" aria-hidden="true"></span>
+                    <span class="parent-caption">Tap a picture to play</span>
+                </div>
+            </div>
+
+            <div id="home-grid" class="home-grid"></div>
+        </main>
+
+        <!-- Mini-Game Play Screen -->
+        <main id="game-view" class="game-view hidden" aria-label="Play area">
+            <section class="prompt-stage" aria-live="polite">
+                <button
+                    id="game-mascot-btn"
+                    type="button"
+                    class="mascot-btn mascot-btn--game"
+                    aria-label="Hear clue again"
+                >
+                    <span id="game-mascot-art" class="mascot-art"></span>
+                </button>
+
+                <button
+                    id="prompt-card"
+                    type="button"
+                    class="prompt-card"
+                    aria-label="Repeat clue"
+                >
+                    <span id="prompt-visual" class="prompt-visual"></span>
+                    <span id="prompt-speaker" class="prompt-speaker" aria-hidden="true"></span>
+                    <span id="prompt-parent-hint" class="parent-caption"></span>
+                </button>
+
+                <div id="prompt-arrow" class="prompt-arrow" aria-hidden="true"></div>
+            </section>
+
+            <section id="play-stage" class="play-stage"></section>
+        </main>
+
+        <!-- Non-interactive canvas for celebration confetti -->
+        <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+        <!-- Grown-ups corner: press-and-hold so a child's tap does nothing -->
+        <button
+            id="parents-btn"
+            type="button"
+            class="parents-btn"
+            aria-label="Grown-up settings. Press and hold to open."
+        >
+            <span class="parents-btn-icon" aria-hidden="true">⚙</span>
+            <span class="parents-btn-text">Grown-ups</span>
+        </button>
+        <div id="parents-panel" class="parents-panel hidden" role="dialog" aria-label="Grown-up settings">
+            <button id="parents-close" type="button" class="parent-row-btn parent-row-btn--close">✕ Close</button>
+            <button id="parents-sound" type="button" class="parent-row-btn">Sound</button>
+            <button id="parents-speech" type="button" class="parent-row-btn">Talking</button>
+            <button id="parents-reset" type="button" class="parent-row-btn parent-row-btn--danger">Reset stars &amp; progress</button>
+            <p class="parent-caption parents-panel-tip">Tip: press and hold “Grown-ups” to open this.</p>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="audio.js"></script>
+    <script src="visuals.js"></script>
+    <script src="confetti.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
