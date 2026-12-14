@@ -120,7 +120,8 @@ const sfx = {
 function speak(text) {
   if (!text) return;
   state.lastSpeech = text;
-  if (!state.speechOn || state.muted || !state.audioCreated) return;
+  if (!state.speechOn || state.muted) return;
+  initAudio();
   if (!("speechSynthesis" in window)) return;
   try {
     window.speechSynthesis.cancel();
@@ -133,6 +134,53 @@ function speak(text) {
   } catch (e) {}
 }
 function stopSpeech() { try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {} }
+
+/* ---------------- tap-to-hear narration ----------------
+   Tapping any child-facing display text speaks its CURRENT text.
+   Prompt pictures/cards speak the associated question text element. */
+function narrateText(raw) {
+  const t = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
+  if (t) speak(t);
+  return t;
+}
+function currentPromptText(screen) {
+  const map = { home: "#homeBubble .bubble-text", care: "#careHintText", feelings: "#feelHintText", count: "#countHintText" };
+  const el = $(map[screen] || "");
+  return el ? el.textContent : state.lastSpeech;
+}
+function heartsSpeech() {
+  return state.hearts > 0 ? state.hearts + (state.hearts === 1 ? " heart" : " hearts") + " earned!" : "No hearts yet. Keep playing to earn hearts!";
+}
+function starsSpeech(done) {
+  return done > 0 ? done + (done === 1 ? " star" : " stars") + " earned!" : "No stars yet. Keep playing to earn stars!";
+}
+function narrateFor(el) {
+  const mode = el.getAttribute("data-narrate") || "self";
+  if (mode === "care") return narrateText($("#careHintText") && $("#careHintText").textContent);
+  if (mode === "feel") return narrateText($("#feelHintText") && $("#feelHintText").textContent);
+  if (mode === "count") return narrateText($("#countHintText") && $("#countHintText").textContent);
+  if (mode === "hearts") return narrateText(heartsSpeech());
+  if (mode === "stars-feel") return narrateText(starsSpeech(state.feelings.done));
+  if (mode === "stars-count") return narrateText(starsSpeech(state.count.done));
+  return narrateText(el.textContent);
+}
+document.addEventListener("click", e => {
+  if (e.target && e.target.closest && e.target.closest("button")) return; // interactive controls keep their primary action
+  const el = e.target && e.target.closest ? e.target.closest("[data-narrate]") : null;
+  if (!el) return;
+  if (el.id === "feelBigCat" && state.feelings.busy) return;
+  if (el.id === "feelBigCat") { sfx.pop(); wiggle(el); }
+  narrateFor(el);
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const el = document.activeElement;
+  if (!el || !el.hasAttribute || !el.hasAttribute("data-narrate")) return;
+  if (el.closest && el.closest("button")) return;
+  e.preventDefault();
+  if (el.id === "feelBigCat") wiggle(el);
+  narrateFor(el);
+});
 
 /* ---------------- shared visual helpers ---------------- */
 function setHint(picsEl, textEl, pics, text) {
@@ -427,9 +475,7 @@ function showScreen(name) {
 $("#homeBtn").addEventListener("click", () => { sfx.pop(); showScreen("home"); });
 $("#speakBtn").addEventListener("click", () => {
   sfx.pop();
-  let clue = state.lastSpeech;
-  if (!clue) clue = state.screen === "home" ? "Tap a picture to play!" : "";
-  if (clue) speak(clue);
+  narrateText(currentPromptText(state.screen));
 });
 $$(".station-card").forEach(card => {
   card.addEventListener("click", () => { sfx.pop(); showScreen(card.dataset.goto); });
@@ -437,11 +483,12 @@ $$(".station-card").forEach(card => {
 $$(".prompt-bubble").forEach(b => {
   b.addEventListener("click", () => {
     sfx.pop();
-    if (b.id === "careHint" || b.id === "careThought") wiggle($("#careThought"));
-    if (state.lastSpeech) speak(state.lastSpeech);
+    if (b.id === "careHint") wiggle($("#careThought"));
+    const t = b.querySelector(".bubble-text");
+    narrateText(t ? t.textContent : b.textContent);
   });
 });
-$("#careThought").addEventListener("click", () => { sfx.pop(); wiggle($("#careThought")); if (state.lastSpeech) speak(state.lastSpeech); });
+$("#careThought").addEventListener("click", () => { sfx.pop(); wiggle($("#careThought")); narrateText($("#careHintText").textContent); });
 
 let parentTimer = null, parentLongFired = false;
 const parentBtn = $("#parentBtn");
@@ -941,13 +988,7 @@ function feelHandleKind(scen, r, btn) {
   burstStars($("#feelBigCat"), 14);
   feelFinishRound(scen.praise);
 }
-$("#feelBigCat").addEventListener("click", () => {
-  const F = state.feelings;
-  if (F.busy) return;
-  sfx.pop();
-  wiggle($("#feelBigCat"));
-  if (F.mode === "kind") speak(SCENARIOS[F.scenIndex || 0].catSay);
-});
+/* #feelBigCat narration: delegated [data-narrate="feel"] handler above speaks the current question. */
 
 /* ================================================================
    STATION 3 — COUNT WITH CATS
@@ -1068,6 +1109,10 @@ function countStartRound(announce) {
     const mkGroup = (count, where, footer, below) => {
       const g = document.createElement("div");
       g.className = "add-group";
+      g.setAttribute("data-narrate", "count");
+      g.setAttribute("tabindex", "0");
+      g.setAttribute("role", "button");
+      g.setAttribute("aria-label", "Hear the question");
       let items = "";
       for (let i = 0; i < count; i++) items += "<span class=\"mini-cat\">" + catSVG({ mood: "normal", palette: CAT_PALETTES[i % CAT_PALETTES.length] }) + "</span>";
       const itemsHtml = "<span class=\"add-items\">" + items + "</span>";
@@ -1084,6 +1129,10 @@ function countStartRound(announce) {
     scene.appendChild(groups);
     const caption = document.createElement("div");
     caption.className = "add-caption";
+    caption.setAttribute("data-narrate", "self");
+    caption.setAttribute("tabindex", "0");
+    caption.setAttribute("role", "button");
+    caption.setAttribute("aria-label", "Hear this");
     caption.textContent = a + " + " + b + " = ?";
     scene.appendChild(caption);
     renderNumeralChoices(N.target);

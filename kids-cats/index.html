@@ -11,15 +11,15 @@
     <div id="app">
       <header id="topbar">
         <button id="homeBtn" class="icon-btn" type="button" aria-label="Home">🏠</button>
-        <div id="stationTitle" aria-hidden="true"><span id="stationTitleIcon">🐱</span><span id="stationTitleText">Paws and Whiskers</span></div>
-        <button id="speakBtn" class="icon-btn" type="button" aria-label="Hear the clue again">🗣️</button>
+        <div id="stationTitle" data-narrate="self" tabindex="0" role="button" aria-label="Hear the title"><span id="stationTitleIcon" aria-hidden="true">🐱</span><span id="stationTitleText">Paws and Whiskers</span><span class="narrate-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div>
+        <button id="speakBtn" class="icon-btn" type="button" aria-label="Hear the clue again"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
         <button id="parentBtn" class="icon-btn" type="button" aria-label="Grown-ups: press and hold for sound and talking controls">👪</button>
       </header>
 
       <!-- grown-ups panel (press-and-hold the family button to open) -->
       <div id="parentPanel" class="parent-panel" hidden role="dialog" aria-label="Grown-up controls">
         <div class="parent-inner">
-          <div class="parent-title">🐾 Grown-ups</div>
+          <div class="parent-title" data-narrate="self" tabindex="0" role="button" aria-label="Hear this">🐾 Grown-ups</div>
           <button id="soundToggle" class="parent-btn" type="button" aria-pressed="false"><span class="parent-btn-icon" aria-hidden="true">🔊</span><span>Sound</span></button>
           <button id="speechToggle" class="parent-btn" type="button" aria-pressed="true"><span class="parent-btn-icon" aria-hidden="true">🗣️</span><span>Talking</span></button>
           <button id="resetBtn" class="parent-btn" type="button"><span class="parent-btn-icon" aria-hidden="true">↺</span><span>Start again</span></button>
@@ -34,6 +34,7 @@
           <button class="bubble prompt-bubble" id="homeBubble" type="button" aria-label="Hear what to tap">
             <span class="bubble-pics" aria-hidden="true">👆 🐱 🔢</span>
             <span class="bubble-text">Tap a picture to play!</span>
+            <span class="narrate-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
           </button>
         </div>
         <div class="station-cards">
@@ -95,15 +96,17 @@
           <div class="care-cat" id="careCat" aria-hidden="true"></div>
           <button class="thought-bubble" id="careThought" type="button" aria-label="What does the cat need? Tap to hear again">
             <span class="thought-icon" id="careThoughtIcon" aria-hidden="true"></span>
+            <span class="thought-speak" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
           </button>
           <div class="care-fx" id="careFx" aria-hidden="true"></div>
-          <div class="scene-badge" id="careHearts" aria-label="Hearts earned"><span>♥</span></div>
+          <div class="scene-badge" id="careHearts" data-narrate="hearts" tabindex="0" role="button" aria-label="Hear how many hearts"><span>♥</span></div>
         </div>
         <div class="hint-row">
           <span class="hint-mascot" aria-hidden="true">🐾</span>
           <button class="bubble bubble-small prompt-bubble" id="careHint" type="button" aria-label="Hear the clue again">
             <span class="bubble-pics" id="careHintPics" aria-hidden="true">🐱</span>
             <span class="bubble-text" id="careHintText">Look at the thought bubble!</span>
+            <span class="narrate-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
           </button>
         </div>
         <div class="care-cards" id="careCards"></div>
@@ -121,13 +124,15 @@
           <button class="bubble bubble-small prompt-bubble" id="feelHint" type="button" aria-label="Hear the clue again">
             <span class="bubble-pics" id="feelHintPics" aria-hidden="true">😻</span>
             <span class="bubble-text" id="feelHintText">Which cat feels happy?</span>
+            <span class="narrate-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
           </button>
-          <div class="feel-stars" id="feelStars" aria-hidden="true"><span data-star="1">☆</span><span data-star="2">☆</span><span data-star="3">☆</span></div>
+          <div class="feel-stars" id="feelStars" data-narrate="stars-feel" tabindex="0" role="button" aria-label="Hear how many stars"><span data-star="1">☆</span><span data-star="2">☆</span><span data-star="3">☆</span></div>
         </div>
         <div class="feel-stage" id="feelStage">
           <div class="feel-choices" id="feelChoices"></div>
           <div class="feel-kind" id="feelKind" hidden>
-            <div class="feel-bigcat" id="feelBigCat" aria-hidden="true"></div>
+            <span class="bigcat-speak" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+            <div class="feel-bigcat" id="feelBigCat" data-narrate="feel" tabindex="0" role="button" aria-label="Hear the question"></div>
             <div class="feel-responses" id="feelResponses"></div>
           </div>
         </div>
@@ -140,8 +145,9 @@
           <button class="bubble bubble-small prompt-bubble" id="countHint" type="button" aria-label="Hear the clue again">
             <span class="bubble-pics" id="countHintPics" aria-hidden="true">🐱</span>
             <span class="bubble-text" id="countHintText">Tap each cat and count!</span>
+            <span class="narrate-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
           </button>
-          <div class="feel-stars" id="countStars" aria-hidden="true"><span data-star="1">☆</span><span data-star="2">☆</span><span data-star="3">☆</span></div>
+          <div class="feel-stars" id="countStars" data-narrate="stars-count" tabindex="0" role="button" aria-label="Hear how many stars"><span data-star="1">☆</span><span data-star="2">☆</span><span data-star="3">☆</span></div>
         </div>
         <div class="count-stage" id="countStage">
           <div class="count-grid" id="countGrid" aria-label="Cats to count"></div>
