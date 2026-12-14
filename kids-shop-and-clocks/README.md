@@ -55,5 +55,18 @@ pressure, big home button everywhere, sound only after the first tap,
 press-and-hold **Grown-ups** corner for sound/talking controls,
 `prefers-reduced-motion` honoured, guarded `localStorage`, `vh` before
 `dvh`, works in portrait and landscape with no horizontal overflow.
+Very short landscape screens (≤520px tall, e.g. 667×375 phones) switch the
+prompt bar to a left rail beside the play area so shop, till and clock
+screens still fit the viewport with every target ≥72px. The games also
+target iPad 4 / Safari 10.1: every modern CSS value (clamp/min/max/env,
+inset, dvh) is preceded by a plain fallback declaration, and a
+`legacy-gap` class (added when flexbox gap is unsupported) swaps grids
+for wrapping flex and gaps for sibling margins, so the layout stacks
+cleanly on old WebKit at 1024×768 landscape. Shop rounds and clock
+rounds are procedurally generated (shelf toys and prices, shopping
+lists and budgets are built feasible-by-construction with real UK
+coins to 20p; clock targets are randomised within each flow and the
+flow order itself is a shuffled deck), so no two visits play the
+same sequence.
 
 Registered in the root `index.html` project navigator and root `README.md`.

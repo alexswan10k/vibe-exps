@@ -1,10 +1,19 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const game = new Game();
-    const ui = new UIManager(game);
+// ES5-compatible (Safari 10.1 floor): var/function only.
+document.addEventListener('DOMContentLoaded', function () {
+    var game = new Game();
+    var ui = new UIManager(game);
 
-    // Logic to handle API key
-    // For now, let's look for it in localStorage or URL
-    const apiKey = localStorage.getItem('GEMINI_API_KEY') || new URLSearchParams(window.location.search).get('apikey');
+    // Logic to handle API key (guarded: localStorage access can throw
+    // in Safari private mode / locked-down WebViews)
+    var apiKey = null;
+    try {
+        apiKey = window.localStorage ? window.localStorage.getItem('GEMINI_API_KEY') : null;
+    } catch (err) {
+        apiKey = null;
+    }
+    if (!apiKey && window.URLSearchParams) {
+        apiKey = new URLSearchParams(window.location.search).get('apikey');
+    }
     if (apiKey) {
         game.geminiApiKey = apiKey;
     } else {

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Pip's Play Park — Physics &amp; Logic Playground</title>
     <link rel="stylesheet" href="style.css" />
-  </head>
+  <script>if(!("gap" in document.documentElement.style)){document.documentElement.classList.add("legacy-gap");}</script></head>
   <body>
     <div id="app">
       <!-- ======= Top bar (always: big Home, hear-it-again, parent mute) ======= -->
@@ -196,7 +196,7 @@
             <div class="bubble bubble-small" id="sortHint"><span class="bubble-pics" aria-hidden="true">⛵ 🌊</span><span class="bubble-text">Floaters go in the water!</span></div>
           </div>
           <div id="sortItemWrap">
-            <div id="sortItem" role="img" aria-label="Sort this picture"><span id="sortItemFace">⛵</span></div>
+            <button type="button" id="sortItem" aria-label="Sort this picture, tap to hear it again"><span id="sortItemFace">⛵</span></button>
           </div>
           <div id="patternRow" hidden aria-label="Pattern row"></div>
           <div id="sortCelebrate" class="sort-celebrate" hidden>
@@ -210,6 +210,7 @@
         </div>
       </section>
     </div>
-    <script src="script.js"></script>
+    <script src="procgen.js"></script>
+<script src="script.js"></script>
   </body>
 </html>

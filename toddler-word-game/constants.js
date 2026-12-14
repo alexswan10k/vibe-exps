@@ -1,4 +1,4 @@
-const VOCABULARY = [
+var VOCABULARY = [
     { id: 'apple', word: 'Apple', icon: 'apple', color: '#ef4444' },
     { id: 'car', word: 'Car', icon: 'car', color: '#3b82f6' },
     { id: 'dog', word: 'Dog', icon: 'dog', color: '#b45309' },
@@ -47,7 +47,7 @@ const VOCABULARY = [
     { id: 'palette', word: 'Paint', icon: 'palette', color: '#ec4899' },
 ];
 
-const STATIC_STORIES = {
+var STATIC_STORIES = {
     'apple': [
         "A little red apple fell from a tree. Bonk! It rolled all the way to a hungry horse.",
         "One day an apple wanted to fly. A bird picked it up, but it was too heavy!"
@@ -230,7 +230,7 @@ const STATIC_STORIES = {
     ]
 };
 
-const GENERIC_STORY_TEMPLATES = [
+var GENERIC_STORY_TEMPLATES = [
     "Once there was a friendly {word}. It loved to play with its friends all day long.",
     "Look at the {word}! It is so happy today. It wants to give you a big hug.",
     "The {word} went on a fun adventure. It saw many amazing things!",
@@ -241,7 +241,7 @@ const GENERIC_STORY_TEMPLATES = [
     "Do you see the {word}? It is hiding. Peek-a-boo! I see you!"
 ];
 
-const STATIC_HINTS = {
+var STATIC_HINTS = {
     'apple': ["It is red and crunchy!", "It grows on a tree."],
     'car': ["Beep beep! It has four wheels.", "You ride in it to go places."],
     'dog': ["Woof woof! It loves to play fetch.", "A furry friend with a wagging tail."],
@@ -253,7 +253,7 @@ const STATIC_HINTS = {
     'ice-cream': ["It is cold and sweet.", "Yum! You eat it in a cone."]
 };
 
-const GENERIC_HINT_TEMPLATES = [
+var GENERIC_HINT_TEMPLATES = [
     "Can you find the {word}?",
     "Where is the {word} hiding?",
     "Look for something that is {color}!",
