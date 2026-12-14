@@ -235,7 +235,48 @@
             bg: '#ECFEFF',
             border: '#22D3EE',
             shadow: '#0891B2'
+        },
+        {
+            id: 'calendar',
+            label: 'Calendar',
+            bg: '#FFF7ED',
+            border: '#FB923C',
+            shadow: '#EA580C'
         }
+    ]);
+
+    // Week order used everywhere in the Calendar game: Monday first.
+    const DAYS = Object.freeze([
+        { id: 'mon', label: 'Monday', short: 'MON', picture: 'moon' },
+        { id: 'tue', label: 'Tuesday', short: 'TUE', picture: 'tree' },
+        { id: 'wed', label: 'Wednesday', short: 'WED', picture: 'umbrella' },
+        { id: 'thu', label: 'Thursday', short: 'THU', picture: 'rain' },
+        { id: 'fri', label: 'Friday', short: 'FRI', picture: 'flower' },
+        { id: 'sat', label: 'Saturday', short: 'SAT', picture: 'sun' },
+        { id: 'sun', label: 'Sunday', short: 'SUN', picture: 'star' }
+    ]);
+
+    // Seasonal pictures are generic (no specific holidays).
+    const MONTHS = Object.freeze([
+        { id: 'jan', label: 'January', short: 'JAN', picture: 'snowman', season: 'winter' },
+        { id: 'feb', label: 'February', short: 'FEB', picture: 'snowflake', season: 'winter' },
+        { id: 'mar', label: 'March', short: 'MAR', picture: 'blossom', season: 'spring' },
+        { id: 'apr', label: 'April', short: 'APR', picture: 'rain', season: 'spring' },
+        { id: 'may', label: 'May', short: 'MAY', picture: 'flower', season: 'spring' },
+        { id: 'jun', label: 'June', short: 'JUN', picture: 'sun', season: 'summer' },
+        { id: 'jul', label: 'July', short: 'JUL', picture: 'waves', season: 'summer' },
+        { id: 'aug', label: 'August', short: 'AUG', picture: 'sun', season: 'summer' },
+        { id: 'sep', label: 'September', short: 'SEP', picture: 'leaf', season: 'autumn' },
+        { id: 'oct', label: 'October', short: 'OCT', picture: 'acorn', season: 'autumn' },
+        { id: 'nov', label: 'November', short: 'NOV', picture: 'rain', season: 'autumn' },
+        { id: 'dec', label: 'December', short: 'DEC', picture: 'snowman', season: 'winter' }
+    ]);
+
+    const SEASONS = Object.freeze([
+        { id: 'spring', label: 'Spring', picture: 'flower' },
+        { id: 'summer', label: 'Summer', picture: 'sun' },
+        { id: 'autumn', label: 'Autumn', picture: 'leaf' },
+        { id: 'winter', label: 'Winter', picture: 'snowflake' }
     ]);
 
     // Letter-sound picture pairs for the Letters game (age-5 progression).
@@ -515,6 +556,9 @@
         LETTERS: LETTERS,
         SORT_OBJECTS: SORT_OBJECTS,
         COLOUR_MIXES: COLOUR_MIXES,
+        DAYS: DAYS,
+        MONTHS: MONTHS,
+        SEASONS: SEASONS,
         SHADE_VARIANTS: SHADE_VARIANTS,
         shuffleList: shuffleList,
         pickRandomAvoiding: pickRandomAvoiding,

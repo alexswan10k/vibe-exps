@@ -26,7 +26,7 @@ A collection of interactive web-based experiments, games, and tools built with H
 - **Quantum Wave Lab**: Real-time 2D Schrödinger equation solver with painting potential walls and wave packet drops
 - **Lenia**: Interactive continuous cellular automaton (artificial life) — paint life, tune evolution, discover self-organizing creatures
 - **LambdaSafe Sales Page**: Sales page for LambdaSafe
-- **Little Explorer (Kids Learning Game)**: Tap-friendly learning mini-games for 5-year-olds with gentle progression — colours, shades, colour sorting & mixing, counting 1–20 with visual sums and multiplication as equal groups, animals & sounds, shapes, letter sounds and big/little letter matching, patterns, and odd-one-out. No reading required: huge touch targets, picture prompts with sound, and gentle encouragement only (no fail states, timers, or score pressure)
+- **Little Explorer (Kids Learning Game)**: Tap-friendly learning mini-games for 5-year-olds with gentle progression — colours, shades, colour sorting & mixing, counting 1–20 with visual sums and multiplication as equal groups, animals & sounds, shapes, letter sounds and big/little letter matching, patterns, odd-one-out, and a tap-along calendar (days of the week, months of the year, today/tomorrow, seasons). No reading required: huge touch targets, picture prompts with sound, and gentle encouragement only (no fail states, timers, or score pressure)
 - **Meal Planner**: A meal planning application
 - **Matrix Transformations**: Interactive visualization of 2D and 3D matrix transformations
 - **Mermaid Studio**: A visual multi-mode Mermaid editor (React via CDN) — draggable canvases for flowcharts, class/ER/state diagrams plus sequence lanes, gantt bars and pie slices, all two-way synced with the source

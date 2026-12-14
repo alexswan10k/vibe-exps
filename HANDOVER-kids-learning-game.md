@@ -8,7 +8,7 @@ update same day). This file is kept updated as the project's verification record
 - Direct: open `kids-learning-game/index.html` in any modern browser (no build step,
   no server needed; classic sequential scripts, `file://`-safe — verified).
 - Via repo index: open root `index.html` → "🧒 Little Explorer — Kids Learning Game"
-  (Education category, `kids-learning-game: 4844` LOC badge).
+  (Education category, `kids-learning-game: 5681` LOC badge).
 - Optional local server: `python3 -m http.server 8123 --bind 127.0.0.1` from repo root,
   then http://127.0.0.1:8123/kids-learning-game/index.html
 
@@ -60,6 +60,18 @@ rises underneath, never as a gate or punishment).
   Tap the card that comes next.
 - **Odd One Out (new):** prompt shows three alike + "?"; tap the different card.
   Categories rotate: colours, shapes, animals, and big-vs-little size.
+- **Calendar (new):** week order is Monday→Sunday everywhere. First round is a big
+  tappable week strip (picture + MON..SUN + full name per cell): tap each day to hear
+  its name spoken, watch its order badge and the prompt dots fill (x/7). Then rounds
+  cycle: what-comes-next day (mini week strip with one dashed "?" day, spoken sequence),
+  tap-all-12-months strip (seasonal picture per month: snowman, blossom, sun, waves,
+  leaf, acorn...; spoken name + month counter to 12), which-month-is-missing (mini year
+  strip with a gap, spoken names with a "hmm" pause), today/yesterday/tomorrow using
+  the real `Date` (← yesterday, ★-highlighted today, → tomorrow "?"; spoken "Today is
+  Monday! Tap tomorrow!"), and seasons grouping ("Tap a winter month!" with a big
+  seasonal picture, tap the in-season month card). Day/month cells are 84×96px on
+  phones and 104×116px on tablets; choice cards are three huge picture+abbreviation
+  cards. Speech carries the names; pictures/positions carry the order.
 - Everywhere: tap the prompt card / mascot to repeat the clue; big Home button returns
   home; Sound button (parent control) mutes/unmutes all audio+speech. No timers,
   scores, buzzers, or fail states anywhere. Memory pairs were not added (noted as
@@ -172,6 +184,30 @@ Screenshots: `/private/var/folders/_f/4p1d8qvn4ll210p10ftlgnhw0000gn/T/opencode/
 - Final run across mobile + tablet portrait + both landscapes: zero console errors,
   zero exceptions, zero log errors. `file://` load verified (7 home cards).
 
+## Calendar round verification
+
+Screenshots: `/private/var/folders/_f/4p1d8qvn4ll210p10ftlgnhw0000gn/T/opencode/kids-screens4/`
+(01 mobile home 8 cards, 02 tap-days mid-round, 03 days-next, 04 tap-months mid-round,
+05 months-next, 06 today/tomorrow, 07 seasons, 08 tablet portrait months,
+09 tablet portrait days-next, 10–14 tablet landscape 1180×820 calendar modes,
+15–18 tablet landscape 1024×768 calendar modes).
+
+- All six calendar round kinds played through on mobile: tap-days (re-tap guard
+  verified — re-tapping a tapped day nudges, never double-counts), days-next,
+  tap-months (12/12, counter fills), months-next (missing month), today→tomorrow
+  (asserted against the real `Date`: prompt target was the actual next weekday),
+  seasons (target month's season matched the prompt season). Wrong taps gentle,
+  correct answers advance the calendar cycle; colours regression and Home return pass.
+- Viewports 375×667 / 820×1180 / 1180×820 / 1024×768: zero horizontal overflow,
+  zero clipped prompt/cell/choice elements, minimum touch target 72px (phone) /
+  82px (tablet) in every mode including short landscape. Home is now 8 cards
+  (2×4 portrait, 4×2 landscape) with no card shrinking below target size.
+- Bugs found & fixed from screenshots: calendar choice rows initially squeezed/
+  overlapped (flex-basis from the sum numeral row) — now explicit width/height;
+  landscape prompt mini-strips initially rendered at 132px (landscape prompt rule)
+  — thumbnails are now specificity-proof (`.prompt-visual .week-mini svg` etc.).
+- Final run: zero console errors/exceptions/log errors; `file://` load verified (8 cards).
+
 ## Known limitations
 
 - No real-device (tablet/phone) test — verification is headless Chrome/CDP emulation only.
@@ -186,6 +222,9 @@ Screenshots: `/private/var/folders/_f/4p1d8qvn4ll210p10ftlgnhw0000gn/T/opencode/
 - Visual-sum groups use small (26–40px) thumbnails so a sum up to 10 fits the phone
   prompt card; the spoken question and the "4 + 3 = ?" parent caption carry the
   exact groups.
+- In the narrow tablet-landscape prompt column the mini week strip wraps (Sunday
+  drops to a second row); order remains left-to-right/top-to-bottom and the spoken
+  sequence carries the missing-day question.
 - In sums/multiplication the child taps a whole group box and hears it counted
   aloud object-by-object (220ms each, chips show the running total) rather than
   tapping every object individually; the numeral choices are always tappable, so

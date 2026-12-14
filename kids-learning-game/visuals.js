@@ -452,6 +452,98 @@
         );
     }
 
+    function createCalendarPictureSvg(pictureKey) {
+        switch (pictureKey) {
+            case 'moon':
+                return createLetterPictureSvg('moon');
+            case 'tree':
+                return createLetterPictureSvg('tree');
+            case 'umbrella':
+                return createLetterPictureSvg('umbrella');
+            case 'star':
+                return createCountingObjectSvg('star');
+            case 'rain':
+                return svgWrap('0 0 120 120',
+                    '<path d="M24 58 C16 58 12 46 20 40 C24 28 38 22 50 26 C58 16 76 16 86 26 C100 28 106 42 100 54 C104 66 96 76 84 76 L38 76 C28 76 22 68 24 58 Z" fill="#7DD3FC" stroke="#0284C7" stroke-width="4.5" stroke-linejoin="round" />' +
+                    '<path d="M38 86 L34 100 M58 88 L54 104 M78 86 L74 100 M94 84 L90 98" stroke="#0284C7" stroke-width="5" stroke-linecap="round" />' +
+                    '<circle cx="48" cy="48" r="3.5" fill="#0C4A6E" /><circle cx="72" cy="48" r="3.5" fill="#0C4A6E" />' +
+                    '<path d="M52 60 Q60 66 68 60" fill="none" stroke="#0C4A6E" stroke-width="3.5" stroke-linecap="round" />',
+                    'svg-calendar-pic'
+                );
+            case 'flower':
+            case 'blossom':
+                return svgWrap('0 0 120 120',
+                    '<circle cx="60" cy="34" r="17" fill="#F9A8D4" stroke="#DB2777" stroke-width="4" />' +
+                    '<circle cx="38" cy="52" r="17" fill="#FBCFE8" stroke="#DB2777" stroke-width="4" />' +
+                    '<circle cx="82" cy="52" r="17" fill="#FBCFE8" stroke="#DB2777" stroke-width="4" />' +
+                    '<circle cx="46" cy="74" r="16" fill="#F9A8D4" stroke="#DB2777" stroke-width="4" />' +
+                    '<circle cx="74" cy="74" r="16" fill="#FBCFE8" stroke="#DB2777" stroke-width="4" />' +
+                    '<circle cx="60" cy="56" r="13" fill="#FDE047" stroke="#D97706" stroke-width="4" />' +
+                    '<path d="M60 90 L60 106 M60 98 Q48 96 44 88 M60 100 Q72 98 76 90" fill="none" stroke="#15803D" stroke-width="5" stroke-linecap="round" />',
+                    'svg-calendar-pic'
+                );
+            case 'sun':
+                return svgWrap('0 0 120 120',
+                    '<g stroke="#D97706" stroke-width="6" stroke-linecap="round">' +
+                    '<line x1="60" y1="10" x2="60" y2="24" /><line x1="60" y1="96" x2="60" y2="110" />' +
+                    '<line x1="10" y1="60" x2="24" y2="60" /><line x1="96" y1="60" x2="110" y2="60" />' +
+                    '<line x1="25" y1="25" x2="35" y2="35" /><line x1="85" y1="85" x2="95" y2="95" />' +
+                    '<line x1="95" y1="25" x2="85" y2="35" /><line x1="35" y1="85" x2="25" y2="95" /></g>' +
+                    '<circle cx="60" cy="60" r="30" fill="#FDE047" stroke="#D97706" stroke-width="5" />' +
+                    cuteFace(0, 0, 0.9),
+                    'svg-calendar-pic'
+                );
+            case 'waves':
+                return svgWrap('0 0 120 120',
+                    '<circle cx="78" cy="30" r="13" fill="#FDE047" stroke="#D97706" stroke-width="4" />' +
+                    '<path d="M12 56 Q27 44 42 56 T72 56 T102 56 T118 56" fill="none" stroke="#0284C7" stroke-width="7" stroke-linecap="round" />' +
+                    '<path d="M12 78 Q27 66 42 78 T72 78 T102 78 T116 78" fill="none" stroke="#38BDF8" stroke-width="7" stroke-linecap="round" />' +
+                    '<path d="M12 100 Q27 88 42 100 T72 100 T102 100" fill="none" stroke="#0284C7" stroke-width="7" stroke-linecap="round" />',
+                    'svg-calendar-pic'
+                );
+            case 'snowflake':
+                return svgWrap('0 0 120 120',
+                    '<g stroke="#0284C7" stroke-width="6" stroke-linecap="round">' +
+                    '<line x1="60" y1="12" x2="60" y2="108" /><line x1="18" y1="36" x2="102" y2="84" /><line x1="102" y1="36" x2="18" y2="84" /></g>' +
+                    '<g stroke="#38BDF8" stroke-width="5" stroke-linecap="round" fill="none">' +
+                    '<path d="M60 12 L48 26 M60 12 L72 26 M60 108 L48 94 M60 108 L72 94" />' +
+                    '<path d="M18 36 L34 36 M18 36 L24 50 M102 84 L86 84 M102 84 L96 70" />' +
+                    '<path d="M102 36 L86 36 M102 36 L96 50 M18 84 L34 84 M18 84 L24 70" /></g>' +
+                    '<circle cx="60" cy="60" r="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="4" />',
+                    'svg-calendar-pic'
+                );
+            case 'snowman':
+                return svgWrap('0 0 120 120',
+                    '<circle cx="60" cy="86" r="26" fill="#F8FAFC" stroke="#94A3B8" stroke-width="4.5" />' +
+                    '<circle cx="60" cy="50" r="20" fill="#F8FAFC" stroke="#94A3B8" stroke-width="4.5" />' +
+                    '<circle cx="53" cy="47" r="3" fill="#1E293B" /><circle cx="67" cy="47" r="3" fill="#1E293B" />' +
+                    '<polygon points="60,52 74,56 60,60" fill="#FB923C" />' +
+                    '<path d="M52 62 Q60 68 68 62" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round" />' +
+                    '<rect x="44" y="22" width="32" height="10" rx="4" fill="#EF4444" stroke="#991B1B" stroke-width="3" />' +
+                    '<rect x="48" y="10" width="24" height="14" rx="4" fill="#EF4444" stroke="#991B1B" stroke-width="3" />' +
+                    '<circle cx="53" cy="84" r="3.5" fill="#1E293B" /><circle cx="67" cy="84" r="3.5" fill="#1E293B" /><circle cx="60" cy="94" r="3.5" fill="#1E293B" />',
+                    'svg-calendar-pic'
+                );
+            case 'leaf':
+                return svgWrap('0 0 120 120',
+                    '<path d="M92 24 C60 26 28 44 26 78 C25 94 36 102 52 100 C84 96 102 62 92 24 Z" fill="#FB923C" stroke="#C2410C" stroke-width="5" stroke-linejoin="round" />' +
+                    '<path d="M34 94 C50 70 68 50 88 32" fill="none" stroke="#9A3412" stroke-width="4.5" stroke-linecap="round" />' +
+                    '<path d="M52 78 L68 78 M62 64 L78 64 M44 88 L58 88" stroke="#9A3412" stroke-width="4" stroke-linecap="round" />',
+                    'svg-calendar-pic'
+                );
+            case 'acorn':
+                return svgWrap('0 0 120 120',
+                    '<path d="M34 52 C34 82 48 100 60 106 C72 100 86 82 86 52 Z" fill="#D97706" stroke="#92400E" stroke-width="5" stroke-linejoin="round" />' +
+                    '<path d="M28 52 C28 34 42 24 60 24 C78 24 92 34 92 52 Z" fill="#92400E" stroke="#78350F" stroke-width="5" stroke-linejoin="round" />' +
+                    '<path d="M60 24 Q64 12 76 10" fill="none" stroke="#78350F" stroke-width="6" stroke-linecap="round" />' +
+                    '<ellipse cx="48" cy="72" rx="6" ry="12" transform="rotate(-14 48 72)" fill="#FFFFFF" opacity="0.35" />',
+                    'svg-calendar-pic'
+                );
+            default:
+                return createLetterPictureSvg('moon');
+        }
+    }
+
     function createShapeSvg(shape, options) {
         const opts = options || {};
         const builder = SHAPE_PATHS[shape.id] || SHAPE_PATHS.circle;
@@ -547,6 +639,16 @@
                     '<path d="M70 74 L92 100 L48 100 Z" fill="#22C55E" stroke="#15803D" stroke-width="3.5" stroke-linejoin="round" />' +
                     '<text x="114" y="100" text-anchor="middle" font-size="34" font-weight="900" fill="#475569">?</text>'
                 );
+            case 'calendar':
+                return svgWrap('0 0 140 110',
+                    '<rect x="14" y="34" width="112" height="58" rx="12" fill="#FFFFFF" stroke="#EA580C" stroke-width="4" />' +
+                    '<rect x="14" y="34" width="112" height="18" rx="9" fill="#FB923C" />' +
+                    '<circle cx="38" cy="28" r="7" fill="#EF4444" stroke="#991B1B" stroke-width="3" />' +
+                    '<circle cx="102" cy="28" r="7" fill="#EF4444" stroke="#991B1B" stroke-width="3" />' +
+                    '<text x="70" y="82" text-anchor="middle" font-size="30" font-weight="900" fill="#EA580C">★</text>' +
+                    '<circle cx="30" cy="68" r="4" fill="#1D84FF" /><circle cx="46" cy="68" r="4" fill="#22C55E" />' +
+                    '<circle cx="94" cy="68" r="4" fill="#9353FF" /><circle cx="110" cy="68" r="4" fill="#FFC914" />'
+                );
             default:
                 return svgWrap('0 0 140 110',
                     '<circle cx="38" cy="38" r="22" fill="#FF4D6D" stroke="#C9184A" stroke-width="3.5" />' +
@@ -608,6 +710,7 @@
         createLetterPictureSvg: createLetterPictureSvg,
         createSortObjectSvg: createSortObjectSvg,
         createBucketSvg: createBucketSvg,
+        createCalendarPictureSvg: createCalendarPictureSvg,
         createHomeCardArt: createHomeCardArt,
         createIconSvg: createIconSvg
     });

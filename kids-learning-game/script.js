@@ -56,7 +56,10 @@
                     oddone: null,
                     colourSort: null,
                     colourMix: null,
-                    multTotal: null
+                    multTotal: null,
+                    calendarDay: null,
+                    calendarMonth: null,
+                    calendarSeason: null
                 },
                 completedByGame: {
                     colours: 0,
@@ -66,7 +69,8 @@
                     letters: 0,
                     patterns: 0,
                     oddone: 0,
-                    multiplication: 0
+                    multiplication: 0,
+                    calendar: 0
                 },
                 round: null
             };
@@ -178,6 +182,19 @@
                     return;
                 }
                 self.sound.unlock();
+
+                if (self.state.screen === 'calendar') {
+                    const calCell = event.target.closest('.calendar-cell');
+                    if (calCell) {
+                        self._handleCalendarTap(calCell);
+                        return;
+                    }
+                    const calCard = event.target.closest('.choice-card');
+                    if (calCard) {
+                        self._handleChoiceTap(calCard);
+                    }
+                    return;
+                }
 
                 if (self.state.screen === 'counting') {
                     if (self.state.round &&
@@ -348,6 +365,9 @@
                     break;
                 case 'oddone':
                     this._setupOddOneRound();
+                    break;
+                case 'calendar':
+                    this._setupCalendarRound();
                     break;
                 default:
                     this.goHome();
@@ -1239,6 +1259,331 @@
             this._speakCurrentPrompt();
         }
 
+        _setupCalendarRound() {
+            const GD = global.GameData;
+            this.els.gameMascotBtn.classList.add('hidden');
+            const completed = this.state.completedByGame.calendar || 0;
+            if (completed === 0) {
+                this._setupCalendarTapRound(GD.DAYS, 'days');
+                return;
+            }
+            switch (completed % 6) {
+                case 1:
+                    this._setupDaysNextRound();
+                    break;
+                case 2:
+                    this._setupCalendarTapRound(GD.MONTHS, 'months');
+                    break;
+                case 3:
+                    this._setupMonthsNextRound();
+                    break;
+                case 4:
+                    this._setupTodayRound();
+                    break;
+                case 5:
+                    this._setupSeasonsRound();
+                    break;
+                default:
+                    this._setupCalendarTapRound(GD.DAYS, 'days');
+            }
+        }
+
+        _renderCalendarCounter(counted, total, singular) {
+            const smallDots = total > 7 && global.innerWidth < 720;
+            const dotStyle = smallDots ? ' style="width:22px;height:22px;font-size:0.7rem"' : '';
+            let dotsHtml = '<div class="count-dots-strip">';
+            for (let i = 0; i < total; i += 1) {
+                const isLit = i < counted;
+                dotsHtml += '<span class="count-dot' + (isLit ? ' lit' : '') + '"' + dotStyle + '>' +
+                    (isLit ? (i + 1) : '') + '</span>';
+            }
+            dotsHtml += '<span class="count-big-number">' + counted + '</span></div>';
+            this.els.promptVisual.innerHTML = dotsHtml;
+            this.els.promptParentHint.textContent =
+                'Tap each ' + singular + ' (' + counted + '/' + total + ')';
+            this.els.promptCard.setAttribute('aria-label', 'Tap each ' + singular + '.');
+        }
+
+        _setupCalendarTapRound(entries, kind) {
+            const GD = global.GameData;
+            const VF = global.VisualFactory;
+            const isDays = kind === 'days';
+            this.state.round = {
+                kind: isDays ? 'calendar-days-tap' : 'calendar-months-tap',
+                tapped: 0,
+                total: entries.length,
+                speech: isDays ? 'Tap each day of the week!' : 'Tap each month of the year!'
+            };
+
+            this._renderCalendarCounter(0, entries.length, isDays ? 'day' : 'month');
+            this.els.promptArrow.classList.remove('hidden');
+
+            const strip = document.createElement('div');
+            strip.className = 'calendar-strip';
+            for (let i = 0; i < entries.length; i += 1) {
+                const entry = entries[i];
+                const col = GD.COLOURS[i % GD.COLOURS.length];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'calendar-cell';
+                btn.dataset.id = entry.id;
+                btn.dataset.label = entry.label;
+                btn.setAttribute('aria-label', entry.label + ' ' + (i + 1) + ' of ' + entries.length);
+                btn.style.setProperty('--choice-bg', col.lightHex);
+                btn.style.setProperty('--choice-border', col.hex);
+                btn.style.setProperty('--choice-shadow', col.darkHex);
+                btn.innerHTML =
+                    '<span class="cell-order-badge" aria-hidden="true"></span>' +
+                    VF.createCalendarPictureSvg(entry.picture) +
+                    '<span class="calendar-cell-short">' + entry.short + '</span>' +
+                    '<span class="calendar-cell-name">' + entry.label + '</span>';
+                strip.appendChild(btn);
+            }
+
+            this.els.playStage.innerHTML = '';
+            this.els.playStage.appendChild(strip);
+            this._pulsePrompt();
+            this._speakCurrentPrompt();
+        }
+
+        _handleCalendarTap(cell) {
+            const round = this.state.round;
+            if (!round) return;
+
+            if (cell.classList.contains('is-tapped')) {
+                cell.classList.remove('is-nudge');
+                void cell.offsetWidth;
+                cell.classList.add('is-nudge');
+                this.sound.playGentleHint();
+                return;
+            }
+
+            cell.classList.add('is-tapped');
+            round.tapped += 1;
+
+            const badge = cell.querySelector('.cell-order-badge');
+            if (badge) {
+                badge.textContent = String(round.tapped);
+                badge.classList.add('show');
+            }
+
+            this.sound.playPop(round.tapped);
+            this.sound.speak(cell.dataset.label || '');
+            const isDays = round.kind === 'calendar-days-tap';
+            this._renderCalendarCounter(round.tapped, round.total, isDays ? 'day' : 'month');
+
+            if (round.tapped >= round.total) {
+                this.state.completedByGame.calendar =
+                    (this.state.completedByGame.calendar || 0) + 1;
+                this.state.locked = true;
+                this._pulsePrompt();
+                const rect = this.els.playStage.getBoundingClientRect();
+                this.confetti.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 40);
+                this._awardStar();
+
+                const self = this;
+                this._schedule(function () {
+                    self.sound.playCelebration();
+                    self.sound.speak(global.GameData.pickPraise() + ' Every ' +
+                        (isDays ? 'day' : 'month') + '!');
+                }, 260);
+                this._schedule(function () {
+                    self._startNextRound();
+                }, 1600);
+            }
+        }
+
+        _miniCalendarStrip(entries, missingIdx, isMonths) {
+            const VF = global.VisualFactory;
+            let html = '<div class="week-mini-row' + (isMonths ? ' months-mini-row' : '') + '">';
+            for (let i = 0; i < entries.length; i += 1) {
+                const entry = entries[i];
+                if (i === missingIdx) {
+                    html += '<span class="week-mini is-missing"><span class="week-question">?</span>' +
+                        '<span class="week-mini-short">' + entry.short + '</span></span>';
+                } else {
+                    html += '<span class="week-mini">' +
+                        VF.createCalendarPictureSvg(entry.picture) +
+                        '<span class="week-mini-short">' + entry.short + '</span></span>';
+                }
+            }
+            return html + '</div>';
+        }
+
+        _buildCalendarChoiceRow(entries, vars) {
+            const VF = global.VisualFactory;
+            const row = document.createElement('div');
+            row.className = 'numeral-row calendar-choices';
+            for (let i = 0; i < entries.length; i += 1) {
+                const entry = entries[i];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'choice-card';
+                btn.dataset.id = entry.id;
+                btn.setAttribute('aria-label', entry.label);
+                btn.style.setProperty('--choice-bg', vars.bg);
+                btn.style.setProperty('--choice-border', vars.border);
+                btn.style.setProperty('--choice-shadow', vars.shadow);
+
+                const art = document.createElement('span');
+                art.className = 'choice-art calendar-choice-art';
+                art.innerHTML = VF.createCalendarPictureSvg(entry.picture) +
+                    '<span class="calendar-choice-short">' + entry.short + '</span>';
+
+                const cap = document.createElement('span');
+                cap.className = 'parent-caption';
+                cap.textContent = entry.label;
+
+                btn.appendChild(art);
+                btn.appendChild(cap);
+                row.appendChild(btn);
+            }
+            this.els.playStage.innerHTML = '';
+            this.els.playStage.appendChild(row);
+        }
+
+        _setupDaysNextRound() {
+            const GD = global.GameData;
+            let missingIdx = 1 + Math.floor(Math.random() * 6); // 1-6
+            let guard = 0;
+            while (missingIdx === this.state.lastTargets.calendarDay && guard < 12) {
+                missingIdx = 1 + Math.floor(Math.random() * 6);
+                guard += 1;
+            }
+            this.state.lastTargets.calendarDay = missingIdx;
+
+            const correct = GD.DAYS[missingIdx];
+            const others = GD.shuffleList(
+                GD.DAYS.filter(function (d) { return d.id !== correct.id; })
+            ).slice(0, 2);
+            const entries = GD.shuffleList([correct].concat(others));
+            const spokenSeq = GD.DAYS.map(function (d, i) {
+                return i === missingIdx ? '...' : d.label;
+            }).join(', ');
+
+            this.state.round = {
+                kind: 'calendar-days-next',
+                target: { id: correct.id, label: correct.label },
+                speech: spokenSeq + '... what comes next?'
+            };
+            this.els.promptVisual.innerHTML = this._miniCalendarStrip(GD.DAYS, missingIdx, false);
+            this.els.promptParentHint.textContent = 'What day comes next?';
+            this.els.promptCard.setAttribute('aria-label', 'What day comes next?');
+            this.els.promptArrow.classList.remove('hidden');
+            this._buildCalendarChoiceRow(entries, { bg: '#EFF6FF', border: '#60A5FA', shadow: '#2563EB' });
+            this._pulsePrompt();
+            this._speakCurrentPrompt();
+        }
+
+        _setupMonthsNextRound() {
+            const GD = global.GameData;
+            let missingIdx = 1 + Math.floor(Math.random() * 11); // 1-11
+            let guard = 0;
+            while (missingIdx === this.state.lastTargets.calendarMonth && guard < 12) {
+                missingIdx = 1 + Math.floor(Math.random() * 11);
+                guard += 1;
+            }
+            this.state.lastTargets.calendarMonth = missingIdx;
+
+            const correct = GD.MONTHS[missingIdx];
+            const others = GD.shuffleList(
+                GD.MONTHS.filter(function (m) { return m.id !== correct.id; })
+            ).slice(0, 2);
+            const entries = GD.shuffleList([correct].concat(others));
+            const spokenSeq = GD.MONTHS.map(function (m, i) {
+                return i === missingIdx ? 'hmm' : m.label;
+            }).join(', ');
+
+            this.state.round = {
+                kind: 'calendar-months-next',
+                target: { id: correct.id, label: correct.label },
+                speech: spokenSeq + '. What month is missing?'
+            };
+            this.els.promptVisual.innerHTML = this._miniCalendarStrip(GD.MONTHS, missingIdx, true);
+            this.els.promptParentHint.textContent = 'Which month is missing?';
+            this.els.promptCard.setAttribute('aria-label', 'Which month is missing?');
+            this.els.promptArrow.classList.remove('hidden');
+            this._buildCalendarChoiceRow(entries, { bg: '#FFFBEB', border: '#FBBF24', shadow: '#D97706' });
+            this._pulsePrompt();
+            this._speakCurrentPrompt();
+        }
+
+        _setupTodayRound() {
+            const GD = global.GameData;
+            const VF = global.VisualFactory;
+            const completed = this.state.completedByGame.calendar || 0;
+            const todayIdx = (new Date().getDay() + 6) % 7; // Monday-first index
+            const askYesterday = Math.floor(completed / 6) % 2 === 1;
+            const targetIdx = askYesterday ? (todayIdx + 6) % 7 : (todayIdx + 1) % 7;
+            const otherIdx = askYesterday ? (todayIdx + 1) % 7 : (todayIdx + 6) % 7;
+            const today = GD.DAYS[todayIdx];
+            const target = GD.DAYS[targetIdx];
+            const other = GD.DAYS[otherIdx];
+            const entries = GD.shuffleList([target, today, other]);
+
+            function boxHtml(day, cls, markerHtml) {
+                return '<div class="today-box ' + cls + '">' + markerHtml +
+                    VF.createCalendarPictureSvg(day.picture) +
+                    '<span class="today-name">' + day.short + '</span></div>';
+            }
+            const todayBox = boxHtml(today, 'is-today', '<span class="today-star">★</span>');
+            const missingBox = '<div class="today-box is-missing">' +
+                '<span class="today-arrow">' + (askYesterday ? '←' : '→') + '</span>' +
+                '<span class="today-question">?</span>' +
+                '<span class="today-name">&nbsp;</span></div>';
+            const sideBox = askYesterday
+                ? boxHtml(GD.DAYS[(todayIdx + 1) % 7], '', '<span class="today-arrow">→</span>')
+                : boxHtml(GD.DAYS[(todayIdx + 6) % 7], '', '<span class="today-arrow">←</span>');
+
+            this.state.round = {
+                kind: 'calendar-today',
+                target: { id: target.id, label: target.label },
+                speech: askYesterday
+                    ? 'Today is ' + today.label + '! Tap yesterday!'
+                    : 'Today is ' + today.label + '! Tap tomorrow!'
+            };
+            this.els.promptVisual.innerHTML = '<div class="today-row">' +
+                (askYesterday ? missingBox + todayBox + sideBox : sideBox + todayBox + missingBox) +
+                '</div>';
+            this.els.promptParentHint.textContent = askYesterday ? 'Tap yesterday' : 'Tap tomorrow';
+            this.els.promptCard.setAttribute('aria-label', this.state.round.speech);
+            this.els.promptArrow.classList.remove('hidden');
+            this._buildCalendarChoiceRow(entries, { bg: '#EFF6FF', border: '#60A5FA', shadow: '#2563EB' });
+            this._pulsePrompt();
+            this._speakCurrentPrompt();
+        }
+
+        _setupSeasonsRound() {
+            const GD = global.GameData;
+            const VF = global.VisualFactory;
+            const season = GD.pickRandomAvoiding(
+                GD.SEASONS, this.state.lastTargets.calendarSeason,
+                function (s) { return s.id; }
+            );
+            this.state.lastTargets.calendarSeason = season.id;
+
+            const inSeason = GD.MONTHS.filter(function (m) { return m.season === season.id; });
+            const correct = inSeason[Math.floor(Math.random() * inSeason.length)];
+            const others = GD.shuffleList(
+                GD.MONTHS.filter(function (m) { return m.season !== season.id; })
+            ).slice(0, 2);
+            const entries = GD.shuffleList([correct].concat(others));
+
+            this.state.round = {
+                kind: 'calendar-season',
+                season: season.id,
+                target: { id: correct.id, label: correct.label },
+                speech: 'Tap a ' + season.id + ' month!'
+            };
+            this.els.promptVisual.innerHTML = VF.createCalendarPictureSvg(season.picture);
+            this.els.promptParentHint.textContent = 'Tap a ' + season.id + ' month';
+            this.els.promptCard.setAttribute('aria-label', this.state.round.speech);
+            this.els.promptArrow.classList.remove('hidden');
+            this._buildCalendarChoiceRow(entries, { bg: '#FFFBEB', border: '#FBBF24', shadow: '#D97706' });
+            this._pulsePrompt();
+            this._speakCurrentPrompt();
+        }
+
         _speakCurrentPrompt() {
             const round = this.state.round;
             if (!round) return;
@@ -1281,6 +1626,8 @@
                 this.sound.speak(words + '... what comes next?');
             } else if (this.state.screen === 'oddone') {
                 this.sound.speak('Tap the one that is different!');
+            } else if (this.state.screen === 'calendar') {
+                this.sound.speak(round.speech);
             }
         }
 
@@ -1435,6 +1782,7 @@
                 } else if (this.state.screen === 'letters' ||
                     this.state.screen === 'patterns' ||
                     this.state.screen === 'oddone' ||
+                    this.state.screen === 'calendar' ||
                     (this.state.screen === 'counting' && this.state.round &&
                         (this.state.round.kind === 'sum' || this.state.round.kind === 'multiply'))) {
                     this._speakCurrentPrompt();
