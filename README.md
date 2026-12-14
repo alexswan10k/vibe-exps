@@ -23,6 +23,7 @@ A collection of interactive web-based experiments, games, and tools built with H
 - **Image Segmentation**: An image segmentation tool using RMBG-1.4
 - **Infinite Maze Explorer**: An infinite maze exploration game
 - **Pip's Play Park — Kids Physics & Logic**: Intuitive physics/logic playground for non-reading 4–5 year olds — ramp steepness vs ball distance, seesaw balance with picture predictions, and tap-to-sort rounds (float/sink, big/small, colour families, ABAB patterns), with spoken clues and WebAudio synth sounds
+- **Paws and Whiskers — Cat Playground**: Cat-themed educational playground for non-reading 5-year-olds — care for a virtual cat by picture needs (food, water, grooming, play, sleep, outside, with counted feeding scoops and a morning routine), read cat body language and choose kind responses (including giving scared cats space), and count cats/kittens/paw prints from 1 to the teens with numeral matching, picture addition, and paw-pattern completion. Huge picture targets, spoken clues, inline-SVG cats, and a press-and-hold grown-ups corner for sound/talking controls; no timers or fail states. See `kids-cats/index.html`
 - **Marathon 1 Clone**: Fan web remake of Bungie's Marathon (1994) raycaster FPS
 - **Quantum Wave Lab**: Real-time 2D Schrödinger equation solver with painting potential walls and wave packet drops
 - **Lenia**: Interactive continuous cellular automaton (artificial life) — paint life, tune evolution, discover self-organizing creatures
