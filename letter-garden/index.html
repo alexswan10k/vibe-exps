@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Letter Garden</title>
+<meta name="description" content="A gentle phonics playground: meet the letter zoo, grow a word farm and trace letters with your finger.">
+<style>
+:root{
+  --bg:#fff8e7;--ink:#2d2a32;--card:#ffffff;--muted:#7d7887;--shadow:rgba(45,42,50,.18);
+  --zoo:#ffb4a2;--farm:#b5e48c;--trace:#a0c4ff;--gold:#ffd166;--good:#52b788;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#1f2430;--ink:#f4f1ea;--card:#2b3142;--muted:#9aa0b4;--shadow:rgba(0,0,0,.45)}
+}
+:root[data-theme="dark"]{--bg:#1f2430;--ink:#f4f1ea;--card:#2b3142;--muted:#9aa0b4;--shadow:rgba(0,0,0,.45)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overflow-x:hidden}
+[hidden]{display:none!important}
+.screen{display:none;min-height:100vh;padding:12px 16px 28px}
+.screen.on{display:block}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.bar h2{margin:0;font-size:1.7rem;flex:1;text-align:center}
+.btn{font:inherit;font-size:1.3rem;font-weight:bold;color:var(--ink);background:var(--card);border:0;border-radius:24px;padding:12px 20px;min-height:64px;box-shadow:0 6px 0 var(--shadow);cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--shadow)}
+.btn.round{width:72px;min-width:72px;padding:0;font-size:2rem}
+.btn.pulse{animation:pulse .6s infinite alternate}
+.stars{font-size:1.4rem;font-weight:bold;min-width:76px;text-align:right}
+.logo{font-size:2.6rem;text-align:center;margin:.3em 0 0}
+.sub{text-align:center;color:var(--muted);font-size:1.3rem;margin:.2em 0 1em}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;max-width:900px;margin:0 auto}
+.room{border:0;border-radius:36px;padding:26px 12px;font:inherit;font-size:1.7rem;font-weight:bold;color:#2d2a32;cursor:pointer;box-shadow:0 10px 0 rgba(0,0,0,.14);display:flex;flex-direction:column;align-items:center;gap:6px}
+.room .em{font-size:4.5rem;line-height:1}
+.room:active{transform:translateY(6px);box-shadow:0 4px 0 rgba(0,0,0,.14)}
+.room.zoo{background:var(--zoo)}.room.farm{background:var(--farm)}.room.trace{background:var(--trace)}
+.book{max-width:900px;margin:26px auto 0;text-align:center}
+.book h3{color:var(--muted);font-size:1.2rem;margin:0 0 6px}
+#sticker-row{font-size:2.1rem;min-height:2.6rem;word-spacing:6px;line-height:1.3}
+
+.met{text-align:center;font-size:1.2rem;color:var(--muted);margin:0 0 12px}
+.zoo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;max-width:1000px;margin:0 auto}
+.lt{position:relative;border:0;border-radius:26px;background:var(--card);box-shadow:0 6px 0 var(--shadow);font:inherit;color:var(--ink);padding:8px 4px;min-height:138px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.lt:active{transform:translateY(4px)}
+.lt .big{font-size:3.4rem;font-weight:bold;line-height:1}
+.lt .small{font-size:1.2rem;color:var(--muted)}
+.lt .em{font-size:2.2rem;line-height:1.2}
+.lt.seen::after{content:"\2B50";position:absolute;top:4px;right:8px;font-size:1rem}
+
+.card-wrap{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.card{background:var(--card);border-radius:40px;padding:22px;text-align:center;max-width:560px;width:100%;box-shadow:0 14px 0 var(--shadow)}
+.card .letters{font-size:5.5rem;font-weight:bold;line-height:1}
+.card .em{font-size:9rem;line-height:1.15}
+.word{font-size:3.8rem;font-weight:bold;letter-spacing:.06em;min-height:4.5rem}
+.word span{display:inline-block;transition:transform .15s,color .15s}
+.word span.lit{color:#e76f51;transform:scale(1.25)}
+.close-note{font-size:1.2rem;color:var(--muted);margin:10px 0 0}
+
+.lvl{text-align:center;color:var(--muted);font-size:1.2rem;margin:0 0 8px}
+.pic{width:min(230px,58vw);height:min(230px,58vw);margin:0 auto;border-radius:40px;background:var(--card);box-shadow:0 10px 0 var(--shadow);display:flex;align-items:center;justify-content:center;font-size:8rem;cursor:pointer}
+.pic:active{transform:translateY(4px)}
+.strip{display:flex;justify-content:center;gap:10px;margin:12px 0 0;min-height:64px;font-size:2.6rem;font-weight:bold}
+.strip span{opacity:.45;transition:all .15s}
+.strip span.lit{opacity:1;color:#e76f51;transform:scale(1.3)}
+.slots{display:flex;justify-content:center;gap:12px;margin:10px 0}
+.slot{width:clamp(70px,15vw,108px);height:clamp(88px,19vw,126px);border-radius:24px;border:4px dashed var(--muted);background:transparent;font:inherit;font-size:4rem;font-weight:bold;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.slot.full{border:0;background:var(--card);box-shadow:0 6px 0 var(--shadow)}
+.slot.ok{background:var(--good);color:#fff;border:0}
+.slot.bad{animation:shake .4s}
+.tray{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:14px auto;max-width:720px}
+.tile{width:clamp(74px,16vw,110px);height:clamp(74px,16vw,110px);border-radius:26px;border:0;background:var(--gold);box-shadow:0 7px 0 #d4a017;font:inherit;font-size:3.6rem;font-weight:bold;color:#2d2a32;cursor:pointer;padding:0}
+.tile:active{transform:translateY(4px);box-shadow:0 3px 0 #d4a017}
+.tile.gone{visibility:hidden}
+.tile.hint{animation:pulse .5s infinite alternate;outline:6px solid #fff}
+.actions{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.grow{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;font-size:2rem;margin:22px auto 0;min-height:44px;max-width:820px}
+
+.tcenter{display:flex;flex-direction:column;align-items:center;gap:14px}
+#trace-canvas{width:min(88vw,60vh);height:min(88vw,60vh);background:var(--card);border-radius:36px;box-shadow:0 10px 0 var(--shadow);touch-action:none;cursor:crosshair}
+
+.burst{position:fixed;top:42%;font-size:2.6rem;pointer-events:none;z-index:50;animation:fly 1.6s ease-out forwards}
+@keyframes fly{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),-40vh) scale(1.3);opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+@keyframes grow{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
+.grow span{animation:grow .6s ease-out}
+</style>
+</head>
+<body>
+
+<!-- Menu -->
+<section id="menu" class="screen on">
+  <h1 class="logo">Letter Garden 🌷</h1>
+  <p class="sub">Tap a room to play! ⭐ <span class="stars-count">0</span> stickers</p>
+  <div class="rooms">
+    <button class="room zoo" onclick="go('zoo')"><span class="em">🐯</span><span>Letter Zoo</span></button>
+    <button class="room farm" onclick="go('farm')"><span class="em">🚜</span><span>Word Farm</span></button>
+    <button class="room trace" onclick="go('trace')"><span class="em">✏️</span><span>Trace Town</span></button>
+  </div>
+  <div class="book">
+    <h3>My sticker book</h3>
+    <div id="sticker-row"></div>
+  </div>
+</section>
+
+<!-- Letter Zoo: every letter has a sound and a picture -->
+<section id="zoo" class="screen">
+  <div class="bar">
+    <button class="btn round" onclick="go('menu')" aria-label="Home">🏠</button>
+    <h2>Letter Zoo</h2>
+    <span class="stars">⭐ <span class="stars-count">0</span></span>
+  </div>
+  <p class="met" id="met"></p>
+  <div class="zoo-grid" id="zoo-grid"></div>
+  <div class="card-wrap" id="zoo-card" hidden>
+    <div class="card">
+      <div class="letters" id="zc-letters"></div>
+      <div class="em" id="zc-emoji"></div>
+      <div class="word" id="zc-word"></div>
+      <p class="close-note">Tap anywhere to close</p>
+    </div>
+  </div>
+</section>
+
+<!-- Word Farm: build words from letter tiles, sound them out, grow the farm -->
+<section id="farm" class="screen">
+  <div class="bar">
+    <button class="btn round" onclick="go('menu')" aria-label="Home">🏠</button>
+    <h2>Word Farm</h2>
+    <span class="stars">⭐ <span class="stars-count">0</span></span>
+  </div>
+  <p class="lvl" id="farm-level"></p>
+  <div class="pic" id="farm-pic" onclick="soundOut()" title="Tap to sound it out"></div>
+  <div class="strip" id="strip"></div>
+  <div class="slots" id="slots"></div>
+  <div class="tray" id="tray"></div>
+  <div class="actions">
+    <button class="btn" onclick="soundOut()">🔊 Sound it out</button>
+    <button class="btn" id="hint" onclick="hint()">💡 Hint</button>
+  </div>
+  <div class="grow" id="grow"></div>
+  <p class="met">Every word you build plants something on your farm!</p>
+</section>
+
+<!-- Trace Town: trace each letter with your finger -->
+<section id="trace" class="screen">
+  <div class="bar">
+    <button class="btn round" onclick="go('menu')" aria-label="Home">🏠</button>
+    <h2>Trace Town</h2>
+    <span class="stars">⭐ <span class="stars-count">0</span></span>
+  </div>
+  <div class="tcenter">
+    <canvas id="trace-canvas"></canvas>
+    <div class="actions">
+      <button class="btn" onclick="hearTrace()">🔊 Hear it</button>
+      <button class="btn" onclick="clearTrace()">🧹 Clear</button>
+      <button class="btn" onclick="skipTrace()">Next ▶</button>
+    </div>
+    <p class="met">Trace over the letter with your finger!</p>
+  </div>
+</section>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const ALPHA = 'abcdefghijklmnopqrstuvwxyz'.split('');
+
+// How each letter sounds, written so the voice says the sound and not the name.
+const SOUNDS = {a:'ah',b:'buh',c:'kuh',d:'duh',e:'eh',f:'fff',g:'guh',h:'huh',i:'ih',j:'juh',k:'kuh',l:'lll',m:'mmm',n:'nnn',o:'oh',p:'puh',q:'kwuh',r:'rrr',s:'sss',t:'tuh',u:'uh',v:'vvv',w:'wuh',x:'ks',y:'yuh',z:'zzz'};
+
+// Letters that small eyes mix up. Used to pick tricky extra tiles.
+const CONFUSE = {b:'dpq',d:'bpq',p:'bdq',q:'pdb',m:'nwu',n:'mhu',u:'nvw',w:'mvu',a:'eo',e:'ac',o:'ac',c:'eo',s:'zc',i:'lt',t:'fi',h:'nk',k:'hx',g:'qy',f:'tr',r:'nf',v:'uw',y:'gj',l:'it',j:'iy',x:'k',z:'s'};
+
+// Letter Zoo: letter, picture word, emoji.
+const ZOO = [
+  ['a','ant','🐜'],['b','bear','🐻'],['c','cat','🐱'],['d','dog','🐶'],['e','elephant','🐘'],
+  ['f','fish','🐟'],['g','goat','🐐'],['h','horse','🐴'],['i','ice','🍦'],['j','jet','✈️'],
+  ['k','key','🔑'],['l','lamp','💡'],['m','moon','🌙'],['n','nut','🌰'],['o','octopus','🐙'],
+  ['p','pig','🐷'],['q','queen','👑'],['r','rainbow','🌈'],['s','sun','🌞'],['t','tree','🌳'],
+  ['u','umbrella','☂️'],['v','van','🚐'],['w','whale','🐳'],['x','box','📦'],['y','yacht','⛵'],['z','zzz','💤']
+];
+
+// Word Farm: first 10 are short words, next 10 are longer.
+const WORDS = [
+  {w:'cat',e:'🐱'},{w:'dog',e:'🐶'},{w:'pig',e:'🐷'},{w:'hen',e:'🐔'},{w:'bug',e:'🐞'},
+  {w:'bus',e:'🚌'},{w:'hat',e:'🎩'},{w:'bag',e:'👜'},{w:'cup',e:'☕'},{w:'sun',e:'🌞'},
+  {w:'fish',e:'🐟'},{w:'frog',e:'🐸'},{w:'ship',e:'🚢'},{w:'moon',e:'🌙'},{w:'tree',e:'🌳'},
+  {w:'star',e:'⭐'},{w:'book',e:'📖'},{w:'cake',e:'🎂'},{w:'bike',e:'🚲'},{w:'bell',e:'🔔'}
+];
+
+const STICKERS = ['⭐','🌟','🎈','🐥','🌈','🚀','🍭','🎉','🐢','🌻','🌸','🎁'];
+
+// ---------- saved progress (this device only; the game still works without it) ----------
+const KEY = 'letter-garden-v1';
+function load(){
+  try{
+    const v = JSON.parse(localStorage.getItem(KEY));
+    if(v && typeof v === 'object') return Object.assign({stickers:[],zoo:[],farmIdx:0,traceIdx:0}, v);
+  }catch(e){}
+  return {stickers:[],zoo:[],farmIdx:0,traceIdx:0};
+}
+let save = load();
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(save)); }catch(e){} }
+
+// ---------- voice, timers, rewards ----------
+let timers = [];
+function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+function stopAll(){
+  timers.forEach(clearTimeout); timers = [];
+  try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+}
+function say(text, rate){
+  try{
+    const s = window.speechSynthesis;
+    if(!s) return;
+    s.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = rate || 0.9;
+    s.speak(u);
+  }catch(e){}
+}
+function burst(emoji){
+  for(let i = 0; i < 14; i++){
+    const s = document.createElement('span');
+    s.className = 'burst';
+    s.textContent = emoji;
+    s.style.left = (10 + Math.random() * 80) + 'vw';
+    s.style.setProperty('--dx', (Math.random() * 240 - 120) + 'px');
+    s.style.animationDelay = (Math.random() * 0.25) + 's';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 2000);
+  }
+}
+function award(){
+  save.stickers.push(STICKERS[save.stickers.length % STICKERS.length]);
+  persist(); renderStars();
+}
+function renderStars(){
+  $$('.stars-count').forEach(el => el.textContent = save.stickers.length);
+  $('#sticker-row').textContent = save.stickers.slice(-24).join(' ') || 'Win a sticker to start your book!';
+}
+
+// ---------- navigation ----------
+const ROOMS = ['menu','zoo','farm','trace'];
+function go(name){
+  stopAll();
+  if(!ROOMS.includes(name)) name = 'menu';
+  ROOMS.forEach(r => $('#' + r).classList.toggle('on', r === name));
+  history.replaceState(null, '', name === 'menu' ? location.pathname : '#' + name);
+  window.scrollTo(0, 0);
+  if(name === 'zoo') buildZoo();
+  if(name === 'farm') startFarm();
+  if(name === 'trace') startTrace();
+}
+window.go = go;
+
+// ---------- Letter Zoo ----------
+function zooButton(l){ return document.querySelector('.lt[data-l="' + l + '"]'); }
+function refreshMet(){ $('#met').textContent = 'Letters met: ' + save.zoo.length + ' / 26'; }
+function buildZoo(){
+  const grid = $('#zoo-grid');
+  if(!grid.children.length){
+    ZOO.forEach(([l, word, em]) => {
+      const b = document.createElement('button');
+      b.className = 'lt';
+      b.dataset.l = l;
+      b.innerHTML = '<span class="big">' + l.toUpperCase() + '</span><span class="small">' + l + '</span><span class="em">' + em + '</span>';
+      b.onclick = () => zooOpen(l, word, em);
+      grid.appendChild(b);
+    });
+  }
+  ZOO.forEach(([l]) => { const b = zooButton(l); if(b) b.classList.toggle('seen', save.zoo.includes(l)); });
+  refreshMet();
+}
+function zooOpen(l, word, em){
+  if(!save.zoo.includes(l)){
+    save.zoo.push(l); persist();
+    award();
+    refreshMet();
+    const b = zooButton(l); if(b) b.classList.add('seen');
+    if(save.zoo.length === 26){
+      burst('🏆');
+      later(() => say('You met every letter! Amazing!'), 300);
+    }
+  }
+  stopAll();
+  const box = $('#zoo-word'.replace('#zoo-word','#zc-word'));
+  box.innerHTML = '';
+  [...word].forEach(c => { const s = document.createElement('span'); s.textContent = c; box.appendChild(s); });
+  $('#zc-letters').textContent = l.toUpperCase() + ' ' + l;
+  $('#zc-emoji').textContent = em;
+  $('#zoo-card').hidden = false;
+  say(l.toUpperCase() + ' says ' + SOUNDS[l] + '.', 0.8);
+  let t = 1600;
+  [...word].forEach((c, i) => {
+    later(() => { lightUp(box, i); say(SOUNDS[c] || c, 0.6); }, t);
+    t += 900;
+  });
+  later(() => { lightUp(box, -1); say(word + '! ' + l.toUpperCase() + ' is for ' + word + '.', 0.85); }, t);
+}
+function lightUp(box, i){ [...box.children].forEach((c, j) => c.classList.toggle('lit', j === i)); }
+
+// ---------- Word Farm ----------
+let cur = null, filled = [], wrongs = 0, busy = false, trayBtns = [];
+
+function distractors(word, n){
+  const out = [];
+  const conf = [...new Set(word.split('').flatMap(l => (CONFUSE[l] || '').split('')))].filter(x => !word.includes(x));
+  shuffle(conf).forEach(x => { if(out.length < n) out.push(x); });
+  shuffle(ALPHA.slice()).forEach(x => { if(out.length < n && !word.includes(x) && !out.includes(x)) out.push(x); });
+  return out;
+}
+function shuffle(a){
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startFarm(){ renderGrow(); newWord(); }
+
+function newWord(){
+  stopAll();
+  cur = WORDS[save.farmIdx % WORDS.length];
+  filled = []; wrongs = 0; busy = false;
+  $('#hint').classList.remove('pulse');
+  $('#farm-level').textContent = cur.w.length === 3 ? 'Level 1 · short words' : 'Level 2 · longer words';
+  $('#farm-pic').textContent = cur.e;
+  $('#strip').innerHTML = '';
+
+  const slots = $('#slots');
+  slots.innerHTML = '';
+  [...cur.w].forEach((c, i) => {
+    const b = document.createElement('button');
+    b.className = 'slot';
+    b.onclick = () => unpickFrom(i);
+    slots.appendChild(b);
+  });
+
+  const extra = distractors(cur.w, cur.w.length === 3 ? 2 : 3);
+  const letters = shuffle([...cur.w].concat(extra));
+  const tray = $('#tray');
+  tray.innerHTML = '';
+  trayBtns = letters.map(l => {
+    const b = document.createElement('button');
+    b.className = 'tile';
+    b.dataset.l = l;
+    b.textContent = l;
+    b.onclick = () => pick(b);
+    tray.appendChild(b);
+    return b;
+  });
+  say(cur.w + '. Can you build it?', 0.85);
+}
+
+function pick(b){
+  if(busy || b.classList.contains('gone') || filled.length >= cur.w.length) return;
+  const l = b.dataset.l;
+  b.classList.add('gone');
+  filled.push({l, b});
+  const slot = $$('#slots .slot')[filled.length - 1];
+  slot.textContent = l;
+  slot.classList.add('full');
+  say(SOUNDS[l] || l, 0.7);
+  if(filled.length === cur.w.length){
+    busy = true;
+    later(check, 500);
+  }
+}
+
+// Tap a filled box to take that letter (and any after it) back.
+function unpickFrom(i){
+  if(busy || i >= filled.length) return;
+  const slots = $$('#slots .slot');
+  while(filled.length > i){
+    const f = filled.pop();
+    f.b.classList.remove('gone');
+    const s = slots[filled.length];
+    s.textContent = '';
+    s.classList.remove('full');
+  }
+}
+
+function resetSlots(){
+  while(filled.length){ filled.pop().b.classList.remove('gone'); }
+  $$('#slots .slot').forEach(s => { s.textContent = ''; s.classList.remove('full', 'bad', 'ok'); });
+}
+
+function check(){
+  const built = filled.map(f => f.l).join('');
+  if(built === cur.w) return solved();
+  wrongs++;
+  $$('#slots .slot').forEach(s => s.classList.add('bad'));
+  say('Not quite! Let’s try again.', 0.9);
+  if(wrongs >= 2) $('#hint').classList.add('pulse');
+  later(() => { resetSlots(); busy = false; }, 1000);
+}
+
+function hint(){
+  if(busy) return;
+  const want = cur.w[filled.length];
+  const b = trayBtns.find(x => !x.classList.contains('gone') && x.dataset.l === want);
+  if(!b) return;
+  $('#hint').classList.remove('pulse');
+  b.classList.add('hint');
+  later(() => b.classList.remove('hint'), 2500);
+  say('Find the one that says ' + (SOUNDS[want] || want) + '.', 0.8);
+}
+
+function solved(){
+  busy = true;
+  $$('#slots .slot').forEach(s => { s.classList.remove('bad'); s.classList.add('ok'); });
+  burst(cur.e);
+  award();
+  say('Yes! ' + cur.w + '! You built it!', 0.9);
+  save.farmIdx++; persist();
+  later(renderGrow, 400);
+  later(newWord, 3200);
+}
+
+// Sound it out: each letter's sound lights up in turn, then the whole word.
+function soundOut(){
+  if(!cur) return;
+  const strip = $('#strip');
+  strip.innerHTML = '';
+  const spans = [...cur.w].map(c => {
+    const s = document.createElement('span');
+    s.textContent = c;
+    strip.appendChild(s);
+    return s;
+  });
+  let t = 0;
+  spans.forEach((s, i) => {
+    later(() => { spans.forEach(x => x.classList.remove('lit')); s.classList.add('lit'); say(SOUNDS[cur.w[i]] || cur.w[i], 0.5); }, t);
+    t += 900;
+  });
+  later(() => { spans.forEach(x => x.classList.add('lit')); say(cur.w, 0.7); }, t + 200);
+  later(() => { spans.forEach(x => x.classList.remove('lit')); }, t + 1800);
+}
+
+function renderGrow(){
+  const grow = $('#grow');
+  grow.innerHTML = '';
+  const from = Math.max(0, save.farmIdx - 24);
+  for(let i = from; i < save.farmIdx; i++){
+    const s = document.createElement('span');
+    s.textContent = WORDS[i % WORDS.length].e;
+    grow.appendChild(s);
+  }
+}
+
+// ---------- Trace Town ----------
+const TRACE_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const N = 480;
+const view = $('#trace-canvas');
+const vctx = view.getContext('2d');
+view.width = N; view.height = N;
+const guideC = document.createElement('canvas'), maskC = document.createElement('canvas'), paintC = document.createElement('canvas');
+guideC.width = maskC.width = paintC.width = N;
+guideC.height = maskC.height = paintC.height = N;
+const gctx = guideC.getContext('2d'), mctx = maskC.getContext('2d'), pctx = paintC.getContext('2d');
+let tIdx = 0, tLetter = 'A', tBusy = false, drawing = false, last = null, hue = 0;
+
+function startTrace(){ tIdx = save.traceIdx % 26; setLetter(); }
+
+function setLetter(){
+  tLetter = TRACE_LETTERS[tIdx];
+  tBusy = false;
+  [gctx, mctx, pctx].forEach(c => c.clearRect(0, 0, N, N));
+  const font = 'bold ' + Math.round(N * 0.8) + 'px Arial, Helvetica, sans-serif';
+  [gctx, mctx].forEach((c, k) => {
+    c.font = font; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = k === 0 ? '#c3bccf' : '#000';
+    c.fillText(tLetter, N / 2, N * 0.54);
+  });
+  redraw();
+  say('Can you trace the letter ' + tLetter + '?', 0.85);
+}
+
+function redraw(){
+  vctx.clearRect(0, 0, N, N);
+  vctx.drawImage(guideC, 0, 0);
+  vctx.drawImage(paintC, 0, 0);
+}
+
+function tp(e){
+  const r = view.getBoundingClientRect();
+  return {x: (e.clientX - r.left) * N / r.width, y: (e.clientY - r.top) * N / r.height};
+}
+
+view.addEventListener('pointerdown', e => {
+  if(tBusy) return;
+  e.preventDefault();
+  view.setPointerCapture(e.pointerId);
+  drawing = true;
+  last = tp(e);
+  hue = (hue + 60) % 360;
+  pctx.strokeStyle = 'hsl(' + hue + ' 75% 55%)';
+  pctx.lineWidth = N * 0.12;
+  pctx.lineCap = 'round';
+  pctx.lineJoin = 'round';
+  pctx.beginPath();
+  pctx.moveTo(last.x, last.y);
+  pctx.lineTo(last.x + 0.01, last.y + 0.01);
+  pctx.stroke();
+  redraw();
+});
+view.addEventListener('pointermove', e => {
+  if(!drawing) return;
+  e.preventDefault();
+  const p = tp(e);
+  pctx.beginPath();
+  pctx.moveTo(last.x, last.y);
+  pctx.lineTo(p.x, p.y);
+  pctx.stroke();
+  last = p;
+  redraw();
+});
+function endStroke(){
+  if(!drawing) return;
+  drawing = false;
+  if(coverage() >= 0.5) win();
+}
+view.addEventListener('pointerup', endStroke);
+view.addEventListener('pointercancel', endStroke);
+
+// Share of the letter's pixels that have been painted over.
+function coverage(){
+  const m = mctx.getImageData(0, 0, N, N).data;
+  const p = pctx.getImageData(0, 0, N, N).data;
+  let total = 0, hit = 0;
+  for(let i = 3; i < m.length; i += 4){
+    if(m[i] > 128){ total++; if(p[i] > 128) hit++; }
+  }
+  return total ? hit / total : 0;
+}
+
+function win(){
+  tBusy = true;
+  burst('🌟');
+  award();
+  say('Great ' + tLetter + '! You traced it!', 0.9);
+  save.traceIdx++; persist();
+  later(() => { tIdx = save.traceIdx % 26; setLetter(); }, 2400);
+}
+function hearTrace(){ say(tLetter + ' says ' + (SOUNDS[tLetter.toLowerCase()] || tLetter.toLowerCase()) + '.', 0.8); }
+function clearTrace(){ pctx.clearRect(0, 0, N, N); redraw(); }
+function skipTrace(){
+  stopAll();
+  save.traceIdx++; persist();
+  tIdx = save.traceIdx % 26;
+  setLetter();
+}
+window.hearTrace = hearTrace; window.clearTrace = clearTrace; window.skipTrace = skipTrace;
+window.soundOut = soundOut; window.hint = hint;
+
+// ---------- start ----------
+$('#zoo-card').onclick = () => { stopAll(); $('#zoo-card').hidden = true; };
+renderStars();
+const startRoom = (location.hash || '').slice(1);
+go(ROOMS.includes(startRoom) ? startRoom : 'menu');
+</script>
+</body>
+</html>
