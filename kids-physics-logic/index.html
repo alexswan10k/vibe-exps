@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Pip's Play Park — Physics &amp; Logic Playground</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- ======= Top bar (always: big Home, hear-it-again, parent mute) ======= -->
+      <header id="topbar">
+        <button id="homeBtn" class="icon-btn" type="button" aria-label="Home">🏠</button>
+        <div id="stationTitle" aria-hidden="true"><span id="stationTitleIcon">🦊</span><span id="stationTitleText">Play!</span></div>
+        <button id="speakBtn" class="icon-btn" type="button" aria-label="Hear the clue again">🗣️</button>
+        <button id="muteBtn" class="icon-btn" type="button" aria-label="Sound on or off" aria-pressed="false">🔊</button>
+      </header>
+
+      <!-- ======= HOME ======= -->
+      <section id="screen-home" class="screen active" aria-label="Choose a playground">
+        <div class="home-hero">
+          <div class="mascot" id="homeMascot" aria-hidden="true">🦊</div>
+          <div class="bubble" id="homeBubble">
+            <span class="bubble-pics" aria-hidden="true">👆 🎢 ⚖️ 🧺</span>
+            <span class="bubble-text">Tap a picture to play!</span>
+          </div>
+        </div>
+        <div class="station-cards">
+          <button class="station-card card-ramp" type="button" data-goto="ramp" aria-label="Ramp and Roll">
+            <span class="card-art" aria-hidden="true">
+              <svg viewBox="0 0 240 130" class="mini-scene" focusable="false">
+                <rect x="6" y="104" width="228" height="10" rx="5" fill="#8a5a33"/>
+                <polygon points="26,34 118,104 26,104" fill="#f4a259"/>
+                <polygon points="26,34 118,104 104,104" fill="#e07a2f"/>
+                <rect x="8" y="26" width="30" height="8" rx="4" fill="#8a5a33"/>
+                <circle cx="52" cy="24" r="15" fill="#ef476f"/>
+                <circle cx="52" cy="24" r="5" fill="#ffd166"/>
+                <path d="M168 88 l26 0 6 16 -38 0 z" fill="#118ab2"/>
+                <text x="184" y="82" font-size="30" text-anchor="middle">⭐</text>
+                <path d="M130 78 q30 -22 58 -4" fill="none" stroke="#06d6a0" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 14"/>
+              </svg>
+            </span>
+            <span class="card-label">Ramp &amp; Roll</span>
+            <span class="card-sub">⚽ 🎢 ⭐</span>
+          </button>
+          <button class="station-card card-seesaw" type="button" data-goto="seesaw" aria-label="Seesaw Balance">
+            <span class="card-art" aria-hidden="true">
+              <svg viewBox="0 0 240 130" class="mini-scene" focusable="false">
+                <rect x="6" y="108" width="228" height="10" rx="5" fill="#8a5a33"/>
+                <polygon points="104,108 136,108 120,72" fill="#5b7b9a"/>
+                <g transform="rotate(-9 120 72)">
+                  <rect x="22" y="64" width="196" height="15" rx="7" fill="#f4a259"/>
+                  <text x="52" y="62" font-size="42" text-anchor="middle">🐻</text>
+                  <rect x="168" y="34" width="34" height="30" rx="5" fill="#ef476f"/>
+                  <rect x="168" y="6" width="34" height="28" rx="5" fill="#ffd166"/>
+                </g>
+              </svg>
+            </span>
+            <span class="card-label">Seesaw Balance</span>
+            <span class="card-sub">🐻 ⚖️ 🧱</span>
+          </button>
+          <button class="station-card card-sort" type="button" data-goto="sort" aria-label="Sort and Logic">
+            <span class="card-art" aria-hidden="true">
+              <svg viewBox="0 0 240 130" class="mini-scene" focusable="false">
+                <rect x="18" y="52" width="84" height="56" rx="10" fill="#4cc9f0"/>
+                <path d="M18 72 q14 -12 28 0 t28 0 t28 0 v36 h-84 z" fill="#4361ee" opacity=".55"/>
+                <text x="60" y="66" font-size="30" text-anchor="middle">⛵</text>
+                <rect x="138" y="52" width="84" height="56" rx="10" fill="#ffe5b4"/>
+                <text x="180" y="88" font-size="32" text-anchor="middle">🪨</text>
+                <text x="120" y="36" font-size="26" text-anchor="middle">👆</text>
+              </svg>
+            </span>
+            <span class="card-label">Sort &amp; Logic</span>
+            <span class="card-sub">🧺 🌊 🪨</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ======= STATION 1: RAMP & ROLL ======= -->
+      <section id="screen-ramp" class="screen" aria-label="Ramp and Roll">
+        <div class="scene-wrap">
+          <svg id="rampSvg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A ball at the top of a ramp, with a star basket on the ground">
+            <rect x="0" y="0" width="800" height="400" fill="#bde8ff"/>
+            <circle cx="720" cy="56" r="30" fill="#ffd166"/>
+            <g fill="#ffffff" opacity=".9">
+              <ellipse cx="180" cy="52" rx="46" ry="17"/><ellipse cx="560" cy="40" rx="38" ry="14"/>
+            </g>
+            <rect x="0" y="330" width="800" height="70" fill="#7ec850"/>
+            <rect x="0" y="330" width="800" height="12" fill="#9be15d"/>
+            <!-- star basket target -->
+            <g id="targetBasket">
+              <path d="M538 300 h104 l-14 34 h-76 z" fill="#118ab2"/>
+              <rect x="532" y="292" width="116" height="13" rx="6" fill="#0b6e8f"/>
+              <text x="578" y="290" font-size="42" text-anchor="middle">⭐</text>
+              <rect x="640" y="252" width="8" height="48" fill="#8a5a33"/>
+              <polygon points="648,252 680,262 648,272" fill="#ef476f"/>
+            </g>
+            <!-- soft cushion for overshoot -->
+            <g id="cushion">
+              <ellipse cx="720" cy="326" rx="52" ry="15" fill="#ffd166"/>
+              <text x="720" y="322" font-size="26" text-anchor="middle">✨</text>
+            </g>
+            <!-- ramp (redrawn by JS) -->
+            <polygon id="rampBody" points="90,150 370,330 90,330" fill="#f4a259"/>
+            <rect id="rampTopDeck" x="52" y="142" width="58" height="13" rx="6" fill="#8a5a33"/>
+            <line id="rampSurface" x1="104" y1="150" x2="370" y2="330" stroke="#e07a2f" stroke-width="13" stroke-linecap="round"/>
+            <line id="rampSupport" x1="150" y1="330" x2="150" y2="0" stroke="#8a5a33" stroke-width="10"/>
+            <!-- ball -->
+            <g id="ballG">
+              <g id="ballSpin">
+                <circle cx="0" cy="0" r="26" fill="#ef476f"/>
+                <circle cx="0" cy="0" r="26" fill="none" stroke="#c9184a" stroke-width="3"/>
+                <path d="M-26 0 a26 26 0 0 1 52 0 z" fill="#ffffff" opacity=".85"/>
+                <circle cx="-9" cy="-8" r="6" fill="#ffd166"/>
+              </g>
+            </g>
+          </svg>
+          <div class="scene-badge" id="rampStars" aria-label="Ramps you have tried"><span data-star="1">☆</span><span data-star="2">☆</span><span data-star="3">☆</span></div>
+        </div>
+        <div class="hint-row">
+          <span class="hint-mascot" aria-hidden="true">🦊</span>
+          <div class="bubble bubble-small" id="rampHint"><span class="bubble-pics" aria-hidden="true">🎢 👆 ⚽ ▶️</span><span class="bubble-text">Pick a ramp, then tap GO!</span></div>
+        </div>
+        <div class="controls controls-ramp">
+          <button class="choice-btn slope-btn" type="button" data-level="1" aria-pressed="false" aria-label="Flat ramp">
+            <svg viewBox="0 0 120 64" class="slope-art" aria-hidden="true"><rect x="4" y="56" width="112" height="6" rx="3" fill="#8a5a33"/><polygon points="12,42 108,56 12,56" fill="#f4a259"/><circle cx="26" cy="36" r="8" fill="#ef476f"/></svg>
+            <span class="choice-label">Flat</span>
+          </button>
+          <button class="choice-btn slope-btn" type="button" data-level="2" aria-pressed="false" aria-label="Middle ramp">
+            <svg viewBox="0 0 120 64" class="slope-art" aria-hidden="true"><rect x="4" y="56" width="112" height="6" rx="3" fill="#8a5a33"/><polygon points="12,14 108,56 12,56" fill="#f4a259"/><circle cx="26" cy="9" r="8" fill="#ef476f"/></svg>
+            <span class="choice-label">Middle</span>
+          </button>
+          <button class="choice-btn slope-btn" type="button" data-level="3" aria-pressed="false" aria-label="Steep ramp">
+            <svg viewBox="0 0 120 64" class="slope-art" aria-hidden="true"><rect x="4" y="56" width="112" height="6" rx="3" fill="#8a5a33"/><polygon points="12,4 108,56 12,56" fill="#f4a259"/><circle cx="26" cy="0" r="8" fill="#ef476f"/></svg>
+            <span class="choice-label">Steep!</span>
+          </button>
+          <button id="rampGo" class="go-btn" type="button" aria-label="Go ball">⚽ ▶</button>
+          <button id="rampAgain" class="again-btn" type="button" aria-label="Ball back again" style="visibility:hidden">↺</button>
+        </div>
+      </section>
+
+      <!-- ======= STATION 2: SEESAW ======= -->
+      <section id="screen-seesaw" class="screen" aria-label="Seesaw Balance">
+        <div class="scene-wrap">
+          <svg id="seesawSvg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A seesaw with a friend on one side and room for blocks on the other">
+            <rect x="0" y="0" width="800" height="400" fill="#ffe8ec"/>
+            <circle cx="84" cy="56" r="28" fill="#ffd166"/>
+            <g fill="#ffffff" opacity=".9"><ellipse cx="640" cy="50" rx="44" ry="16"/><ellipse cx="300" cy="38" rx="34" ry="12"/></g>
+            <rect x="0" y="332" width="800" height="68" fill="#7ec850"/>
+            <rect x="0" y="332" width="800" height="12" fill="#9be15d"/>
+            <polygon points="366,332 434,332 400,258" fill="#5b7b9a"/>
+            <circle cx="400" cy="260" r="11" fill="#33415c"/>
+            <g id="plankG">
+              <rect x="70" y="246" width="660" height="26" rx="13" fill="#f4a259"/>
+              <rect x="70" y="246" width="660" height="10" rx="5" fill="#ffb703"/>
+              <rect x="92" y="220" width="150" height="26" rx="10" fill="#ef476f"/>
+              <rect x="558" y="220" width="150" height="26" rx="10" fill="#118ab2"/>
+              <text id="charEmoji" x="167" y="212" font-size="104" text-anchor="middle">🐻</text>
+              <text id="charDots" x="167" y="242" font-size="24" text-anchor="middle">🧱🧱</text>
+              <g id="blockStack"></g>
+            </g>
+            <text id="balanceStar" x="400" y="120" font-size="72" text-anchor="middle" opacity="0">⭐</text>
+          </svg>
+          <!-- prediction overlay -->
+          <div id="predictPanel" class="predict-panel" hidden>
+            <button id="predictClose" class="icon-btn predict-close" type="button" aria-label="Back to blocks">↩️</button>
+            <div class="predict-q"><span class="predict-mascot" aria-hidden="true">🦊</span><span class="predict-qpics" aria-hidden="true">⬇️ ❓</span><span class="predict-qtext">Which side goes down?</span></div>
+            <div class="predict-choices">
+              <button id="predictLeft" class="predict-card" type="button" aria-label="This side goes down"><span class="predict-card-emoji" id="predictLeftEmoji">🐻</span><span class="down-arrow" aria-hidden="true">⬇️</span></button>
+              <button id="predictRight" class="predict-card" type="button" aria-label="That side goes down"><span class="predict-card-emoji">🧱</span><span class="down-arrow" aria-hidden="true">⬇️</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="hint-row">
+          <span class="hint-mascot" id="seesawMascot" aria-hidden="true">🦊</span>
+          <div class="bubble bubble-small" id="seesawHint"><span class="bubble-pics" aria-hidden="true">🐻 🧱 🧱</span><span class="bubble-text">Bear needs 2 blocks. Tap + to add blocks!</span></div>
+        </div>
+        <div class="controls controls-seesaw">
+          <button id="blockAdd" class="choice-btn wide-choice" type="button" aria-label="Add one block"><span class="btn-big-art" aria-hidden="true">🧱 ➕</span><span class="choice-label" id="blockAddCount">0 blocks</span></button>
+          <button id="blockRemove" class="choice-btn wide-choice" type="button" aria-label="Take one block away"><span class="btn-big-art" aria-hidden="true">↩️ 🧱</span><span class="choice-label">Take away</span></button>
+          <button id="tipBtn" class="go-btn" type="button" aria-label="Tip the seesaw">⚖️ ▶</button>
+          <button id="seesawAgain" class="again-btn" type="button" aria-label="Play seesaw again" style="visibility:hidden">↺</button>
+        </div>
+      </section>
+
+      <!-- ======= STATION 3: SORT & LOGIC ======= -->
+      <section id="screen-sort" class="screen" aria-label="Sort and Logic">
+        <div class="sort-top">
+          <div class="sort-rule" id="sortRulePics" aria-hidden="true">🌊 ⛵ 🪨</div>
+          <div class="sort-stars" id="sortStars" aria-label="Done so far"><span>☆</span><span>☆</span><span>☆</span></div>
+          <button id="sortChange" class="icon-btn" type="button" aria-label="Change game">🔁</button>
+        </div>
+        <div class="sort-stage" id="sortStage">
+          <div class="hint-bubble-sort">
+            <span class="hint-mascot" aria-hidden="true">🦊</span>
+            <div class="bubble bubble-small" id="sortHint"><span class="bubble-pics" aria-hidden="true">⛵ 🌊</span><span class="bubble-text">Floaters go in the water!</span></div>
+          </div>
+          <div id="sortItemWrap">
+            <div id="sortItem" role="img" aria-label="Sort this picture"><span id="sortItemFace">⛵</span></div>
+          </div>
+          <div id="patternRow" hidden aria-label="Pattern row"></div>
+          <div id="sortCelebrate" class="sort-celebrate" hidden>
+            <div class="celebrate-faces" aria-hidden="true">🦊 🎉 ⭐</div>
+            <button id="sortNext" class="go-btn celebrate-next" type="button" aria-label="Next game">➡️</button>
+          </div>
+        </div>
+        <div class="sort-bins" id="sortBins">
+          <button class="bin-btn" id="binA" type="button"></button>
+          <button class="bin-btn" id="binB" type="button"></button>
+        </div>
+      </section>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>

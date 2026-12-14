@@ -22,6 +22,7 @@ A collection of interactive web-based experiments, games, and tools built with H
 - **Image Editor**: An image editing tool
 - **Image Segmentation**: An image segmentation tool using RMBG-1.4
 - **Infinite Maze Explorer**: An infinite maze exploration game
+- **Pip's Play Park — Kids Physics & Logic**: Intuitive physics/logic playground for non-reading 4–5 year olds — ramp steepness vs ball distance, seesaw balance with picture predictions, and tap-to-sort rounds (float/sink, big/small, colour families, ABAB patterns), with spoken clues and WebAudio synth sounds
 - **Marathon 1 Clone**: Fan web remake of Bungie's Marathon (1994) raycaster FPS
 - **Quantum Wave Lab**: Real-time 2D Schrödinger equation solver with painting potential walls and wave packet drops
 - **Lenia**: Interactive continuous cellular automaton (artificial life) — paint life, tune evolution, discover self-organizing creatures
