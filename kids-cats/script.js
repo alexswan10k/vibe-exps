@@ -567,6 +567,15 @@ function updateStars(sel, done) {
    card. Occasional counted scoops + morning routine rounds.
    ================================================================ */
 const NEED_ORDER = ["food", "drink", "play", "groom", "outside", "sleep"];
+function nextNeedId() {
+  var C = state.care;
+  if (!C.needDeck && window.ProcGen && window.ProcGen.makeDeck) {
+    C.needDeck = window.ProcGen.makeDeck(NEED_ORDER.slice());
+  }
+  if (C.needDeck) return C.needDeck.next();
+  C.queueIdx++;
+  return NEED_ORDER[C.queueIdx % NEED_ORDER.length];
+}
 const NEEDS = {
   food:    { label: "Food",    pics: "🐟 🍽️", mood: "hungry", cls: "act-eat",     fx: "hearts",   text: "Cat is hungry! Tap the fish food!",     say: "The cat is hungry. Tap the fish food!",     wrongSay: "Look at the thought bubble. The cat wants food!" },
   drink:   { label: "Water",   pics: "💧 🥣", mood: "normal", cls: "act-drink",   fx: "hearts",   text: "Cat is thirsty! Tap the water drops!",  say: "The cat is thirsty. Tap the water drops!", wrongSay: "Look at the thought bubble. The cat wants a drink!" },
@@ -634,7 +643,7 @@ function careStart() {
   C.started = true;
   renderCareCards();
   careSetCat("normal", "");
-  C.need = NEED_ORDER[C.queueIdx % NEED_ORDER.length];
+  C.need = nextNeedId();
   C.phase = "choose"; C.wrongs = 0;
   internalsCarePresent();
 }
@@ -669,11 +678,11 @@ function careCompleteNeed(needId) {
     state.hearts++; C.completed++;
     updateHearts(); saveProgress();
     sfx.correct();
-    const praise = {
-      food: "Yum yum! Full tummy!", drink: "Glug glug! Nice drink!",
-      groom: "Purrrr! So soft and shiny!", play: "Wheee! Great playing!",
-      sleep: "Cosy nap time. Shhh...", outside: "Stretch! Fresh air!"
-    }[needId] || "Lovely!";
+    const praise = (window.ProcGen && window.ProcGen.carePraise)
+      ? window.ProcGen.carePraise(needId)
+      : ({ food: "Yum yum! Full tummy!", drink: "Glug glug! Nice drink!",
+           groom: "Purrrr! So soft and shiny!", play: "Wheee! Great playing!",
+           sleep: "Cosy nap time. Shhh...", outside: "Stretch! Fresh air!" }[needId] || "Lovely!");
     speak(praise + " Look what the cat wants next!");
     return wait(prefersReduced ? 60 : 700);
   }).then(() => {
@@ -685,7 +694,7 @@ function careNextRound() {
   const C = state.care;
   if (C.completed > 0 && C.completed % 4 === 0 && C.phase !== "routine") { careStartRoutine(); return; }
   C.queueIdx++;
-  C.need = NEED_ORDER[C.queueIdx % NEED_ORDER.length];
+  C.need = nextNeedId();
   C.phase = "choose"; C.wrongs = 0;
   bowlLevel(C.need === "food" ? 0 : bowlLevelKeep());
   carePresentNeed();
@@ -854,7 +863,7 @@ function careHandleRoutine(stepId, btn) {
       C.routineStep = -1;
       C.phase = "choose";
       C.queueIdx++;
-      C.need = NEED_ORDER[C.queueIdx % NEED_ORDER.length];
+      C.need = nextNeedId();
       renderCareCards();
       speak("Morning all done! Look what the cat wants next!");
       return wait(prefersReduced ? 60 : 600).then(() => {
@@ -909,7 +918,13 @@ function feelStartRound(announce) {
   $("#feelKind").hidden = F.mode !== "kind";
   $("#feelChoices").hidden = F.mode === "kind";
   if (F.mode === "pick") {
-    const target = FEELS[roundNum % FEELS.length];
+    if (!F.pickDeck && window.ProcGen && window.ProcGen.makeDeck) {
+      F.pickDeck = window.ProcGen.makeDeck(FEELS.map(function (f) { return f.id; }));
+    }
+    const pickId = F.pickDeck ? F.pickDeck.next() : null;
+    const target = F.pickDeck
+      ? (FEELS.filter(function (f) { return f.id === pickId; })[0] || FEELS[0])
+      : FEELS[roundNum % FEELS.length];
     F.mood = target.id;
     const others = shuffle(FEELS.filter(f => f.id !== target.id)).slice(0, 2);
     const choices = shuffle([target].concat(others));
@@ -930,9 +945,13 @@ function feelStartRound(announce) {
     if (announce) speak(target.prompt);
     armIdleHint(() => { const b = $(".feel-card[data-mood=\"" + target.id + "\"]"); pulseHint(b, true); });
   } else {
-    const scen = SCENARIOS[Math.floor(roundNum / 2) % SCENARIOS.length];
+    if (!F.scenDeck && window.ProcGen && window.ProcGen.makeDeck) {
+      F.scenDeck = window.ProcGen.makeDeck(SCENARIOS.map(function (s, i) { return i; }));
+    }
+    const scenIdx = F.scenDeck ? F.scenDeck.next() : Math.floor(roundNum / 2) % SCENARIOS.length;
+    const scen = SCENARIOS[scenIdx];
     F.mood = scen.mood;
-    F.scenIndex = Math.floor(roundNum / 2) % SCENARIOS.length;
+    F.scenIndex = scenIdx;
     $("#feelBigCat").innerHTML = catSVG({ mood: scen.mood, palette: CAT_PALETTES[(roundNum + 1) % CAT_PALETTES.length], accessory: "collar" });
     const wrap = $("#feelResponses");
     wrap.innerHTML = "";
@@ -1049,7 +1068,10 @@ function countStartRound(announce) {
   N.tapped = {};
   clearPulses($("#screen-count"));
   $("#countChoices").innerHTML = "";
-  const mode = COUNT_MODES[N.modeIdx % COUNT_MODES.length];
+  if (!N.modeDeck && window.ProcGen && window.ProcGen.makeDeck) {
+    N.modeDeck = window.ProcGen.makeDeck(COUNT_MODES.slice());
+  }
+  const mode = N.modeDeck ? N.modeDeck.next() : COUNT_MODES[N.modeIdx % COUNT_MODES.length];
   N.mode = mode;
   const done = N.done;
 
@@ -1316,3 +1338,26 @@ updateStars("#countStars", state.count.done);
 syncParentButtons();
 setHint($("#homeBubble .bubble-pics"), $("#homeBubble .bubble-text"), "👆 🐱 🔢", "Tap a picture to play!");
 if ("speechSynthesis" in window) { try { window.speechSynthesis.getVoices(); } catch (e) {} }
+
+/* iOS 10 kiosk touch rules (ES5): kid taps/drags on play surfaces must not
+   scroll, zoom or bounce the page. Internal scrollers (zoo grid, grown-ups
+   panels) keep their own touch scrolling. */
+(function () {
+    function touchClosest(el, sel) {
+        while (el && el.nodeType === 1) {
+            var m = el.matches || el.webkitMatchesSelector;
+            if (m && m.call(el, sel)) return el;
+            el = el.parentNode;
+        }
+        return null;
+    }
+    function blockPlayTouchMove(e) {
+        var t = e.target;
+        if (t && (touchClosest(t, '.zoo-grid') || touchClosest(t, '.parents-panel') ||
+                  touchClosest(t, '#parentsPanel') || touchClosest(t, '#parentPanel') ||
+                  touchClosest(t, '#parents-panel'))) return;
+        if (e.preventDefault) e.preventDefault();
+    }
+    document.addEventListener('touchmove', blockPlayTouchMove, { passive: false });
+    document.addEventListener('gesturestart', function (e) { if (e.preventDefault) e.preventDefault(); });
+})();

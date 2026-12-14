@@ -6,7 +6,7 @@
 (function (global) {
     'use strict';
 
-    const COLOURS = Object.freeze([
+    var COLOURS = Object.freeze([
         {
             id: 'red',
             label: 'Red',
@@ -57,7 +57,7 @@
         }
     ]);
 
-    const COUNTING_THEMES = Object.freeze([
+    var COUNTING_THEMES = Object.freeze([
         { id: 'apple', singular: 'apple', plural: 'apples', bgHex: '#FFE7E8', borderHex: '#FF9AA2' },
         { id: 'star', singular: 'star', plural: 'stars', bgHex: '#FFF6D6', borderHex: '#FFD166' },
         { id: 'duck', singular: 'duck', plural: 'ducks', bgHex: '#FFF4CC', borderHex: '#FFC93C' },
@@ -66,7 +66,7 @@
         { id: 'cupcake', singular: 'cupcake', plural: 'cupcakes', bgHex: '#F3E8FF', borderHex: '#C084FC' }
     ]);
 
-    const ANIMALS = Object.freeze([
+    var ANIMALS = Object.freeze([
         {
             id: 'dog',
             label: 'Puppy',
@@ -141,7 +141,7 @@
         }
     ]);
 
-    const SHAPES = Object.freeze([
+    var SHAPES = Object.freeze([
         {
             id: 'circle',
             label: 'Circle',
@@ -186,7 +186,7 @@
         }
     ]);
 
-    const MINI_GAMES = Object.freeze([
+    var MINI_GAMES = Object.freeze([
         {
             id: 'colours',
             label: 'Colours',
@@ -246,7 +246,7 @@
     ]);
 
     // Week order used everywhere in the Calendar game: Monday first.
-    const DAYS = Object.freeze([
+    var DAYS = Object.freeze([
         { id: 'mon', label: 'Monday', short: 'MON', picture: 'moon' },
         { id: 'tue', label: 'Tuesday', short: 'TUE', picture: 'tree' },
         { id: 'wed', label: 'Wednesday', short: 'WED', picture: 'umbrella' },
@@ -257,7 +257,7 @@
     ]);
 
     // Seasonal pictures are generic (no specific holidays).
-    const MONTHS = Object.freeze([
+    var MONTHS = Object.freeze([
         { id: 'jan', label: 'January', short: 'JAN', picture: 'snowman', season: 'winter' },
         { id: 'feb', label: 'February', short: 'FEB', picture: 'snowflake', season: 'winter' },
         { id: 'mar', label: 'March', short: 'MAR', picture: 'blossom', season: 'spring' },
@@ -272,7 +272,7 @@
         { id: 'dec', label: 'December', short: 'DEC', picture: 'snowman', season: 'winter' }
     ]);
 
-    const SEASONS = Object.freeze([
+    var SEASONS = Object.freeze([
         { id: 'spring', label: 'Spring', picture: 'flower' },
         { id: 'summer', label: 'Summer', picture: 'sun' },
         { id: 'autumn', label: 'Autumn', picture: 'leaf' },
@@ -281,7 +281,7 @@
 
     // Letter-sound picture pairs for the Letters game (age-5 progression).
     // `picture` keys are understood by VisualFactory.createLetterPictureSvg.
-    const LETTERS = Object.freeze([
+    var LETTERS = Object.freeze([
         { letter: 'A', lower: 'a', word: 'Apple', picture: 'apple' },
         { letter: 'B', lower: 'b', word: 'Ball', picture: 'ball' },
         { letter: 'C', lower: 'c', word: 'Cat', picture: 'cat' },
@@ -301,7 +301,7 @@
     ]);
 
     // Colour-sorting objects: each picture keyed to one catalog colour.
-    const SORT_OBJECTS = Object.freeze([
+    var SORT_OBJECTS = Object.freeze([
         { id: 'apple', label: 'Apple', colourId: 'red', picture: 'apple' },
         { id: 'car', label: 'Car', colourId: 'blue', picture: 'car' },
         { id: 'banana', label: 'Banana', colourId: 'yellow', picture: 'banana' },
@@ -311,13 +311,13 @@
     ]);
 
     // Simple colour-mixing pairs (results stay inside the colour catalog).
-    const COLOUR_MIXES = Object.freeze([
+    var COLOUR_MIXES = Object.freeze([
         { id: 'red-yellow', aId: 'red', bId: 'yellow', resultId: 'orange' },
         { id: 'blue-yellow', aId: 'blue', bId: 'yellow', resultId: 'green' },
         { id: 'red-blue', aId: 'red', bId: 'blue', resultId: 'purple' }
     ]);
 
-    const PRAISE_PHRASES = Object.freeze([
+    var PRAISE_PHRASES = Object.freeze([
         'Yay!',
         'Great job!',
         'Awesome!',
@@ -336,10 +336,10 @@
      * Returns a new shuffled copy of an array using Fisher-Yates.
      */
     function shuffleList(items) {
-        const copy = items.slice();
-        for (let i = copy.length - 1; i > 0; i -= 1) {
-            const j = Math.floor(Math.random() * (i + 1));
-            const tmp = copy[i];
+        var copy = items.slice();
+        for (var i = copy.length - 1; i > 0; i -= 1) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = copy[i];
             copy[i] = copy[j];
             copy[j] = tmp;
         }
@@ -350,8 +350,8 @@
      * Picks one item from a list, avoiding previousId when possible.
      */
     function pickRandomAvoiding(items, previousId, keyFn) {
-        const getKey = keyFn || function (item) { return item.id; };
-        const pool = items.length > 1 && previousId != null
+        var getKey = keyFn || function (item) { return item.id; };
+        var pool = items.length > 1 && previousId != null
             ? items.filter(function (item) { return getKey(item) !== previousId; })
             : items;
         return pool[Math.floor(Math.random() * pool.length)];
@@ -361,9 +361,9 @@
      * Builds a 4-choice matching round (target + 3 distractors, shuffled).
      */
     function createChoiceRound(catalog, previousTargetId, choiceCount) {
-        const count = Math.min(choiceCount || 4, catalog.length);
-        const target = pickRandomAvoiding(catalog, previousTargetId);
-        const others = shuffleList(
+        var count = Math.min(choiceCount || 4, catalog.length);
+        var target = pickRandomAvoiding(catalog, previousTargetId);
+        var others = shuffleList(
             catalog.filter(function (item) { return item.id !== target.id; })
         ).slice(0, count - 1);
         return {
@@ -377,14 +377,14 @@
      * pass min/max to grow toward 6-10 as the child progresses (age 5).
      */
     function createCountingRound(previousCount, previousThemeId, minCount, maxCount) {
-        const min = typeof minCount === 'number' ? minCount : 1;
-        const max = typeof maxCount === 'number' ? maxCount : 5;
-        const numbers = [];
-        for (let n = min; n <= max; n += 1) {
+        var min = typeof minCount === 'number' ? minCount : 1;
+        var max = typeof maxCount === 'number' ? maxCount : 5;
+        var numbers = [];
+        for (var n = min; n <= max; n += 1) {
             numbers.push(n);
         }
-        const count = pickRandomAvoiding(numbers, previousCount, function (n) { return n; });
-        const theme = pickRandomAvoiding(COUNTING_THEMES, previousThemeId);
+        var count = pickRandomAvoiding(numbers, previousCount, function (n) { return n; });
+        var theme = pickRandomAvoiding(COUNTING_THEMES, previousThemeId);
         return {
             targetCount: count,
             theme: theme
@@ -400,18 +400,18 @@
     function createSumRound(previousSum, tier) {
         function roll() {
             if (tier === 'teen') {
-                const a = 3 + Math.floor(Math.random() * 7); // 3-9
-                const b = 3 + Math.floor(Math.random() * 8); // 3-10
+                var a = 3 + Math.floor(Math.random() * 7); // 3-9
+                var b = 3 + Math.floor(Math.random() * 8); // 3-10
                 return { a: a, b: b, sum: a + b };
             }
             if (tier === 'five') {
-                const a = 1 + Math.floor(Math.random() * 4); // 1-4
-                const b = 1 + Math.floor(Math.random() * (5 - a)); // 1..(5-a)
+                var a = 1 + Math.floor(Math.random() * 4); // 1-4
+                var b = 1 + Math.floor(Math.random() * (5 - a)); // 1..(5-a)
                 return { a: a, b: b, sum: a + b };
             }
-            const a = 1 + Math.floor(Math.random() * 6); // 1-6
-            const maxB = Math.min(5, 10 - a);
-            const b = 1 + Math.floor(Math.random() * maxB); // 1..maxB
+            var a = 1 + Math.floor(Math.random() * 6); // 1-6
+            var maxB = Math.min(5, 10 - a);
+            var b = 1 + Math.floor(Math.random() * maxB); // 1..maxB
             return { a: a, b: b, sum: a + b };
         }
         function inTier(r) {
@@ -419,16 +419,16 @@
             if (tier === 'five') return r.sum >= 2 && r.sum <= 5;
             return r.sum >= 3 && r.sum <= 10;
         }
-        let round = roll();
-        let guard = 0;
+        var round = roll();
+        var guard = 0;
         while ((!inTier(round) || round.sum === previousSum) && guard < 24) {
             round = roll();
             guard += 1;
         }
-        const near = shuffleList([round.sum - 2, round.sum - 1, round.sum + 1, round.sum + 2])
+        var near = shuffleList([round.sum - 2, round.sum - 1, round.sum + 1, round.sum + 2])
             .filter(function (n) { return n >= 1 && n <= 20 && n !== round.sum; })
             .slice(0, 2);
-        const choices = shuffleList(
+        var choices = shuffleList(
             [round.sum].concat(near).map(function (n) {
                 return { id: String(n), label: String(n) };
             })
@@ -451,9 +451,9 @@
      */
     function createMultiplicationRound(previousTotal, multLevel) {
         function roll() {
-            let groupCount;
-            let sizeMin;
-            let sizeMax;
+            var groupCount;
+            var sizeMin;
+            var sizeMax;
             if (multLevel < 2) {
                 groupCount = 2; sizeMin = 2; sizeMax = 4;
             } else if (multLevel < 4) {
@@ -464,27 +464,27 @@
                 groupCount = 3 + Math.floor(Math.random() * 3); // 3-5
                 sizeMin = 3; sizeMax = 5;
             }
-            const size = sizeMin + Math.floor(Math.random() * (sizeMax - sizeMin + 1));
+            var size = sizeMin + Math.floor(Math.random() * (sizeMax - sizeMin + 1));
             return {
                 groupCount: groupCount,
                 groupSize: size,
                 total: groupCount * size
             };
         }
-        let round = roll();
-        let guard = 0;
+        var round = roll();
+        var guard = 0;
         while (round.total === previousTotal && guard < 12) {
             round = roll();
             guard += 1;
         }
-        const groups = [];
-        for (let i = 0; i < round.groupCount; i += 1) {
+        var groups = [];
+        for (var i = 0; i < round.groupCount; i += 1) {
             groups.push(round.groupSize);
         }
-        const near = shuffleList([round.total - 2, round.total - 1, round.total + 1, round.total + 2, round.total - 3, round.total + 3])
+        var near = shuffleList([round.total - 2, round.total - 1, round.total + 1, round.total + 2, round.total - 3, round.total + 3])
             .filter(function (n) { return n >= 1 && n <= 25 && n !== round.total; })
             .slice(0, 2);
-        const choices = shuffleList(
+        var choices = shuffleList(
             [round.total].concat(near).map(function (n) {
                 return { id: String(n), label: String(n) };
             })
@@ -507,39 +507,42 @@
                 parseInt(h.slice(5, 7), 16)
             ];
         }
-        const c = parse(hex);
-        const o = parse(otherHex);
-        const mixed = c.map(function (v, i) {
+        var c = parse(hex);
+        var o = parse(otherHex);
+        var mixed = c.map(function (v, i) {
             return Math.round(v * (1 - otherShare) + o[i] * otherShare);
         });
         return '#' + mixed.map(function (v) {
-            const s = v.toString(16);
+            var s = v.toString(16);
             return s.length === 1 ? '0' + s : s;
         }).join('').toUpperCase();
     }
 
-    const SHADE_VARIANTS = Object.freeze(['light', 'base', 'dark']);
+    var SHADE_VARIANTS = Object.freeze(['light', 'base', 'dark']);
 
     /**
      * Returns a shade variant of a colour for shade-discrimination rounds:
      * 'light' mixes toward white, 'dark' toward black, 'base' is unchanged.
      */
     function createShadeVariant(colour, variant) {
-        let hex = colour.hex;
-        let darkHex = colour.darkHex;
+        var hex = colour.hex;
+        var darkHex = colour.darkHex;
         // Card background follows the variant too, so light/base/dark
         // same-hue cards are not identical behind the splat.
-        let lightHex = colour.lightHex;
+        var lightHex = colour.lightHex;
+        var share = (global.ProcGen && global.ProcGen.shadeShare) ? global.ProcGen.shadeShare(variant) : 0;
         if (variant === 'light') {
-            hex = mixHex(colour.hex, '#FFFFFF', 0.42);
+            var ls = share || 0.42;
+            hex = mixHex(colour.hex, '#FFFFFF', ls);
             darkHex = colour.hex;
-            lightHex = mixHex(colour.lightHex, '#FFFFFF', 0.45);
+            lightHex = mixHex(colour.lightHex, '#FFFFFF', Math.min(0.6, ls + 0.03));
         } else if (variant === 'dark') {
-            hex = mixHex(colour.hex, '#1E293B', 0.32);
-            darkHex = mixHex(colour.darkHex, '#000000', 0.3);
+            var ds = share || 0.32;
+            hex = mixHex(colour.hex, '#1E293B', ds);
+            darkHex = mixHex(colour.darkHex, '#000000', Math.min(0.5, ds - 0.02));
             lightHex = mixHex(colour.lightHex, colour.hex, 0.5);
         }
-        const name = variant === 'base'
+        var name = variant === 'base'
             ? colour.label
             : (variant === 'light' ? 'Light ' : 'Dark ') + colour.label.toLowerCase();
         return {

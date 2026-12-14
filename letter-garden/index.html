@@ -176,6 +176,8 @@ html.legacy-gap .lt{flex:1 1 118px;}
 html.legacy-gap .zoo-grid{flex-direction:row;}
 html.legacy-gap .bar>*+*,html.legacy-gap .strip>*+*,html.legacy-gap .slots>*+*,html.legacy-gap .tray>*+*,html.legacy-gap .actions>*+*{margin-left:10px;}
 html.legacy-gap .screen>*+*,html.legacy-gap .tcenter>*+*,html.legacy-gap .room>*+*,html.legacy-gap .card>*+*{margin-top:8px;}
+html.legacy-gap #farm>*+*{margin-top:4px;}
+html.legacy-gap #farm .pic{width:132px;height:132px;}
 </style>
 <script>if(!("gap" in document.documentElement.style)){document.documentElement.classList.add("legacy-gap");}</script></head>
 <body>
@@ -258,6 +260,34 @@ if (typeof Element !== 'undefined' && Element.prototype && !Element.prototype.re
   Element.prototype.remove = function () { if (this.parentNode) this.parentNode.removeChild(this); };
 }
 const $$ = s => Array.from(document.querySelectorAll(s));
+/* Shuffled deck (ES5): every item once per deck, reshuffle never repeats
+   the previous deck's last card first. Used for farm words + trace letters
+   so replaying never feels like the same fixed sequence. */
+function makeDeck(items){
+  function shuffleCopy(src){
+    var copy = src.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+    }
+    return copy;
+  }
+  var deck = shuffleCopy(items);
+  var last = null;
+  return {
+    next: function () {
+      if (!deck.length) {
+        deck = shuffleCopy(items);
+        if (deck.length > 1 && last !== null && deck[0] === last) {
+          var tmp2 = deck[0]; deck[0] = deck[1]; deck[1] = tmp2;
+        }
+      }
+      last = deck.shift();
+      return last;
+    }
+  };
+}
+function indexList(n){ var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
 const ALPHA = 'abcdefghijklmnopqrstuvwxyz'.split('');
 
 // How each letter sounds, written so the voice says the sound and not the name.
@@ -282,6 +312,8 @@ const WORDS = [
   {w:'fish',e:'🐟'},{w:'frog',e:'🐸'},{w:'ship',e:'🚢'},{w:'moon',e:'🌙'},{w:'tree',e:'🌳'},
   {w:'star',e:'⭐'},{w:'book',e:'📖'},{w:'cake',e:'🎂'},{w:'bike',e:'🚲'},{w:'bell',e:'🔔'}
 ];
+
+var farmDeck = makeDeck(indexList(WORDS.length));
 
 const STICKERS = ['⭐','🌟','🎈','🐥','🌈','🚀','🍭','🎉','🐢','🌻','🌸','🎁'];
 
@@ -420,7 +452,7 @@ function startFarm(){ renderGrow(); newWord(); }
 
 function newWord(){
   stopAll();
-  cur = WORDS[save.farmIdx % WORDS.length];
+  cur = WORDS[farmDeck.next()];
   filled = []; wrongs = 0; busy = false;
   $('#hint').classList.remove('pulse');
   $('#farm-level').textContent = cur.w.length === 3 ? 'Level 1 · short words' : 'Level 2 · longer words';
@@ -550,6 +582,7 @@ function renderGrow(){
 
 // ---------- Trace Town ----------
 const TRACE_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+var traceDeck = makeDeck(TRACE_LETTERS.slice());
 const N = 480;
 const view = $('#trace-canvas');
 const vctx = view.getContext('2d');
@@ -560,10 +593,11 @@ guideC.height = maskC.height = paintC.height = N;
 const gctx = guideC.getContext('2d'), mctx = maskC.getContext('2d'), pctx = paintC.getContext('2d');
 let tIdx = 0, tLetter = 'A', tBusy = false, drawing = false, last = null, hue = 0;
 
-function startTrace(){ tIdx = save.traceIdx % 26; setLetter(); }
+function startTrace(){ setLetter(traceDeck.next()); }
 
-function setLetter(){
-  tLetter = TRACE_LETTERS[tIdx];
+function setLetter(letter){
+  tLetter = letter || traceDeck.next();
+  tIdx = TRACE_LETTERS.indexOf(tLetter);
   tBusy = false;
   [gctx, mctx, pctx].forEach(c => c.clearRect(0, 0, N, N));
   const font = 'bold ' + Math.round(N * 0.8) + 'px Arial, Helvetica, sans-serif';
@@ -667,14 +701,13 @@ function win(){
   award();
   say('Great ' + tLetter + '! You traced it!', 0.9);
   save.traceIdx++; persist();
-  later(() => { tIdx = save.traceIdx % 26; setLetter(); }, 2400);
+  later(() => { setLetter(); }, 2400);
 }
 function hearTrace(){ say(tLetter + ' says ' + (SOUNDS[tLetter.toLowerCase()] || tLetter.toLowerCase()) + '.', 0.8); }
 function clearTrace(){ pctx.clearRect(0, 0, N, N); redraw(); }
 function skipTrace(){
   stopAll();
   save.traceIdx++; persist();
-  tIdx = save.traceIdx % 26;
   setLetter();
 }
 window.hearTrace = hearTrace; window.clearTrace = clearTrace; window.skipTrace = skipTrace;
@@ -685,6 +718,29 @@ $('#zoo-card').onclick = () => { stopAll(); $('#zoo-card').hidden = true; };
 renderStars();
 const startRoom = (location.hash || '').slice(1);
 go(ROOMS.includes(startRoom) ? startRoom : 'menu');
+
+/* iOS 10 kiosk touch rules (ES5): kid taps/drags on play surfaces must not
+   scroll, zoom or bounce the page. Internal scrollers (zoo grid, grown-ups
+   panels) keep their own touch scrolling. */
+(function () {
+    function touchClosest(el, sel) {
+        while (el && el.nodeType === 1) {
+            var m = el.matches || el.webkitMatchesSelector;
+            if (m && m.call(el, sel)) return el;
+            el = el.parentNode;
+        }
+        return null;
+    }
+    function blockPlayTouchMove(e) {
+        var t = e.target;
+        if (t && (touchClosest(t, '.zoo-grid') || touchClosest(t, '.parents-panel') ||
+                  touchClosest(t, '#parentsPanel') || touchClosest(t, '#parentPanel') ||
+                  touchClosest(t, '#parents-panel'))) return;
+        if (e.preventDefault) e.preventDefault();
+    }
+    document.addEventListener('touchmove', blockPlayTouchMove, { passive: false });
+    document.addEventListener('gesturestart', function (e) { if (e.preventDefault) e.preventDefault(); });
+})();
 </script>
 </body>
 </html>

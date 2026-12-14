@@ -62,6 +62,11 @@ target iPad 4 / Safari 10.1: every modern CSS value (clamp/min/max/env,
 inset, dvh) is preceded by a plain fallback declaration, and a
 `legacy-gap` class (added when flexbox gap is unsupported) swaps grids
 for wrapping flex and gaps for sibling margins, so the layout stacks
-cleanly on old WebKit at 1024×768 landscape.
+cleanly on old WebKit at 1024×768 landscape. Shop rounds and clock
+rounds are procedurally generated (shelf toys and prices, shopping
+lists and budgets are built feasible-by-construction with real UK
+coins to 20p; clock targets are randomised within each flow and the
+flow order itself is a shuffled deck), so no two visits play the
+same sequence.
 
 Registered in the root `index.html` project navigator and root `README.md`.

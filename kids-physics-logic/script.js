@@ -283,7 +283,9 @@ $("#rampGo").addEventListener("click", () => {
   $$(".slope-btn").forEach(b => pulseHint(b, false));
   pulseHint($("#rampGo"), false);
   $("#rampAgain").style.visibility = "hidden";
-  const L = RAMP.levels[R.level];
+  const L0 = RAMP.levels[R.level];
+  const jit = (window.ProcGen && window.ProcGen.rampJitter) ? window.ProcGen.rampJitter(R.level) : { ground: 0, fly: 0 };
+  const L = { topY: L0.topY, rampMs: L0.rampMs, groundDist: L0.groundDist + jit.ground, flyDist: Math.max(0, L0.flyDist + jit.fly) };
   const start = rampTopBallPos();
   const groundBallY = RAMP.groundY - RAMP.ballR;
   let travelled = 0;
@@ -355,7 +357,20 @@ const CHARS = [
 ];
 const BLOCK_COLORS = ["#ef476f", "#ffd166", "#06d6a0", "#118ab2"];
 const plankG = $("#plankG"), blockStack = $("#blockStack");
-function curChar() { return CHARS[state.seesaw.charIndex % CHARS.length]; }
+function seesawEnsureDeck() {
+  const S = state.seesaw;
+  if (!S.charDeck) {
+    const idxs = [];
+    for (let i = 0; i < CHARS.length; i++) idxs.push(i);
+    S.charDeck = (window.ProcGen && window.ProcGen.makeDeck) ? window.ProcGen.makeDeck(idxs) : null;
+    S.charPos = 0;
+    if (S.charDeck) S.charIndex = S.charDeck.next();
+  }
+}
+function curChar() {
+  seesawEnsureDeck();
+  return CHARS[state.seesaw.charIndex % CHARS.length];
+}
 function seesawIntroText() {
   const c = curChar();
   return `${c.name} needs ${c.weight} block${c.weight === 1 ? "" : "s"}. Tap the plus to add blocks!`;
@@ -406,7 +421,9 @@ function seesawRefreshIdle(sayHint) {
 }
 function seesawResetRound(advanceChar) {
   const S = state.seesaw;
-  if (advanceChar) S.charIndex = (S.charIndex + 1) % CHARS.length;
+  seesawEnsureDeck();
+  if (advanceChar && S.charDeck) S.charIndex = S.charDeck.next();
+  else if (advanceChar) S.charIndex = (S.charIndex + 1) % CHARS.length;
   S.blocks = 0; S.tipped = false; S.predicted = null;
   $("#predictPanel").hidden = true;
   $("#balanceStar").setAttribute("opacity", "0");
@@ -576,7 +593,19 @@ const SORT_ROUNDS = [
 const PATTERNS = [
   ["🍎", "🍌"], ["⭐", "🌙"], ["🐶", "🐱"], ["🔴", "🔵"], ["🌻", "🌷"], ["🦆", "🐸"]
 ];
-function curRound() { return SORT_ROUNDS[state.sort.ruleIndex % SORT_ROUNDS.length]; }
+function sortRuleEnsureOrder() {
+  const S = state.sort;
+  if (!S.ruleOrder) {
+    const idxs = [];
+    for (let i = 0; i < SORT_ROUNDS.length; i++) idxs.push(i);
+    S.ruleOrder = (window.ProcGen && window.ProcGen.shuffle) ? window.ProcGen.shuffle(idxs) : idxs;
+  }
+  return S.ruleOrder;
+}
+function curRound() {
+  const order = sortRuleEnsureOrder();
+  return SORT_ROUNDS[order[state.sort.ruleIndex % SORT_ROUNDS.length]];
+}
 
 function sortRenderItem(item) {
   const face = $("#sortItemFace");
@@ -654,7 +683,21 @@ function sortRenderPattern() {
 }
 function sortStartRound(idx, announce) {
   const S = state.sort;
-  S.ruleIndex = ((idx % SORT_ROUNDS.length) + SORT_ROUNDS.length) % SORT_ROUNDS.length;
+  const order = sortRuleEnsureOrder();
+  const pos = ((idx % SORT_ROUNDS.length) + SORT_ROUNDS.length) % SORT_ROUNDS.length;
+  if (idx > 0 && pos === 0 && S.ruleOrder) {
+    // wrapped past the end of the deck: reshuffle, never repeat the rule
+    // the child just finished as the first rule of the new deck
+    const prevLast = order[order.length - 1];
+    let fresh = (window.ProcGen && window.ProcGen.shuffle) ? window.ProcGen.shuffle(order.slice()) : order.slice();
+    if (fresh.length > 1 && fresh[0] === prevLast) {
+      const tmp = fresh[0];
+      fresh[0] = fresh[1];
+      fresh[1] = tmp;
+    }
+    S.ruleOrder = fresh;
+  }
+  S.ruleIndex = pos;
   S.done = 0; S.pool = []; S.busy = false;
   S.patternIndex = Math.floor(Math.random() * PATTERNS.length);
   const round = curRound();
@@ -852,3 +895,26 @@ setBubble("seesawHint", "🐻 🧱🧱", `${curChar().name} needs ${curChar().we
 plankG.setAttribute("transform", "rotate(0 400 260)");
 sortStartRound(0, false);
 if ("speechSynthesis" in window) { try { window.speechSynthesis.getVoices(); } catch (e) {} }
+
+/* iOS 10 kiosk touch rules (ES5): kid taps/drags on play surfaces must not
+   scroll, zoom or bounce the page. Internal scrollers (zoo grid, grown-ups
+   panels) keep their own touch scrolling. */
+(function () {
+    function touchClosest(el, sel) {
+        while (el && el.nodeType === 1) {
+            var m = el.matches || el.webkitMatchesSelector;
+            if (m && m.call(el, sel)) return el;
+            el = el.parentNode;
+        }
+        return null;
+    }
+    function blockPlayTouchMove(e) {
+        var t = e.target;
+        if (t && (touchClosest(t, '.zoo-grid') || touchClosest(t, '.parents-panel') ||
+                  touchClosest(t, '#parentsPanel') || touchClosest(t, '#parentPanel') ||
+                  touchClosest(t, '#parents-panel'))) return;
+        if (e.preventDefault) e.preventDefault();
+    }
+    document.addEventListener('touchmove', blockPlayTouchMove, { passive: false });
+    document.addEventListener('gesturestart', function (e) { if (e.preventDefault) e.preventDefault(); });
+})();
