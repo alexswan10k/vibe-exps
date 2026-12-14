@@ -11,6 +11,8 @@
     class SoundEngine {
         constructor() {
             this.muted = this._loadMutePreference();
+            this.speechEnabled = this._loadSpeechPreference();
+            this._celebrationCount = 0;
             this.ctx = null;
             this.masterGain = null;
             this.unlocked = false;
@@ -23,6 +25,38 @@
             } catch (err) {
                 return false;
             }
+        }
+
+        _loadSpeechPreference() {
+            try {
+                // Talking is on unless a grown-up turned it off ('0').
+                return !(global.localStorage && global.localStorage.getItem('kids_game_speech') === '0');
+            } catch (err) {
+                return true;
+            }
+        }
+
+        _saveSpeechPreference() {
+            try {
+                if (global.localStorage) {
+                    global.localStorage.setItem('kids_game_speech', this.speechEnabled ? '1' : '0');
+                }
+            } catch (err) {
+                // Ignore storage failures in restricted file:// contexts.
+            }
+        }
+
+        setSpeechEnabled(enabled) {
+            this.speechEnabled = Boolean(enabled);
+            this._saveSpeechPreference();
+            if (!this.speechEnabled) {
+                this.stopSpeech();
+            }
+            return this.speechEnabled;
+        }
+
+        isSpeechEnabled() {
+            return this.speechEnabled;
         }
 
         _saveMutePreference() {
@@ -204,7 +238,15 @@
         }
 
         playCelebration() {
-            const notes = [523.25, 659.25, 783.99, 1046.5];
+            // Three rotating melodies so back-to-back wins do not
+            // sound identical every time.
+            const variants = [
+                [523.25, 659.25, 783.99, 1046.5],
+                [659.25, 783.99, 1046.5, 1318.5],
+                [523.25, 587.33, 659.25, 783.99, 1046.5]
+            ];
+            this._celebrationCount = (this._celebrationCount || 0) + 1;
+            const notes = variants[this._celebrationCount % variants.length];
             for (let i = 0; i < notes.length; i += 1) {
                 this._tone(notes[i], notes[i] * 1.01, 0.28, 'triangle', 0.2, i * 0.08);
                 this._tone(notes[i] * 2, notes[i] * 2, 0.2, 'sine', 0.07, i * 0.08 + 0.02);
@@ -354,7 +396,7 @@
          * Speaks a short friendly phrase if Web Speech API is available and unmuted.
          */
         speak(text, options) {
-            if (this.muted || !text) {
+            if (this.muted || !this.speechEnabled || !text) {
                 return false;
             }
             try {

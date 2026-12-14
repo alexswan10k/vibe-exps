@@ -322,7 +322,14 @@
         'Great job!',
         'Awesome!',
         'You did it!',
-        'Super!'
+        'Super!',
+        'Brilliant!',
+        'Wow!',
+        'Well done!',
+        'Hooray!',
+        'Fantastic!',
+        'You star!',
+        'Magic!'
     ]);
 
     /**
@@ -455,7 +462,7 @@
                 groupCount = 3; sizeMin = 2; sizeMax = 4;
             } else {
                 groupCount = 3 + Math.floor(Math.random() * 3); // 3-5
-                sizeMin = 2; sizeMax = 5;
+                sizeMin = 3; sizeMax = 5;
             }
             const size = sizeMin + Math.floor(Math.random() * (sizeMax - sizeMin + 1));
             return {
@@ -520,12 +527,17 @@
     function createShadeVariant(colour, variant) {
         let hex = colour.hex;
         let darkHex = colour.darkHex;
+        // Card background follows the variant too, so light/base/dark
+        // same-hue cards are not identical behind the splat.
+        let lightHex = colour.lightHex;
         if (variant === 'light') {
             hex = mixHex(colour.hex, '#FFFFFF', 0.42);
             darkHex = colour.hex;
+            lightHex = mixHex(colour.lightHex, '#FFFFFF', 0.45);
         } else if (variant === 'dark') {
             hex = mixHex(colour.hex, '#1E293B', 0.32);
             darkHex = mixHex(colour.darkHex, '#000000', 0.3);
+            lightHex = mixHex(colour.lightHex, colour.hex, 0.5);
         }
         const name = variant === 'base'
             ? colour.label
@@ -538,13 +550,21 @@
             shadeName: name,
             hex: hex,
             darkHex: darkHex,
-            lightHex: colour.lightHex,
+            lightHex: lightHex,
             speech: 'Tap the ' + name.toLowerCase() + ' one!'
         };
     }
 
+    var lastPraise = null;
     function pickPraise() {
-        return PRAISE_PHRASES[Math.floor(Math.random() * PRAISE_PHRASES.length)];
+        var phrase = PRAISE_PHRASES[Math.floor(Math.random() * PRAISE_PHRASES.length)];
+        var guard = 0;
+        while (phrase === lastPraise && guard < 8) {
+            phrase = PRAISE_PHRASES[Math.floor(Math.random() * PRAISE_PHRASES.length)];
+            guard += 1;
+        }
+        lastPraise = phrase;
+        return phrase;
     }
 
     global.GameData = Object.freeze({

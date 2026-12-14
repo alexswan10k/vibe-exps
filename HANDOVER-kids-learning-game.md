@@ -1,14 +1,15 @@
 # Handover / Verification Note: `kids-learning-game` ("Little Explorer")
 
 Status: **Complete and verified for age ~5** (opencode takeover 2026-12-14, difficulty
-update same day). This file is kept updated as the project's verification record.
+update same day, critical UX review + polish round same day — see `UX-REVIEW.md`).
+This file is kept updated as the project's verification record.
 
 ## How to open
 
 - Direct: open `kids-learning-game/index.html` in any modern browser (no build step,
   no server needed; classic sequential scripts, `file://`-safe — verified).
 - Via repo index: open root `index.html` → "🧒 Little Explorer — Kids Learning Game"
-  (Education category, `kids-learning-game: 5681` LOC badge).
+  (Education category, `kids-learning-game: 6280` LOC badge).
 - Optional local server: `python3 -m http.server 8123 --bind 127.0.0.1` from repo root,
   then http://127.0.0.1:8123/kids-learning-game/index.html
 
@@ -20,7 +21,7 @@ update same day). This file is kept updated as the project's verification record
 - `kids-learning-game/audio.js` — lazy WebAudio `SoundEngine` (context only created/resumed from a tap), synthesized animal voices, parent mute toggle (persisted), guarded `speechSynthesis`.
 - `kids-learning-game/visuals.js` — inline SVG art (Bibo mascot, colour splats, counting objects, 8 animals, 6 shapes + dashed puzzle holes, icons). No external assets.
 - `kids-learning-game/confetti.js` — pointer-events-none confetti respecting reduced motion.
-- `kids-learning-game/script.js` — `KidsLearningApp` controller: home, 4 mini-games, star ribbon, hint glow after 2 misses, counting pointer hand.
+- `kids-learning-game/script.js` — `KidsLearningApp` controller: home, 8 mini-games with adaptive easing, persisted stars/progress, star ribbon, hint glow after 2 misses (+ mode scaffolds at 3), counting pointer hand, grown-ups corner.
 - Root `index.html` / `README.md` — demo registered (card + `projectComplexities` entry; README project list).
 
 ## How a non-reading child knows what to do (age ~5, gentle progression)
@@ -208,6 +209,79 @@ Screenshots: `/private/var/folders/_f/4p1d8qvn4ll210p10ftlgnhw0000gn/T/opencode/
   — thumbnails are now specificity-proof (`.prompt-visual .week-mini svg` etc.).
 - Final run: zero console errors/exceptions/log errors; `file://` load verified (8 cards).
 
+## UX review round (2026-12-14, critical review + polish)
+
+Full ranked review: `UX-REVIEW.md` (workspace root). Before screenshots:
+`…/T/opencode/kids-ux-before/`; after: `…/T/opencode/kids-ux-after/`
+(01 home badges, 03 shade dots, 04 letters `Dd`, 05 teen-20 settled,
+06 teen sum, 07 grown-ups panel, 09/10 calendar landscape, 11 days 1024,
+12 sum 1024, 13 sum 667×375). Implemented (top of the ranked list):
+
+- **Adaptive easing (C1):** a round finished with ≥3 misses (choice
+  games) or ≥4 counting mistaps flags the next round in that game to an
+  easier variant once (plain colours, tap-count 1–5, picture-cue
+  letters, ABAB patterns, tap-days calendar). A third miss escalates
+  the hint per mode (pulse next sum group / pattern "?" / calendar "?"
+  / prompt picture). Repeated same-card misses within 900 ms no longer
+  restart the spoken clue (wiggle only).
+- **Silent-mode letter prompts (C2):** "starts with" rounds now always
+  show the letter's picture in the prompt; big→little case rounds show
+  the `Ll` pair together. The speech-only letter-only step was removed
+  deliberately (it broke sound-off play).
+- **Teen counting targets (C3):** pop-in stagger scales with count
+  (120 ms ≤10, 30 ms >10 — all 20 items visible by ~650 ms, verified
+  72px at 1200 ms); count items are `flex: 0 0 auto`.
+- **Persistent progress (C4):** `kids_game_progress_v1` stores total
+  stars, per-game stars and per-game completions (difficulty ladder
+  survives reloads); home cards show a `★ N` badge; the ribbon counts
+  toward the next five from the persisted total.
+- **Sum legibility (M1/M8):** prompt thumbnails 30px (dense 20px when
+  the total exceeds 10; teen prompts wrap group-coherently), group
+  objects 32px phone / 42px tablet, first uncounted group pulses from
+  round start and after a wrong numeral (numerals never gated).
+  Duplicate numeral captions removed.
+- **Calendar landscape (M2):** days are a single nowrap row in the
+  landscape prompt column; months are a deliberate 6×2 grid
+  (Jan–Jun / Jul–Dec) at 1180×820, 1024×768 and short landscape.
+- **Gentler progression (M3):** counting ladder 3–8 / 6–10 / 8–14 /
+  11–17; sum tier sticks at teen; top multiplication tier sizes 3–5.
+- **Colour mix (M4):** ingredient colours excluded from choices
+  (silent elimination works). **Shades (M5):** variant-aware card
+  backgrounds + dot patterns on light/dark splats (prompt and choices
+  identical).
+- **Grown-ups corner (M6):** translucent press-and-hold (900 ms)
+  "Grown-ups" pill (72px, bottom-right) opens a panel with separate
+  Sound and Talking toggles (`kids_game_speech` persisted; talking off
+  keeps sounds) and a two-tap progress reset. A child's tap on the
+  pill does nothing (verified programmatically).
+- **Celebration variety (m2):** 12 praise phrases with no immediate
+  repeat; 3 rotating celebration melodies.
+
+Verification (final run, same CDP harness): viewports 375×667,
+820×1180, 1180×820, 1024×768, 667×375 — zero console errors,
+exceptions or log errors; minimum visible target 72px in every mode
+checked (incl. parents pill/panel); no horizontal overflow; changed
+modes played wrong+correct (shade dots/bg, mix exclusions sampled
+over all 3 mixes, letters picture/Ll/caption, teen stagger timing,
+dense teen sum + group pulse, calendar row counts 1 / 2, adaptive
+ease colours+counting, persistence across reload, parents tap-vs-hold,
+speech toggle, reset, mute + speech-absent playthrough, reduced-motion
+static rings, `file://` load with 8 cards + parents button).
+
+Deferred deliberately: new modes (out of scope); colour-mix animation
+(the ingredient-exclusion fix captures the silent-play value cheaply);
+pattern novel-item distractor retained (standard); font change for
+glyph confusability (no-dependency rule; mitigated by the `Ll`
+exemplar); per-child levelling beyond the struggle flag.
+
+Remaining limitations new this round: the Grown-ups pill sits over the
+bottom-right corner of the lowest play card on phones — translucent
+and compact (78×72), play art unaffected, but a corner numeral glyph
+can be partly covered (taps still land; a parent can still use it);
+teen-sum prompts wrap group-coherently onto two lines at 375px
+(dense 20px thumbs); all previous headless-only limits still apply
+(no real child/tablet/TTS voice).
+
 ## Known limitations
 
 - No real-device (tablet/phone) test — verification is headless Chrome/CDP emulation only.
@@ -219,14 +293,18 @@ Screenshots: `/private/var/folders/_f/4p1d8qvn4ll210p10ftlgnhw0000gn/T/opencode/
 - In very short landscape the prompt mascot/pulse can momentarily overlap the prompt
   card's top edge by a few px (animation only; nothing is covered or untappable).
 - Synthesis animal voices are playful oscillator approximations, not recordings.
-- Visual-sum groups use small (26–40px) thumbnails so a sum up to 10 fits the phone
-  prompt card; the spoken question and the "4 + 3 = ?" parent caption carry the
-  exact groups.
-- In the narrow tablet-landscape prompt column the mini week strip wraps (Sunday
-  drops to a second row); order remains left-to-right/top-to-bottom and the spoken
-  sequence carries the missing-day question.
+- Visual-sum prompt thumbnails are 30px (20px dense variant for totals over 10)
+  so groups fit the phone prompt card; a teen sum prompt may wrap
+  group-coherently onto two lines at 375px. The tappable play-stage groups
+  (32px objects) carry the counting.
+- fixed in the UX-review round: the landscape calendar mini week strip no
+  longer wraps accidentally — days are one nowrap row and months a 6×2 grid
+  (see the UX review section above).
 - In sums/multiplication the child taps a whole group box and hears it counted
   aloud object-by-object (220ms each, chips show the running total) rather than
   tapping every object individually; the numeral choices are always tappable, so
   counting first is invited (pulse + spoken prompt) but never gated. Lowercase letter cards use a rounded font where some lowercase
-  glyphs (c, u) look close to uppercase at a glance.
+  glyphs (c, u, l) look close to uppercase at a glance; case-round prompts
+  show the `Ll` pair together to anchor the match. The translucent
+  Grown-ups pill overlays the bottom-right corner of the lowest play card
+  on phones (play art unaffected).

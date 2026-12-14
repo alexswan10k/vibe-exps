@@ -75,11 +75,27 @@
 
     function createColourSplatSvg(colour, withFace) {
         const face = withFace ? cuteFace(2, 2, 0.95) : '';
+        // Shade rounds: light/dark variants carry a dot pattern in
+        // addition to colour, so discrimination does not rely on
+        // colour alone. Applied identically to prompt and choices.
+        let shadeDots = '';
+        if (colour.variant === 'light') {
+            shadeDots =
+                '<circle cx="34" cy="52" r="5" fill="#FFFFFF" opacity="0.65" />' +
+                '<circle cx="88" cy="56" r="5" fill="#FFFFFF" opacity="0.65" />' +
+                '<circle cx="60" cy="94" r="5" fill="#FFFFFF" opacity="0.65" />';
+        } else if (colour.variant === 'dark') {
+            shadeDots =
+                '<circle cx="34" cy="52" r="5.5" fill="rgba(15,23,42,0.28)" />' +
+                '<circle cx="88" cy="56" r="5.5" fill="rgba(15,23,42,0.28)" />' +
+                '<circle cx="60" cy="94" r="5.5" fill="rgba(15,23,42,0.28)" />';
+        }
         return svgWrap('0 0 120 120',
             '<path d="M60 12 C74 12 80 24 91 22 C104 20 110 34 102 47 C112 58 108 77 95 81 C97 96 81 107 66 99 C55 110 36 105 33 91 C17 90 11 73 21 60 C11 46 21 26 36 28 C41 16 50 12 60 12 Z" ' +
             'fill="' + colour.hex + '" stroke="' + colour.darkHex + '" stroke-width="4" stroke-linejoin="round" />' +
             '<ellipse cx="43" cy="34" rx="10" ry="5.5" transform="rotate(-25 43 34)" fill="#FFFFFF" opacity="0.45" />' +
             '<circle cx="31" cy="45" r="3.5" fill="#FFFFFF" opacity="0.4" />' +
+            shadeDots +
             face,
             'svg-colour-splat'
         );

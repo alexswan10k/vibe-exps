@@ -6,6 +6,8 @@
     'use strict';
 
     const STAR_CAP = 5;
+    const PROGRESS_KEY = 'kids_game_progress_v1';
+    const GAME_IDS = ['colours', 'counting', 'animals', 'shapes', 'letters', 'patterns', 'oddone', 'calendar'];
 
     class KidsLearningApp {
         constructor() {
@@ -34,12 +36,23 @@
                 promptSpeaker: document.getElementById('prompt-speaker'),
                 promptParentHint: document.getElementById('prompt-parent-hint'),
                 promptArrow: document.getElementById('prompt-arrow'),
-                playStage: document.getElementById('play-stage')
+                playStage: document.getElementById('play-stage'),
+                parentsBtn: document.getElementById('parents-btn'),
+                parentsPanel: document.getElementById('parents-panel'),
+                parentsClose: document.getElementById('parents-close'),
+                parentsSound: document.getElementById('parents-sound'),
+                parentsSpeech: document.getElementById('parents-speech'),
+                parentsReset: document.getElementById('parents-reset')
             };
 
+            const savedProgress = this._loadProgress();
             this.state = {
                 screen: 'home',
-                stars: 0,
+                stars: savedProgress.stars,
+                starsByGame: savedProgress.starsByGame,
+                easeNext: {},
+                lastMissId: null,
+                lastMissAt: 0,
                 locked: false,
                 wrongCount: 0,
                 lastTargets: {
@@ -61,17 +74,7 @@
                     calendarMonth: null,
                     calendarSeason: null
                 },
-                completedByGame: {
-                    colours: 0,
-                    counting: 0,
-                    animals: 0,
-                    shapes: 0,
-                    letters: 0,
-                    patterns: 0,
-                    oddone: 0,
-                    multiplication: 0,
-                    calendar: 0
-                },
+                completedByGame: savedProgress.completedByGame,
                 round: null
             };
 
@@ -84,6 +87,67 @@
             this._bindEvents();
             this._renderStarRibbon(false);
             this._syncSoundButton();
+        }
+
+        _defaultProgress() {
+            const starsByGame = {};
+            const completedByGame = { multiplication: 0 };
+            for (let i = 0; i < GAME_IDS.length; i += 1) {
+                starsByGame[GAME_IDS[i]] = 0;
+                completedByGame[GAME_IDS[i]] = 0;
+            }
+            return { stars: 0, starsByGame: starsByGame, completedByGame: completedByGame };
+        }
+
+        _loadProgress() {
+            const fallback = this._defaultProgress();
+            try {
+                const raw = global.localStorage && global.localStorage.getItem(PROGRESS_KEY);
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object') return fallback;
+                const starsByGame = Object.assign({}, fallback.starsByGame, parsed.starsByGame || {});
+                const completedByGame = Object.assign({}, fallback.completedByGame, parsed.completedByGame || {});
+                const stars = typeof parsed.stars === 'number' && parsed.stars >= 0 ? parsed.stars : 0;
+                return { stars: stars, starsByGame: starsByGame, completedByGame: completedByGame };
+            } catch (err) {
+                return fallback;
+            }
+        }
+
+        _saveProgress() {
+            try {
+                if (!global.localStorage) return;
+                global.localStorage.setItem(PROGRESS_KEY, JSON.stringify({
+                    stars: this.state.stars,
+                    starsByGame: this.state.starsByGame,
+                    completedByGame: this.state.completedByGame
+                }));
+            } catch (err) {
+                // Ignore storage failures in restricted file:// contexts.
+            }
+        }
+
+        resetProgress() {
+            const fresh = this._defaultProgress();
+            this.state.stars = fresh.stars;
+            this.state.starsByGame = fresh.starsByGame;
+            this.state.completedByGame = fresh.completedByGame;
+            this.state.easeNext = {};
+            this._saveProgress();
+            this._renderStarRibbon(false);
+            this._refreshHomeBadges();
+        }
+
+        _refreshHomeBadges() {
+            if (!this.els.homeGrid) return;
+            const badges = this.els.homeGrid.querySelectorAll('.home-card-stars');
+            for (let i = 0; i < badges.length; i += 1) {
+                const gameId = badges[i].dataset.starsFor;
+                const count = (this.state.starsByGame && this.state.starsByGame[gameId]) || 0;
+                badges[i].textContent = '★ ' + count;
+                badges[i].classList.toggle('hidden', count === 0);
+            }
         }
 
         _initStaticUi() {
@@ -122,13 +186,21 @@
                 caption.className = 'parent-caption';
                 caption.textContent = game.label;
 
+                const starsBadge = document.createElement('span');
+                starsBadge.className = 'home-card-stars hidden';
+                starsBadge.dataset.starsFor = game.id;
+                starsBadge.setAttribute('aria-hidden', 'true');
+                starsBadge.textContent = '★ 0';
+
                 btn.appendChild(art);
                 btn.appendChild(caption);
+                btn.appendChild(starsBadge);
                 frag.appendChild(btn);
             }
 
             this.els.homeGrid.innerHTML = '';
             this.els.homeGrid.appendChild(frag);
+            this._refreshHomeBadges();
         }
 
         _bindEvents() {
@@ -224,6 +296,105 @@
                     self._handleChoiceTap(choiceCard);
                 }
             });
+
+            // Grown-ups corner: press-and-hold (~900ms) opens the panel,
+            // so a child's ordinary tap on the pill does nothing.
+            if (this.els.parentsBtn && this.els.parentsPanel) {
+                let holdTimer = null;
+                let holdOpened = false;
+                const clearHold = function () {
+                    if (holdTimer) {
+                        global.clearTimeout(holdTimer);
+                        holdTimer = null;
+                    }
+                };
+                this.els.parentsBtn.addEventListener('pointerdown', function () {
+                    holdOpened = false;
+                    clearHold();
+                    holdTimer = global.setTimeout(function () {
+                        holdOpened = true;
+                        self._openParentsPanel();
+                    }, 900);
+                });
+                this.els.parentsBtn.addEventListener('pointerup', clearHold);
+                this.els.parentsBtn.addEventListener('pointercancel', clearHold);
+                this.els.parentsBtn.addEventListener('pointerleave', clearHold);
+                this.els.parentsBtn.addEventListener('click', function (event) {
+                    // Keyboard activation (detail === 0) opens directly;
+                    // a child's tap (detail >= 1, no hold) is ignored.
+                    if (event.detail === 0) {
+                        self._openParentsPanel();
+                    }
+                    void holdOpened;
+                });
+
+                this.els.parentsClose.addEventListener('click', function () {
+                    self._closeParentsPanel();
+                });
+                this.els.parentsSound.addEventListener('click', function () {
+                    self.sound.unlock();
+                    const muted = self.sound.toggleMuted();
+                    self._syncSoundButton();
+                    if (!muted) {
+                        self.sound.playTap();
+                    }
+                });
+                this.els.parentsSpeech.addEventListener('click', function () {
+                    self.sound.unlock();
+                    const on = self.sound.setSpeechEnabled(!self.sound.isSpeechEnabled());
+                    self._syncParentPanel();
+                    if (on) {
+                        self.sound.playTap();
+                        self.sound.speak('Talking on!');
+                    }
+                });
+                this.els.parentsReset.addEventListener('click', function () {
+                    const btn = self.els.parentsReset;
+                    if (btn.dataset.armed === '1') {
+                        btn.dataset.armed = '0';
+                        btn.textContent = 'Reset stars & progress';
+                        self.resetProgress();
+                        self._closeParentsPanel();
+                        self.goHome();
+                    } else {
+                        btn.dataset.armed = '1';
+                        btn.textContent = 'Tap again to really reset';
+                        self._schedule(function () {
+                            btn.dataset.armed = '0';
+                            btn.textContent = 'Reset stars & progress';
+                        }, 3000);
+                    }
+                });
+                this.els.parentsPanel.addEventListener('click', function (event) {
+                    if (event.target === self.els.parentsPanel) {
+                        self._closeParentsPanel();
+                    }
+                });
+            }
+        }
+
+        _openParentsPanel() {
+            if (!this.els.parentsPanel) return;
+            this.sound.unlock();
+            this.els.parentsPanel.classList.remove('hidden');
+            this._syncParentPanel();
+        }
+
+        _closeParentsPanel() {
+            if (!this.els.parentsPanel) return;
+            this.els.parentsPanel.classList.add('hidden');
+            if (this.els.parentsReset) {
+                this.els.parentsReset.dataset.armed = '0';
+                this.els.parentsReset.textContent = 'Reset stars & progress';
+            }
+        }
+
+        _syncParentPanel() {
+            if (!this.els.parentsSound || !this.els.parentsSpeech) return;
+            this.els.parentsSound.textContent = this.sound.isMuted() ? 'Sound: Off' : 'Sound: On';
+            this.els.parentsSound.setAttribute('aria-pressed', this.sound.isMuted() ? 'true' : 'false');
+            this.els.parentsSpeech.textContent = this.sound.isSpeechEnabled() ? 'Talking: On' : 'Talking: Off';
+            this.els.parentsSpeech.setAttribute('aria-pressed', this.sound.isSpeechEnabled() ? 'true' : 'false');
         }
 
         _schedule(fn, ms) {
@@ -255,6 +426,7 @@
             this.els.soundBtnTag.textContent = muted ? 'Muted' : 'Sound';
             this.els.soundBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
             this.els.soundBtn.setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off');
+            this._syncParentPanel();
         }
 
         _renderStarRibbon(popIndex) {
@@ -279,6 +451,12 @@
         _awardStar() {
             const prevMod = this.state.stars % STAR_CAP;
             this.state.stars += 1;
+            const gameId = this.state.screen;
+            if (GAME_IDS.indexOf(gameId) !== -1) {
+                this.state.starsByGame[gameId] = (this.state.starsByGame[gameId] || 0) + 1;
+            }
+            this._saveProgress();
+            this._refreshHomeBadges();
             const completedRibbon = this.state.stars % STAR_CAP === 0;
             this._renderStarRibbon(prevMod);
             if (completedRibbon) {
@@ -286,6 +464,26 @@
                 const rect = this.els.starRibbon.getBoundingClientRect();
                 this.confetti.burst(rect.left + rect.width / 2, rect.bottom + 12, 48);
             }
+        }
+
+        // Adaptive easing: a round finished after 3+ misses flags the
+        // next round in that game to be an easier variant (once).
+        _noteRoundStruggle() {
+            const gameId = this.state.screen;
+            if (GAME_IDS.indexOf(gameId) === -1) return;
+            const mistaps = this.state.round && typeof this.state.round.mistaps === 'number'
+                ? this.state.round.mistaps : 0;
+            if (this.state.wrongCount >= 3 || mistaps >= 4) {
+                this.state.easeNext[gameId] = true;
+            }
+        }
+
+        _consumeEase(gameId) {
+            if (this.state.easeNext[gameId]) {
+                this.state.easeNext[gameId] = false;
+                return true;
+            }
+            return false;
         }
 
         _cheerMascot(btn, artEl) {
@@ -320,6 +518,7 @@
             this.els.homeTitlePill.classList.remove('hidden');
             this.els.gameView.classList.add('hidden');
             this.els.homeView.classList.remove('hidden');
+            this._refreshHomeBadges();
         }
 
         startMiniGame(gameId) {
@@ -428,8 +627,13 @@
             const colourA = colourOf(mix.aId);
             const colourB = colourOf(mix.bId);
             const result = colourOf(mix.resultId);
+            // Exclude both ingredient colours from the choices so the
+            // round is solvable silently by elimination ("the colour
+            // that isn't shown"), not only from remembered mix facts.
             const others = GD.shuffleList(
-                GD.COLOURS.filter(function (c) { return c.id !== result.id; })
+                GD.COLOURS.filter(function (c) {
+                    return c.id !== result.id && c.id !== colourA.id && c.id !== colourB.id;
+                })
             ).slice(0, 3);
             const choices = GD.shuffleList([result].concat(others));
 
@@ -470,14 +674,15 @@
             const GD = global.GameData;
             const VF = global.VisualFactory;
             const completed = this.state.completedByGame.colours || 0;
+            const eased = this._consumeEase('colours');
 
             // Age-5 colour play beyond naming: sorting into a colour bucket
             // and simple colour mixing (red + yellow -> orange).
-            if (completed >= 4 && completed % 4 === 1) {
+            if (!eased && completed >= 4 && completed % 4 === 1) {
                 this._setupColourSortRound();
                 return;
             }
-            if (completed >= 4 && completed % 4 === 2) {
+            if (!eased && completed >= 4 && completed % 4 === 2) {
                 this._setupColourMixRound();
                 return;
             }
@@ -486,7 +691,7 @@
 
             // Age-5 step-up: after two rounds, every other round asks for an
             // exact shade (light/dark/base) among near-shade choices.
-            if (completed >= 2 && completed % 2 === 0) {
+            if (!eased && completed >= 2 && completed % 2 === 0) {
                 const base = GD.pickRandomAvoiding(GD.COLOURS, this.state.lastTargets.coloursBase);
                 this.state.lastTargets.coloursBase = base.id;
                 const variant = GD.pickRandomAvoiding(GD.SHADE_VARIANTS, this.state.lastTargets.shadeVariant);
@@ -562,9 +767,10 @@
             const GD = global.GameData;
             const VF = global.VisualFactory;
             const completed = this.state.completedByGame.counting || 0;
-            // Sum tiers grow with rounds: within 5, then within 10, then teens.
+            // Sum tiers grow with rounds: within 5, then within 10, then
+            // teens — and stay at teens (never cycle back to within-5).
             const tierIdx = Math.max(0, Math.floor(((completed >= 6 ? completed : 6) - 6) / 3));
-            const tier = tierIdx === 0 ? 'five' : (tierIdx % 2 === 1 ? 'ten' : 'teen');
+            const tier = tierIdx === 0 ? 'five' : (tierIdx === 1 ? 'ten' : 'teen');
             const sumRound = GD.createSumRound(this.state.lastTargets.sum, tier);
             this.state.lastTargets.sum = sumRound.sum;
             this.state.round = {
@@ -588,7 +794,7 @@
                 return '<span class="sum-group">' + h + '</span>';
             }
             this.els.promptVisual.innerHTML =
-                '<div class="sum-row">' + groupHtml(sumRound.a) +
+                '<div class="sum-row' + (sumRound.sum > 10 ? ' sum-row--dense' : '') + '">' + groupHtml(sumRound.a) +
                 '<span class="sum-sign">+</span>' + groupHtml(sumRound.b) +
                 '<span class="sum-sign">=</span><span class="sum-question">?</span></div>';
             this.els.promptParentHint.textContent = sumRound.a + ' + ' + sumRound.b + ' = ?';
@@ -630,8 +836,9 @@
                 return '<span class="sum-group">' + h + '</span>';
             }
             const groupParts = multRound.groups.map(groupHtml);
+            const totalObjects = multRound.groups.reduce(function (s, n) { return s + n; }, 0);
             this.els.promptVisual.innerHTML =
-                '<div class="sum-row">' + groupParts.join('<span class="sum-sign">×</span>') +
+                '<div class="sum-row' + (totalObjects > 10 ? ' sum-row--dense' : '') + '">' + groupParts.join('<span class="sum-sign">×</span>') +
                 '<span class="sum-sign">=</span><span class="sum-question">?</span></div>';
             this.els.promptParentHint.textContent =
                 multRound.groupCount + ' groups of ' + multRound.groupSize + ' = ?';
@@ -669,6 +876,7 @@
                 box.dataset.group = String(g);
                 box.style.setProperty('--item-bg', round.theme.bgHex);
                 box.style.setProperty('--item-border', round.theme.borderHex);
+                box.style.setProperty('--choice-shadow', round.theme.borderHex);
                 const groupName = isMult ? 'Plate ' : 'Group ';
                 box.setAttribute('aria-label', groupName + (g + 1) + '. Tap to count.');
 
@@ -701,12 +909,7 @@
                 art.className = 'choice-art numeral-art';
                 art.textContent = choice.label;
 
-                const cap = document.createElement('span');
-                cap.className = 'parent-caption';
-                cap.textContent = choice.label;
-
                 btn.appendChild(art);
-                btn.appendChild(cap);
                 row.appendChild(btn);
             }
 
@@ -714,6 +917,9 @@
             wrap.appendChild(row);
             this.els.playStage.innerHTML = '';
             this.els.playStage.appendChild(wrap);
+            // Invite counting from the first second (numerals stay
+            // tappable at all times; this is an invitation, not a gate).
+            this._pulseNextGroup();
         }
 
         _handleGroupBoxTap(box) {
@@ -751,8 +957,12 @@
                 if (allDone) {
                     const row = self.els.playStage.querySelector('.numeral-row');
                     if (row) row.classList.add('is-ready');
+                    const boxes2 = self.els.playStage.querySelectorAll('.group-box');
+                    boxes2.forEach(function (b) { b.classList.remove('is-next-hint'); });
                     self.sound.playSlotSnap();
                     self.sound.speak('How many altogether? Tap the number!');
+                } else {
+                    self._pulseNextGroup();
                 }
             }, objs.length * 220 + 120);
         }
@@ -762,10 +972,13 @@
             const VF = global.VisualFactory;
             this.els.gameMascotBtn.classList.remove('hidden');
             const completed = this.state.completedByGame.counting || 0;
+            const eased = this._consumeEase('counting');
 
             // Age-5 progression ladder: 1-5, bridge to 10, teens, up to 20;
             // from round 7 the top level cycles sum / tap-count / multiply.
-            if (completed >= 6) {
+            // After a struggled round, the next round is a small
+            // confidence-building tap-count instead.
+            if (!eased && completed >= 6) {
                 const phase = completed % 3;
                 if (phase === 0) {
                     this._setupSumRound();
@@ -778,16 +991,18 @@
             }
             let minCount;
             let maxCount;
-            if (completed < 2) {
+            if (eased) {
+                minCount = 1; maxCount = 5;
+            } else if (completed < 2) {
                 minCount = 1; maxCount = 5;
             } else if (completed === 2) {
-                minCount = 3; maxCount = 10;
+                minCount = 3; maxCount = 8;
             } else if (completed === 3) {
-                minCount = 6; maxCount = 12;
+                minCount = 6; maxCount = 10;
             } else if (completed === 4) {
-                minCount = 11; maxCount = 15;
+                minCount = 8; maxCount = 14;
             } else if (completed === 5) {
-                minCount = 13; maxCount = 20;
+                minCount = 11; maxCount = 17;
             } else {
                 minCount = 11; maxCount = 20;
             }
@@ -802,7 +1017,8 @@
             this.state.round = {
                 targetCount: round.targetCount,
                 theme: round.theme,
-                counted: 0
+                counted: 0,
+                mistaps: 0
             };
 
             // Teen counts (11-20) need the full prompt width for the dots
@@ -818,11 +1034,16 @@
             meadow.dataset.count = String(round.targetCount);
 
             const self = this;
+            // Large counts land quickly: at a fixed 140ms/item a teen
+            // round takes ~3s to appear and early items are only
+            // ~45% scale (a ~32px target). Keep the whole meadow
+            // present within about a second.
+            const staggerMs = round.targetCount > 10 ? 30 : 120;
             for (let i = 0; i < round.targetCount; i += 1) {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'count-item-btn is-pop-in';
-                btn.style.animationDelay = (i * 0.14) + 's';
+                btn.style.animationDelay = (i * staggerMs / 1000) + 's';
                 btn.style.setProperty('--item-bg', round.theme.bgHex);
                 btn.style.setProperty('--item-border', round.theme.borderHex);
                 btn.dataset.index = String(i);
@@ -838,7 +1059,7 @@
                     if (self.state.screen === 'counting') {
                         self.sound.playAppearPop(i);
                     }
-                }, i * 140 + 40);
+                }, i * staggerMs + 40);
             }
 
             this.els.playStage.innerHTML = '';
@@ -1009,12 +1230,14 @@
                     art.style.transform = 'scale(' + card.artScale + ')';
                 }
 
-                const cap = document.createElement('span');
-                cap.className = 'parent-caption';
-                cap.textContent = card.caption || card.label;
-
                 btn.appendChild(art);
-                btn.appendChild(cap);
+                const capText = card.caption != null ? card.caption : card.label;
+                if (capText) {
+                    const cap = document.createElement('span');
+                    cap.className = 'parent-caption';
+                    cap.textContent = capText;
+                    btn.appendChild(cap);
+                }
                 grid.appendChild(btn);
             }
             this.els.playStage.innerHTML = '';
@@ -1031,8 +1254,12 @@
             );
             this.state.lastTargets.letters = entry.letter;
 
-            const useCase = completed >= 4 && completed % 2 === 0;
-            const showPictureCue = completed < 2;
+            const eased = this._consumeEase('letters');
+            const useCase = !eased && completed >= 4 && completed % 2 === 0;
+            // The picture cue stays in the prompt for "starts with"
+            // rounds at every level: without speech, a bare letter
+            // gives a non-reading child nothing to match against.
+            const showPictureCue = true;
 
             if (useCase) {
                 const others = GD.shuffleList(
@@ -1046,7 +1273,8 @@
                     choices: choices
                 };
                 this.els.promptVisual.innerHTML =
-                    '<span class="prompt-big-letter">' + entry.letter + '</span>';
+                    '<span class="prompt-letter-group"><span class="prompt-big-letter">' + entry.letter +
+                    '</span><span class="prompt-small-letter">' + entry.lower + '</span></span>';
                 this.els.promptParentHint.textContent = 'Tap little ' + entry.lower;
                 this.els.promptCard.setAttribute('aria-label', 'Big ' + entry.letter + '. Tap the little ' + entry.lower + '.');
                 this.els.promptArrow.classList.remove('hidden');
@@ -1057,6 +1285,7 @@
                         label: e.lower,
                         artText: e.lower,
                         artClass: 'letter-art',
+                        caption: '',
                         bg: '#FDF2F8',
                         border: '#F472B6',
                         shadow: '#DB2777'
@@ -1115,7 +1344,8 @@
             const C = items[2];
             let sequence;
             let nextItem;
-            if (completed < 2) {
+            const easedPatterns = this._consumeEase('patterns');
+            if (easedPatterns || completed < 2) {
                 sequence = [A, B, A, B];
                 nextItem = A;
             } else if (completed < 4) {
@@ -1263,6 +1493,10 @@
             const GD = global.GameData;
             this.els.gameMascotBtn.classList.add('hidden');
             const completed = this.state.completedByGame.calendar || 0;
+            if (this._consumeEase('calendar')) {
+                this._setupCalendarTapRound(GD.DAYS, 'days');
+                return;
+            }
             if (completed === 0) {
                 this._setupCalendarTapRound(GD.DAYS, 'days');
                 return;
@@ -1375,6 +1609,7 @@
             if (round.tapped >= round.total) {
                 this.state.completedByGame.calendar =
                     (this.state.completedByGame.calendar || 0) + 1;
+                this._saveProgress();
                 this.state.locked = true;
                 this._pulsePrompt();
                 const rect = this.els.playStage.getBoundingClientRect();
@@ -1653,12 +1888,14 @@
                 return;
             }
 
+            this._noteRoundStruggle();
             this.state.completedByGame[this.state.screen] =
                 (this.state.completedByGame[this.state.screen] || 0) + 1;
             if (round.kind === 'multiply') {
                 this.state.completedByGame.multiplication =
                     (this.state.completedByGame.multiplication || 0) + 1;
             }
+            this._saveProgress();
             this.state.locked = true;
             this._clearHintGlow();
             this._cheerMascot(this.els.gameMascotBtn, this.els.gameMascotArt);
@@ -1758,10 +1995,17 @@
 
             this._pulsePrompt();
 
+            // Rapid repeat taps on the same card: wiggle only, do not
+            // restart the spoken clue over and over (stutter loop).
+            const now = Date.now();
+            const suppressSpeech = this.state.lastMissId === chosenId && (now - (this.state.lastMissAt || 0)) < 900;
+            this.state.lastMissId = chosenId;
+            this.state.lastMissAt = now;
+
             if (this.state.screen === 'animals') {
                 const picked = global.GameData.ANIMALS.find(function (a) { return a.id === chosenId; });
                 this.sound.playAnimalSound(chosenId);
-                if (picked && this.state.round) {
+                if (picked && this.state.round && !suppressSpeech) {
                     const targetLabel = this.state.round.target.label;
                     this._schedule(() => {
                         if (this.state.screen === 'animals' && !this.state.locked) {
@@ -1771,7 +2015,9 @@
                 }
             } else {
                 this.sound.playGentleHint();
-                if (this.state.screen === 'colours' && this.state.round) {
+                if (suppressSpeech) {
+                    // Wiggle + tone only this time.
+                } else if (this.state.screen === 'colours' && this.state.round) {
                     if (this.state.round.kind === 'colour-sort' || this.state.round.kind === 'colour-mix') {
                         this._speakCurrentPrompt();
                     } else {
@@ -1796,6 +2042,45 @@
                 );
                 if (targetCard) {
                     targetCard.classList.add('is-hint-glow');
+                }
+            }
+
+            // Third miss: escalate with a mode-specific scaffold rather
+            // than repeating the same feedback.
+            if (this.state.wrongCount === 3) {
+                this._applyMissScaffold();
+            }
+        }
+
+        _applyMissScaffold() {
+            const round = this.state.round;
+            if (!round) return;
+            if (this.state.screen === 'counting' && (round.kind === 'sum' || round.kind === 'multiply')) {
+                this._pulseNextGroup();
+                return;
+            }
+            if (this.state.screen === 'patterns') {
+                const q = this.els.promptVisual.querySelector('.pattern-next');
+                if (q) q.classList.add('is-cue-pulse');
+                return;
+            }
+            if (this.state.screen === 'calendar') {
+                const q = this.els.promptVisual.querySelector('.week-question, .today-box.is-missing');
+                if (q) q.classList.add('is-cue-pulse');
+                return;
+            }
+            // Colours / letters / animals / shapes: pulse the prompt picture.
+            const first = this.els.promptVisual.firstElementChild;
+            if (first) first.classList.add('is-cue-pulse');
+        }
+
+        _pulseNextGroup() {
+            const boxes = this.els.playStage.querySelectorAll('.group-box');
+            boxes.forEach(function (b) { b.classList.remove('is-next-hint'); });
+            for (let i = 0; i < boxes.length; i += 1) {
+                if (boxes[i].dataset.state === 'idle') {
+                    boxes[i].classList.add('is-next-hint');
+                    break;
                 }
             }
         }
@@ -1835,7 +2120,9 @@
             this._placeCountingPointer();
 
             if (round.counted >= round.targetCount) {
+                this._noteRoundStruggle();
                 this.state.completedByGame.counting = (this.state.completedByGame.counting || 0) + 1;
+                this._saveProgress();
                 this.state.locked = true;
                 this._cheerMascot(this.els.gameMascotBtn, this.els.gameMascotArt);
                 const meadowRect = this.els.playStage.getBoundingClientRect();
@@ -1856,6 +2143,9 @@
         }
 
         _nudgeUncountedItem() {
+            if (this.state.round) {
+                this.state.round.mistaps = (this.state.round.mistaps || 0) + 1;
+            }
             const nextBtn = this.els.playStage.querySelector('.count-item-btn[data-counted="false"]');
             if (!nextBtn) return;
             nextBtn.classList.remove('is-nudge');

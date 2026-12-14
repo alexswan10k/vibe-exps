@@ -102,6 +102,24 @@
 
         <!-- Non-interactive canvas for celebration confetti -->
         <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+        <!-- Grown-ups corner: press-and-hold so a child's tap does nothing -->
+        <button
+            id="parents-btn"
+            type="button"
+            class="parents-btn"
+            aria-label="Grown-up settings. Press and hold to open."
+        >
+            <span class="parents-btn-icon" aria-hidden="true">⚙</span>
+            <span class="parents-btn-text">Grown-ups</span>
+        </button>
+        <div id="parents-panel" class="parents-panel hidden" role="dialog" aria-label="Grown-up settings">
+            <button id="parents-close" type="button" class="parent-row-btn parent-row-btn--close">✕ Close</button>
+            <button id="parents-sound" type="button" class="parent-row-btn">Sound</button>
+            <button id="parents-speech" type="button" class="parent-row-btn">Talking</button>
+            <button id="parents-reset" type="button" class="parent-row-btn parent-row-btn--danger">Reset stars &amp; progress</button>
+            <p class="parent-caption parents-panel-tip">Tip: press and hold “Grown-ups” to open this.</p>
+        </div>
     </div>
 
     <script src="data.js"></script>
