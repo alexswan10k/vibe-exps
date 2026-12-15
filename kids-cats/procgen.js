@@ -39,9 +39,9 @@
     var PRAISE = {
         food: ["Yum yum! Full tummy!", "Yum! That fish was tasty!", "Mmm! Happy tummy!"],
         drink: ["Glug glug! Nice drink!", "Slurp! Fresh water!", "Ahh! Thirsty cat says thanks!"],
-        groom: ["Purrrr! So soft and shiny!", "Purr purr! Silky fur!", "Lovely brushing!"],
-        play: ["Wheee! Great playing!", "Yay! Best game ever!", "Zoom! So much fun!"],
-        sleep: ["Cosy nap time. Shhh...", "Sleep tight, little cat.", "Zzz... cosy rest."],
+        groom: ["Purr! So soft and shiny!", "Purr purr! Silky fur!", "Lovely brushing!"],
+        play: ["Whee! Great playing!", "Yay! Best game ever!", "Zoom! So much fun!"],
+        sleep: ["Cosy nap time. Shh.", "Sleep tight, little cat.", "Zzz... cosy rest."],
         outside: ["Stretch! Fresh air!", "Outside fun! Sunshine!", "Fresh air makes whiskers wiggle!"]
     };
     var lastPraiseByNeed = {};

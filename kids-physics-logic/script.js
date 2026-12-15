@@ -89,7 +89,23 @@ const sfx = {
 };
 
 /* ---------------- speech clues ---------------- */
+
+  /* Strip emoji/symbols from anything before it reaches speechSynthesis:
+     display glyphs (Aa pairs, pictures, bullets) must never be scraped
+     into an utterance. Digits and plain prose pass through unchanged. */
+function cleanSpeechText(t) {
+  if (!t) return '';
+  var s = String(t).replace(/[\u2018\u2019]/g, "'");
+  s = s.replace(/[\uD800-\uDFFF]/g, ' ');
+  s = s.replace(/[\u2600-\u27BF\uFE00-\uFE0F\u200D\u00B7\u2022\u2190-\u21FF\u2300-\u23FF\u2B00-\u2BFF]/g, ' ');
+  s = s.replace(/&(?=\s|$)/g, ' and ');
+  s = s.replace(/[\/+<>=\\|_~`^*#]/g, ' ');
+  s = s.replace(/\s+/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
+  return /[A-Za-z0-9]/.test(s) ? s : '';
+}
 function speak(text) {
+  text = cleanSpeechText(text);
+  if (!text) return;
   state.lastSpeech = text;
   if (state.muted || !state.audioCreated) return;
   if (!("speechSynthesis" in window)) return;
@@ -332,8 +348,8 @@ $("#rampGo").addEventListener("click", () => {
     } else if (R.level === 3) {
       sfx.boing();
       burstStars($("#screen-ramp .scene-wrap"), 14);
-      setBubble("rampHint", "🚀 ✨", "Wheee! The steep ramp flew too far!");
-      speak("Wheee! Too fast! Too far! Try the middle ramp!");
+      setBubble("rampHint", "🚀 ✨", "Whee! The steep ramp flew too far!");
+      speak("Whee! Too fast! Too far! Try the middle ramp!");
     } else {
       sfx.thud();
       setBubble("rampHint", "🐢 🎢", "Too slow! Try a steeper ramp!");

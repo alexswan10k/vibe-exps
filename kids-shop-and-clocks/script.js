@@ -100,15 +100,30 @@
   document.addEventListener('touchstart', unlockOnGesture);
 
   /* ---------------- speech (guarded, only after first tap) ---------------- */
+
+  /* Strip emoji/symbols from anything before it reaches speechSynthesis:
+     display glyphs (Aa pairs, pictures, bullets) must never be scraped
+     into an utterance. Digits and plain prose pass through unchanged. */
+  function cleanSpeechText(t) {
+    if (!t) return '';
+    var s = String(t).replace(/[\u2018\u2019]/g, "'");
+    s = s.replace(/[\uD800-\uDFFF]/g, ' ');
+    s = s.replace(/[\u2600-\u27BF\uFE00-\uFE0F\u200D\u00B7\u2022\u2190-\u21FF\u2300-\u23FF\u2B00-\u2BFF]/g, ' ');
+    s = s.replace(/&(?=\s|$)/g, ' and ');
+    s = s.replace(/[\/+<>=\\|_~`^*#]/g, ' ');
+    s = s.replace(/\s+/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
+    return /[A-Za-z0-9]/.test(s) ? s : '';
+  }
   function speak(text) {
-    S.lastSpeech = text;
+    var clean = cleanSpeechText(text);
+    S.lastSpeech = clean || text;
     var hint = $('#prompt-parent-hint');
     if (hint) hint.textContent = text;
-    if (!S.unlocked || !S.speech) return;
+    if (!S.unlocked || !S.speech || !clean) return;
     if (!('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
+      var u = new SpeechSynthesisUtterance(clean);
       u.rate = 0.95; u.pitch = 1.08; u.lang = 'en-GB';
       window.speechSynthesis.speak(u);
     } catch (e) { /* silent play still works */ }

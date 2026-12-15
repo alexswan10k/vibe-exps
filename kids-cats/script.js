@@ -125,7 +125,22 @@ const sfx = {
 };
 
 /* ---------------- speech clues ---------------- */
+
+  /* Strip emoji/symbols from anything before it reaches speechSynthesis:
+     display glyphs (Aa pairs, pictures, bullets) must never be scraped
+     into an utterance. Digits and plain prose pass through unchanged. */
+function cleanSpeechText(t) {
+  if (!t) return '';
+  var s = String(t).replace(/[\u2018\u2019]/g, "'");
+  s = s.replace(/[\uD800-\uDFFF]/g, ' ');
+  s = s.replace(/[\u2600-\u27BF\uFE00-\uFE0F\u200D\u00B7\u2022\u2190-\u21FF\u2300-\u23FF\u2B00-\u2BFF]/g, ' ');
+  s = s.replace(/&(?=\s|$)/g, ' and ');
+  s = s.replace(/[\/+<>=\\|_~`^*#]/g, ' ');
+  s = s.replace(/\s+/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
+  return /[A-Za-z0-9]/.test(s) ? s : '';
+}
 function speak(text) {
+  text = cleanSpeechText(text);
   if (!text) return;
   state.lastSpeech = text;
   if (!state.speechOn || state.muted) return;
@@ -689,8 +704,8 @@ function careCompleteNeed(needId) {
     const praise = (window.ProcGen && window.ProcGen.carePraise)
       ? window.ProcGen.carePraise(needId)
       : ({ food: "Yum yum! Full tummy!", drink: "Glug glug! Nice drink!",
-           groom: "Purrrr! So soft and shiny!", play: "Wheee! Great playing!",
-           sleep: "Cosy nap time. Shhh...", outside: "Stretch! Fresh air!" }[needId] || "Lovely!");
+           groom: "Purr! So soft and shiny!", play: "Whee! Great playing!",
+           sleep: "Cosy nap time. Shh.", outside: "Stretch! Fresh air!" }[needId] || "Lovely!");
     speak(praise + " Look what the cat wants next!");
     return wait(prefersReduced ? 60 : 700);
   }).then(() => {
@@ -787,8 +802,8 @@ $("#scoopBtn").addEventListener("click", () => {
 const ROUTINE = [
   { id: "wake",      icon: "sun",     pics: "☀️ 🌅",   mood: "sleepy", cls: "",           fx: "sparkles", text: "Good morning! Tap the sun!",       say: "Good morning! Tap the sun to wake up!",       doneSay: "Good morning, cat!",    act: null },
   { id: "breakfast", icon: "food",    pics: "🐟 🍽️", mood: "hungry", cls: "act-eat",    fx: "hearts",   text: "Time for breakfast! Tap the food!", say: "Time for breakfast! Tap the fish food!",      doneSay: "Yum! Breakfast done!",  act: "food" },
-  { id: "play",      icon: "play",    pics: "🧶 ✨",  mood: "play",   cls: "act-play",   fx: "hearts",   text: "Time to play! Tap the yarn!",     say: "Time to play! Tap the yarn ball!",            doneSay: "Wheee! Playtime!",      act: "play" },
-  { id: "nap",       icon: "sleep",   pics: "🛏️ 💤", mood: "sleepy", cls: "act-sleep",  fx: "zzz",      text: "Time for a nap! Tap the bed!",    say: "Time for a nap. Tap the cosy bed!",           doneSay: "Cosy nap. Shhh...",     act: "sleep" }
+  { id: "play",      icon: "play",    pics: "🧶 ✨",  mood: "play",   cls: "act-play",   fx: "hearts",   text: "Time to play! Tap the yarn!",     say: "Time to play! Tap the yarn ball!",            doneSay: "Whee! Playtime!",      act: "play" },
+  { id: "nap",       icon: "sleep",   pics: "🛏️ 💤", mood: "sleepy", cls: "act-sleep",  fx: "zzz",      text: "Time for a nap! Tap the bed!",    say: "Time for a nap. Tap the cosy bed!",           doneSay: "Cosy nap. Shh.",     act: "sleep" }
 ];
 function renderRoutineCards() {
   const wrap = $("#careCards");
@@ -891,7 +906,7 @@ function careHandleRoutine(stepId, btn) {
    ================================================================ */
 const FEELS = [
   { id: "happy",   mood: "happy",   words: "happy and purring",   pics: "😻 ♥", prompt: "Which cat feels happy and purring?",  hint: "Happy cats hold their tail up high and close their eyes.", praise: "Yes! This cat feels happy and purring!" },
-  { id: "sleepy",  mood: "sleepy",  words: "sleepy and cosy",     pics: "💤 🌙", prompt: "Which cat feels sleepy and cosy?",    hint: "Sleepy cats have droopy eyes and say zzz.", praise: "Yes! This cat feels sleepy. Time for a cosy nap!" },
+  { id: "sleepy",  mood: "sleepy",  words: "sleepy and cosy",     pics: "💤 🌙", prompt: "Which cat feels sleepy and cosy?",    hint: "Sleepy cats have droopy eyes and want a rest.", praise: "Yes! This cat feels sleepy. Time for a cosy nap!" },
   { id: "hungry",  mood: "hungry",  words: "hungry",              pics: "🐟 👀", prompt: "Which cat feels hungry?",             hint: "Hungry cats look at the bowl and meow.", praise: "Yes! This cat feels hungry. Meow!" },
   { id: "play",    mood: "play",    words: "excited to play",     pics: "🧶 ✨", prompt: "Which cat feels excited to play?",    hint: "Playful cats crouch down and wiggle their tail.", praise: "Yes! This cat feels excited to play!" },
   { id: "worried", mood: "worried", words: "worried and scared",  pics: "😿 💦", prompt: "Which cat feels worried and scared?", hint: "Scared cats flatten their ears and puff up their tail.", praise: "Yes. Scared cats need space and quiet." }

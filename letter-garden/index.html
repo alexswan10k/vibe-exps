@@ -304,7 +304,9 @@ function indexList(n){ var a = []; for (var i = 0; i < n; i++) a.push(i); return
 const ALPHA = 'abcdefghijklmnopqrstuvwxyz'.split('');
 
 // How each letter sounds, written so the voice says the sound and not the name.
-const SOUNDS = {a:'ah',b:'buh',c:'kuh',d:'duh',e:'eh',f:'fff',g:'guh',h:'huh',i:'ih',j:'juh',k:'kuh',l:'lll',m:'mmm',n:'nnn',o:'oh',p:'puh',q:'kwuh',r:'rrr',s:'sss',t:'tuh',u:'uh',v:'vvv',w:'wuh',x:'ks',y:'yuh',z:'zzz'};
+// Letter sounds as short pronounceable onset syllables (buh, kuh, zuh...):
+// bare repeated-letter strings (zzz, fff) are read as gibberish by TTS voices.
+const SOUNDS = {a:'ah',b:'buh',c:'kuh',d:'duh',e:'eh',f:'fuh',g:'guh',h:'huh',i:'ih',j:'juh',k:'kuh',l:'luh',m:'muh',n:'nuh',o:'oh',p:'puh',q:'kwuh',r:'ruh',s:'suh',t:'tuh',u:'uh',v:'vuh',w:'wuh',x:'ks',y:'yuh',z:'zuh'};
 
 // Letters that small eyes mix up. Used to pick tricky extra tiles.
 const CONFUSE = {b:'dpq',d:'bpq',p:'bdq',q:'pdb',m:'nwu',n:'mhu',u:'nvw',w:'mvu',a:'eo',e:'ac',o:'ac',c:'eo',s:'zc',i:'lt',t:'fi',h:'nk',k:'hx',g:'qy',f:'tr',r:'nf',v:'uw',y:'gj',l:'it',j:'iy',x:'k',z:'s'};
@@ -315,8 +317,23 @@ const ZOO = [
   ['f','fish','🐟'],['g','goat','🐐'],['h','horse','🐴'],['i','ice','🍦'],['j','jet','✈️'],
   ['k','key','🔑'],['l','lamp','💡'],['m','moon','🌙'],['n','nut','🌰'],['o','octopus','🐙'],
   ['p','pig','🐷'],['q','queen','👑'],['r','rainbow','🌈'],['s','sun','🌞'],['t','tree','🌳'],
-  ['u','umbrella','☂️'],['v','van','🚐'],['w','whale','🐳'],['x','box','📦'],['y','yacht','⛵'],['z','zzz','💤']
+  ['u','umbrella','☂️'],['v','van','🚐'],['w','whale','🐳'],['x','fox','🦊'],['y','yacht','⛵'],['z','zip','🤐']
 ];
+
+// Curated spoken phrase per Zoo letter (never scraped from tile text):
+// 25 letters teach a true initial-sound example. X has almost no common
+// initial-X words for children, so it is taught honestly as the LAST
+// sound in fox (the card still shows F-O-X). Zebra has no emoji glyph
+// in iOS 10, so Z uses zip (correct initial, renderable picture).
+const SPEAK_TEXT = {
+  a:'A is for ant.', b:'B is for bear.', c:'C is for cat.', d:'D is for dog.',
+  e:'E is for elephant.', f:'F is for fish.', g:'G is for goat.', h:'H is for horse.',
+  i:'I is for ice cream.', j:'J is for jet.', k:'K is for key.', l:'L is for lamp.',
+  m:'M is for moon.', n:'N is for nut.', o:'O is for octopus.', p:'P is for pig.',
+  q:'Q is for queen.', r:'R is for rainbow.', s:'S is for sun.', t:'T is for tree.',
+  u:'U is for umbrella.', v:'V is for van.', w:'W is for whale.',
+  x:'X is the last sound in fox.', y:'Y is for yacht.', z:'Z is for zip.'
+};
 
 // Word Farm: first 10 are short words, next 10 are longer.
 const WORDS = [
@@ -349,7 +366,19 @@ function stopAll(){
   timers.forEach(clearTimeout); timers = [];
   try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
 }
+function cleanSpeechText(t){
+  if(!t) return '';
+  var s = String(t).replace(/[\u2018\u2019]/g, "'");
+  s = s.replace(/[\uD800-\uDFFF]/g, ' ');
+  s = s.replace(/[\u2600-\u27BF\uFE00-\uFE0F\u200D\u00B7\u2022\u2190-\u21FF\u2300-\u23FF\u2B00-\u2BFF]/g, ' ');
+  s = s.replace(/&(?=\s|$)/g, ' and ');
+  s = s.replace(/[\/+<>=\\|_~`^*#]/g, ' ');
+  s = s.replace(/\s+/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
+  return /[A-Za-z0-9]/.test(s) ? s : '';
+}
 function say(text, rate){
+  text = cleanSpeechText(text);
+  if(!text) return;
   try{
     const s = window.speechSynthesis;
     if(!s) return;
@@ -414,15 +443,13 @@ function buildZoo(){
   refreshMet();
 }
 function zooOpen(l, word, em){
+  const completes = !save.zoo.includes(l) && save.zoo.length === 25;
   if(!save.zoo.includes(l)){
     save.zoo.push(l); persist();
     award();
     refreshMet();
     const b = zooButton(l); if(b) b.classList.add('seen');
-    if(save.zoo.length === 26){
-      burst('🏆');
-      later(() => say('You met every letter! Amazing!'), 300);
-    }
+    if(completes) burst('🏆');
   }
   stopAll();
   const box = $('#zoo-word'.replace('#zoo-word','#zc-word'));
@@ -431,13 +458,15 @@ function zooOpen(l, word, em){
   $('#zc-letters').textContent = l.toUpperCase() + ' ' + l;
   $('#zc-emoji').textContent = em;
   $('#zoo-card').hidden = false;
-  say(l.toUpperCase() + ' says ' + SOUNDS[l] + '.', 0.8);
+  const phrase = SPEAK_TEXT[l] || (l.toUpperCase() + ' is for ' + word + '.');
+  say(phrase, 0.85);
   let t = 1600;
   [...word].forEach((c, i) => {
     later(() => { lightUp(box, i); say(SOUNDS[c] || c, 0.6); }, t);
     t += 900;
   });
-  later(() => { lightUp(box, -1); say(word + '! ' + l.toUpperCase() + ' is for ' + word + '.', 0.85); }, t);
+  later(() => { lightUp(box, -1); say(phrase, 0.85); }, t);
+  if(completes) later(() => say('You met every letter! Amazing!', 0.85), t + 1200);
 }
 function lightUp(box, i){ [...box.children].forEach((c, j) => c.classList.toggle('lit', j === i)); }
 
@@ -716,7 +745,7 @@ function win(){
   save.traceIdx++; persist();
   later(() => { setLetter(); }, 2400);
 }
-function hearTrace(){ say(tLetter + ' says ' + (SOUNDS[tLetter.toLowerCase()] || tLetter.toLowerCase()) + '.', 0.8); }
+function hearTrace(){ say(tLetter + ' sounds like ' + (SOUNDS[tLetter.toLowerCase()] || tLetter.toLowerCase()) + '.', 0.8); }
 function clearTrace(){ pctx.clearRect(0, 0, N, N); redraw(); }
 function skipTrace(){
   stopAll();
