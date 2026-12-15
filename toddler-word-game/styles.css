@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap');
 
 :root {
     --bg-color: #f0f9ff;
@@ -28,6 +27,7 @@ body {
     box-sizing: border-box;
     height: 100vh;
     height: 100dvh;
+    height: var(--app-height, 100vh);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -156,6 +156,7 @@ body {
 
 .option-card {
     min-height: 104px;
+    height: 124px;
     aspect-ratio: 1 / 1;
     background: var(--card-bg);
     border: none;
@@ -217,6 +218,7 @@ body {
 }
 
 .btn {
+    min-height: 72px;
     padding: 12px 24px;
     border-radius: 16px;
     border: none;
@@ -358,6 +360,7 @@ body {
 
 /* Enhanced Story Button */
 .btn-story {
+    min-height: 72px;
     display: flex;
     align-items: center;
     justify-content: center;

@@ -25,7 +25,7 @@ body {
 button { font-family: inherit; touch-action: manipulation; cursor: pointer; }
 button:focus { outline: 5px solid #4361ee; outline-offset: 3px; }button:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
 
-#app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; max-width: 1280px; margin: 0 auto; }
+#app { height: 100vh; height: 100dvh; height: var(--app-height, 100vh); display: flex; flex-direction: column; max-width: 1280px; margin: 0 auto; }
 
 /* ---------- top bar: every button >= 72px ---------- */
 #topbar {
@@ -180,14 +180,14 @@ button:focus { outline: 5px solid #4361ee; outline-offset: 3px; }button:focus-vi
 #sortItemWrap { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; width: 100%; }
 #sortItem {
   width: 160px; height: 160px;
-  width: min(42vw, 210px, 34vh); aspect-ratio: 1; height: auto; min-width: 120px; min-height: 120px;
+  width: min(42vw, 210px, 34vh); height: min(42vw, 210px, 34vh); aspect-ratio: 1; min-width: 120px; min-height: 120px;
   font-family: inherit; cursor: pointer;
   background: #fff; border: 6px solid #ffd166; border-radius: 50%;
   display: grid; place-items: center; box-shadow: 0 8px 18px rgba(34,48,74,.18);
 }
 #sortItemFace { font-size: 92px; font-size: clamp(64px, 14vmin, 120px); line-height: 1; display: grid; place-items: center; }
 .colour-ball {
-  width: 72%; min-height: 44px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  width: 84px; height: 84px; min-height: 44px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
   color: #fff; font-size: 50px; font-size: clamp(36px, 8vmin, 64px); border: 5px solid rgba(255,255,255,.85);
   box-shadow: inset -10px -12px 0 rgba(0,0,0,.12);
 }
@@ -285,7 +285,7 @@ button:focus { outline: 5px solid #4361ee; outline-offset: 3px; }button:focus-vi
   #screen-ramp .controls .choice-btn, #screen-ramp .controls .go-btn,
   #screen-seesaw .controls .choice-btn, #screen-seesaw .controls .go-btn { flex: 1 1 0; min-height: 72px; width: 100%; }
   #screen-ramp .again-btn, #screen-seesaw .again-btn { align-self: center; }
-  #sortItem { width: 17vh; width: min(17vh, 104px); min-width: 72px; min-height: 72px; }
+  #sortItem { width: 17vh; width: min(17vh, 104px); height: 17vh; height: min(17vh, 104px); min-width: 72px; min-height: 72px; }
   .sort-stage { justify-content: center; padding: 6px; }
   .sort-bins { padding-top: 6px; }
   .bin-btn { min-height: 84px; padding: 4px; }
@@ -329,3 +329,9 @@ html.legacy-gap .icon-btn,html.legacy-gap #sortItemWrap,html.legacy-gap #sortIte
 html.legacy-gap #topbar>*+*,html.legacy-gap #stationTitle>*+*,html.legacy-gap .home-hero>*+*,html.legacy-gap .bubble-small>*+*,html.legacy-gap .station-cards>*+*,html.legacy-gap .hint-row>*+*,html.legacy-gap .controls>*+*,html.legacy-gap .predict-q>*+*,html.legacy-gap .predict-choices>*+*,html.legacy-gap .sort-top>*+*,html.legacy-gap .hint-bubble-sort>*+*,html.legacy-gap #patternRow>*+*,html.legacy-gap .sort-bins>*+*,html.legacy-gap .bin-art>*+*{margin-left:10px;}
 html.legacy-gap .screen>*+*,html.legacy-gap .bubble>*+*,html.legacy-gap .station-card>*+*,html.legacy-gap .choice-btn>*+*,html.legacy-gap .predict-panel>*+*,html.legacy-gap .predict-card>*+*,html.legacy-gap .sort-stage>*+*,html.legacy-gap .bin-btn>*+*,html.legacy-gap .sort-celebrate>*+*{margin-top:8px;}
 html.legacy-gap .station-card>*{flex:0 1 auto;}
+
+/* Legacy short-landscape side column: sibling margins must be vertical there,
+   otherwise margin-left pushes GO past the right edge at 1024x600. */
+@media (orientation: landscape) and (max-height: 620px) {
+  html.legacy-gap #screen-ramp .controls>*+*,html.legacy-gap #screen-seesaw .controls>*+*{margin-left:0;margin-top:8px;}
+}

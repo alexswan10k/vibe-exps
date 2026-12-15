@@ -49,6 +49,7 @@ button:focus { outline: 5px solid #4361ee; outline-offset: 3px; }button:focus-vi
 #app {
   height: 100vh; /* old Safari fallback before dvh */
   height: 100dvh;
+  height: var(--app-height, 100vh);
   display: flex; flex-direction: column;
   max-width: 1280px; margin: 0 auto;
   overflow: hidden;
@@ -224,7 +225,7 @@ button:focus { outline: 5px solid #4361ee; outline-offset: 3px; }button:focus-vi
 .next-row { flex: 0 0 auto; display: flex; justify-content: center; padding-top: 2px; }
 .go-btn {
   visibility: hidden;
-  width: 340px; width: min(340px, 72vw); min-width: 72px; min-height: 84px; border-radius: 28px;
+  width: 340px; width: min(340px, 72vw); max-width: 72vw; min-width: 72px; min-height: 84px; border-radius: 28px;
   border: 5px solid #fff; background: var(--go); color: #fff;
   font-size: 40px; font-size: clamp(32px, 6vw, 48px); font-weight: 900;
   box-shadow: 0 7px 0 var(--go-dark), 0 12px 20px rgba(34,48,74,.2);
@@ -255,7 +256,7 @@ button:focus { outline: 5px solid #4361ee; outline-offset: 3px; }button:focus-vi
 
 /* ---------- confetti ---------- */
 .confetti-canvas {
-  position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; width: 100vw; height: 100vh; height: 100dvh;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; width: 100vw; height: 100vh; height: 100dvh; height: var(--app-height, 100vh);
   pointer-events: none; z-index: 60; display: block;
 }
 
@@ -263,7 +264,9 @@ button:focus { outline: 5px solid #4361ee; outline-offset: 3px; }button:focus-vi
 .parents-btn {
   position: fixed; z-index: 70;
   right: calc(10px + env(safe-area-inset-right, 0px));
+  bottom: 10px;
   bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(100vh - var(--app-height, 100vh) + 10px);
   min-height: 44px; min-width: 44px;
   border-radius: 999px; border: 2px solid rgba(255,255,255,.85);
   background: rgba(34,48,74,.55); color: #fff;
@@ -363,9 +366,22 @@ button:focus { outline: 5px solid #4361ee; outline-offset: 3px; }button:focus-vi
 }
 
 /* Safari 10 fallback (html.legacy-gap): grids become wrapping flex, flex gaps become sibling margins. */
-html.legacy-gap .home-cards-main{display:flex;flex-wrap:wrap;}
-html.legacy-gap .home-card{flex:1 1 45%;}
-@media (orientation:portrait) and (min-width:641px){html.legacy-gap .home-card{flex:1 1 45%;}}
+html.legacy-gap .home-cards-main{display:flex;flex-wrap:wrap;align-content:stretch;flex:0 0 auto;}
+html.legacy-gap .card-trace{flex:0 0 auto;height:auto;min-height:80px;}
+html.legacy-gap .home-cards-main .home-card{flex:1 1 45%;}
+@media (orientation:portrait) and (min-width:641px){html.legacy-gap .home-cards-main .home-card{flex:1 1 45%;}}
 html.legacy-gap .speaker-badge,html.legacy-gap .icon-btn,html.legacy-gap .prompt-speaker,html.legacy-gap .slot,html.legacy-gap .beat-dot{display:flex;align-items:center;justify-content:center;}
 html.legacy-gap #topbar>*+*,html.legacy-gap #stationTitle>*+*,html.legacy-gap .home-hero>*+*,html.legacy-gap .prompt-card>*+*,html.legacy-gap .choice-row>*+*,html.legacy-gap .slot-row>*+*,html.legacy-gap .beat-row>*+*{margin-left:10px;}
 html.legacy-gap .screen>*+*,html.legacy-gap .bubble>*+*,html.legacy-gap .home-card>*+*,html.legacy-gap .prompt-words>*+*,html.legacy-gap .choice-btn>*+*,html.legacy-gap .parents-panel>*+*{margin-top:8px;}
+
+/* Visible-height short (iPad bars make effective height ~672 while the
+   viewport media still sees 768): compact the legacy home column so the
+   Trace card stays inside the shell without overlapping row 2. */
+html.vp-short .mascot { font-size: 52px; }
+html.vp-short .home-hero { padding: 0 6px; }
+html.vp-short .bubble { padding: 5px 13px; }
+html.vp-short .bubble-pics { font-size: 21px; }
+html.vp-short .bubble-text { font-size: 13px; }
+html.vp-short .card-sub { display: none; }
+html.vp-short .home-card { padding: 6px 8px; }
+html.legacy-gap.vp-short .card-trace { min-height: 72px; }

@@ -56,6 +56,7 @@ button:focus {
     width: 100%;
     height: 100vh;
     height: 100dvh;
+    height: var(--app-height, 100vh);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -1923,6 +1924,7 @@ button:focus {
     right: max(10px, env(safe-area-inset-right));
     bottom: 10px;
     bottom: max(10px, env(safe-area-inset-bottom));
+    bottom: calc(100vh - var(--app-height, 100vh) + 10px);
     -webkit-touch-callout: none;
     z-index: 65;
     min-width: 72px;
@@ -1964,6 +1966,7 @@ button:focus {
     right: max(10px, env(safe-area-inset-right));
     bottom: 92px;
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 82px);
+    bottom: calc(100vh - var(--app-height, 100vh) + 92px);
     z-index: 66;
     width: 320px;
     width: min(320px, calc(100vw - 24px));
@@ -2117,3 +2120,16 @@ html.legacy-gap .months-mini-row>*{flex:1 1 15%;}
 html.legacy-gap .icon-pill-btn,html.legacy-gap .mascot-btn{display:flex;align-items:center;justify-content:center;}
 html.legacy-gap .top-bar>*+*,html.legacy-gap .home-mascot-row>*+*,html.legacy-gap .prompt-stage>*+*,html.legacy-gap .prompt-visual>*+*,html.legacy-gap .star-ribbon>*+*,html.legacy-gap .calendar-strip>*+*,html.legacy-gap .today-row>*+*,html.legacy-gap .pattern-row>*+*,html.legacy-gap .sum-row>*+*,html.legacy-gap .counting-meadow>*+*{margin-left:8px;}
 html.legacy-gap .app-shell>*+*,html.legacy-gap .home-view>*+*,html.legacy-gap .game-view>*+*,html.legacy-gap .parents-panel>*+*,html.legacy-gap .prompt-card>*+*,html.legacy-gap .home-card>*+*,html.legacy-gap .choice-card>*+*,html.legacy-gap .group-box>*+*{margin-top:8px;}
+
+/* Visible-height compactions (JS sets --app-height / vp-short from window.innerHeight):
+   legacy home cards are content-height flex rows, so cap art height when the
+   visible height is short (iPad bars) instead of overflowing the app shell. */
+html.legacy-gap .home-card-art svg{max-height:150px;}
+html.vp-short .home-card-art svg{max-height:118px;}
+html.vp-short .mascot-btn{width:72px;height:72px;}
+html.vp-short .home-mascot-row .parent-caption{display:none;}
+@media (max-height:640px){
+    .home-card-art svg{max-height:96px;}
+    html.legacy-gap .choice-card svg{max-height:112px;}
+    html.legacy-gap .home-card-art svg{max-height:96px;}
+}
