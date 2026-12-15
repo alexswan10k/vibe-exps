@@ -1053,17 +1053,40 @@
       style), minus the 96px iPad-Safari bar zone on classic iPad
       Safari, refreshed on resize/orientationchange. */
 (function () {
+    function manualMatch(el, sel) {
+        /* Fallback for Safari 10 SVG elements whose matches() is missing
+           or throws: tag / #id / .class / [attr] checks by hand. */
+        try {
+            if (!sel) return false;
+            var c = sel.charAt(0);
+            if (c === "#") return el.id === sel.slice(1);
+            if (c === ".") {
+                if (el.classList && el.classList.contains) return el.classList.contains(sel.slice(1));
+                var cls = (el.className && el.className.baseVal !== undefined) ? el.className.baseVal : (el.className || "");
+                return (" " + String(cls) + " ").indexOf(" " + sel.slice(1) + " ") >= 0;
+            }
+            if (c === "[") {
+                var attr = sel.slice(1, sel.length - 1).split("=")[0];
+                return !!(el.hasAttribute && el.hasAttribute(attr));
+            }
+            return ((el.tagName || el.localName || "") + "").toLowerCase() === sel.toLowerCase();
+        } catch (err) { return false; }
+    }
+    function elMatches(el, sel) {
+        if (!el || el.nodeType !== 1) return false;
+        var m = null;
+        try { m = el.matches || el.webkitMatchesSelector; } catch (err) { m = null; }
+        if (m) {
+            try { return !!m.call(el, sel); } catch (err) { return manualMatch(el, sel); }
+        }
+        return manualMatch(el, sel);
+    }
     function touchClosest(el, sel) {
         while (el && el.nodeType === 1) {
-            var m = el.matches || el.webkitMatchesSelector;
-            if (m && m.call(el, sel)) return el;
+            if (elMatches(el, sel)) return el;
             el = el.parentNode;
         }
         return null;
-    }
-    function elMatches(el, sel) {
-        var m = el && (el.matches || el.webkitMatchesSelector);
-        return !!(m && m.call(el, sel));
     }
     function nearestInteractive(el) {
         var narratable = null;
@@ -1103,9 +1126,12 @@
     }
     var touchStart = null;
     document.addEventListener('touchstart', function (e) {
-        var t = e.touches && e.touches[0];
-        touchStart = t ? { x: t.clientX, y: t.clientY, time: Date.now(), el: nearestInteractive(e.target) } : null;
+        try {
+            var t = e.touches && e.touches[0];
+            touchStart = t ? { x: t.clientX, y: t.clientY, time: Date.now(), el: nearestInteractive(e.target) } : null;
+        } catch (err) { touchStart = null; }
     }, false);
+    document.addEventListener('touchcancel', function () { touchStart = null; }, false);
     document.addEventListener('touchend', function (e) {
         if (!touchStart) return;
         var t = e.changedTouches && e.changedTouches[0];

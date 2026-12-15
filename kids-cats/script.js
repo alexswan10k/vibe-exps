@@ -75,9 +75,10 @@ function unlockAudioOnGesture() {
   if (actx && actx.state === "suspended") { try { actx.resume(); } catch (e) {} }
 }
 if (document.addEventListener) {
-  document.addEventListener("pointerdown", unlockAudioOnGesture, { passive: true });
+  // No options object: Safari 10 coerces {passive:true} to capture=true.
+  document.addEventListener("pointerdown", unlockAudioOnGesture);
   // Safari <13 has no Pointer Events: touchstart drives the same unlock.
-  document.addEventListener("touchstart", unlockAudioOnGesture, { passive: true });
+  document.addEventListener("touchstart", unlockAudioOnGesture);
 }
 
 function tone(freqA, freqB, dur, type, vol, when) {
@@ -188,9 +189,21 @@ function narrateFor(el) {
   return narrateText(el.textContent);
 }
 function closestUp(el, sel) {
+  /* Safari 10: SVG elements may lack matches()/webkitMatchesSelector or
+     throw when called. Never throw: fall back to tag/attribute checks. */
   while (el && el.nodeType === 1) {
-    const m = el.matches || el.webkitMatchesSelector;
-    if (m && m.call(el, sel)) return el;
+    let hit = false;
+    try {
+      const m = el.matches || el.webkitMatchesSelector;
+      if (m) hit = !!m.call(el, sel);
+    } catch (e) { hit = false; }
+    if (!hit && sel === "button") {
+      hit = ((el.tagName || el.localName || "") + "").toLowerCase() === "button";
+    }
+    if (!hit && sel === "[data-narrate]") {
+      try { hit = !!(el.hasAttribute && el.hasAttribute("data-narrate")); } catch (e) { hit = false; }
+    }
+    if (hit) return el;
     el = el.parentNode;
   }
   return null;
@@ -244,11 +257,13 @@ function burstStars(container, count) {
     layer.appendChild(s);
     const dx = (Math.random() - 0.5) * 160, dy = 260 + Math.random() * 220;
     try {
+      if (!s.animate) throw new Error("WAAPI unavailable");
       const anim = s.animate([
         { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
         { transform: "translate(" + dx + "px," + dy + "px) rotate(" + ((Math.random() - 0.5) * 420) + "deg)", opacity: 0.9 }
       ], { duration: 1100 + Math.random() * 700, delay: Math.random() * 250, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards" });
-      anim.finished.catch(() => {}).then(() => s.remove());
+      if (anim && anim.finished && anim.finished.catch) anim.finished.catch(() => {}).then(() => s.remove());
+      else setTimeout(() => s.remove(), 1200);
     } catch (e) { setTimeout(() => s.remove(), 1200); }
   }
   setTimeout(() => layer.remove(), 2400);
@@ -1287,7 +1302,8 @@ function countHandleTap(i, btn) {
   clearIdleHint();
   N.tapped[i] = true;
   const countSoFar = Object.keys(N.tapped).length;
-  btn.classList.add("counted", "pop-in");
+  btn.classList.add("counted");
+  btn.classList.add("pop-in");
   const numEl = btn.querySelector(".count-num");
   if (numEl) numEl.textContent = String(countSoFar);
   countTone(countSoFar);
@@ -1372,7 +1388,10 @@ if ("speechSynthesis" in window) { try { window.speechSynthesis.getVoices(); } c
       stops the native synthetic click, and a capture-phase guard
       swallows any late native click so handlers run exactly once.
       Press-and-hold "Grown-ups" buttons are excluded (their native
-      click carries the hold/keyboard semantics).
+      click carries the hold/keyboard semantics). The parent walks
+      never throw on SVG targets (Safari 10 matches() gaps), and CSS
+      pointer-events:none on button/[data-narrate] descendants makes
+      the HTML control itself the hit target for native synthesis.
    2) Targeted touchmove prevention: play-surface drags must not scroll
       or bounce the kiosk page, but taps starting on buttons, canvases
       (tracing) and inside grown-ups panels / internal scrollers are
@@ -1384,17 +1403,40 @@ if ("speechSynthesis" in window) { try { window.speechSynthesis.getVoices(); } c
       style), minus the 96px iPad-Safari bar zone on classic iPad
       Safari, refreshed on resize/orientationchange. */
 (function () {
+    function manualMatch(el, sel) {
+        /* Fallback for Safari 10 SVG elements whose matches() is missing
+           or throws: tag / #id / .class / [attr] checks by hand. */
+        try {
+            if (!sel) return false;
+            var c = sel.charAt(0);
+            if (c === "#") return el.id === sel.slice(1);
+            if (c === ".") {
+                if (el.classList && el.classList.contains) return el.classList.contains(sel.slice(1));
+                var cls = (el.className && el.className.baseVal !== undefined) ? el.className.baseVal : (el.className || "");
+                return (" " + String(cls) + " ").indexOf(" " + sel.slice(1) + " ") >= 0;
+            }
+            if (c === "[") {
+                var attr = sel.slice(1, sel.length - 1).split("=")[0];
+                return !!(el.hasAttribute && el.hasAttribute(attr));
+            }
+            return ((el.tagName || el.localName || "") + "").toLowerCase() === sel.toLowerCase();
+        } catch (err) { return false; }
+    }
+    function elMatches(el, sel) {
+        if (!el || el.nodeType !== 1) return false;
+        var m = null;
+        try { m = el.matches || el.webkitMatchesSelector; } catch (err) { m = null; }
+        if (m) {
+            try { return !!m.call(el, sel); } catch (err) { return manualMatch(el, sel); }
+        }
+        return manualMatch(el, sel);
+    }
     function touchClosest(el, sel) {
         while (el && el.nodeType === 1) {
-            var m = el.matches || el.webkitMatchesSelector;
-            if (m && m.call(el, sel)) return el;
+            if (elMatches(el, sel)) return el;
             el = el.parentNode;
         }
         return null;
-    }
-    function elMatches(el, sel) {
-        var m = el && (el.matches || el.webkitMatchesSelector);
-        return !!(m && m.call(el, sel));
     }
     function nearestInteractive(el) {
         var narratable = null;
@@ -1434,9 +1476,12 @@ if ("speechSynthesis" in window) { try { window.speechSynthesis.getVoices(); } c
     }
     var touchStart = null;
     document.addEventListener('touchstart', function (e) {
-        var t = e.touches && e.touches[0];
-        touchStart = t ? { x: t.clientX, y: t.clientY, time: Date.now(), el: nearestInteractive(e.target) } : null;
+        try {
+            var t = e.touches && e.touches[0];
+            touchStart = t ? { x: t.clientX, y: t.clientY, time: Date.now(), el: nearestInteractive(e.target) } : null;
+        } catch (err) { touchStart = null; }
     }, false);
+    document.addEventListener('touchcancel', function () { touchStart = null; }, false);
     document.addEventListener('touchend', function (e) {
         if (!touchStart) return;
         var t = e.changedTouches && e.changedTouches[0];
