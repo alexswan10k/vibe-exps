@@ -3,6 +3,9 @@
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;font-family:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",Nunito,Quicksand,"Trebuchet MS",system-ui,-apple-system,sans-serif;color:#1e293b;background:#d9f0ff}
 button{font:inherit;color:inherit;border:none;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 button:focus{outline:4px solid #0f172a;outline-offset:2px}button:focus-visible{outline:4px solid #0f172a;outline-offset:2px}
+/* Safari 10: taps on inline SVG inside a button do not synthesise a click; make the HTML control itself the hit target. */
+button *,[data-narrate] *,.speakable *,.narratable-text *{pointer-events:none}
+[data-narrate],.speakable,.narratable-text{touch-action:manipulation}
 .hidden{display:none!important}
 .parent-caption{font-size:.82rem;color:#64748b;font-weight:600}
 .app-shell{position:relative;width:100%;height:100vh;height:100dvh;height:var(--app-height,100vh);overflow:hidden;display:flex;flex-direction:column;padding:8px 10px 10px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:linear-gradient(180deg,#bfe6ff 0%,#eef9ff 55%,#e2f7e8 100%)}

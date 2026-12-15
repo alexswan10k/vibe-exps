@@ -10,6 +10,11 @@
     -webkit-tap-highlight-color: transparent;
 }
 
+/* Safari 10: taps on inline SVG inside a button do not synthesise a
+   click; make the HTML control itself the hit target. */
+button *, [data-narrate] *, .speakable *, .narratable-text * { pointer-events: none; }
+[data-narrate], .speakable, .narratable-text { touch-action: manipulation; }
+
 html,
 body {
     margin: 0;

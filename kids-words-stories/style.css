@@ -39,6 +39,10 @@ button:focus { outline: 5px solid #4361ee; outline-offset: 3px; }button:focus-vi
 /* tap-to-hear display text (non-button elements wired in script.js) */
 .narratable-text { cursor: pointer; }
 .narratable-text:focus { outline: 5px solid #4361ee; outline-offset: 3px; }.narratable-text:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
+/* Safari 10: taps on inline SVG inside a button do not synthesise a
+   click; make the HTML control itself the hit target. */
+button *, [data-narrate] *, .speakable *, .narratable-text * { pointer-events: none; }
+[data-narrate], .speakable, .narratable-text { touch-action: manipulation; }
 .icon-btn svg { width: 38px; height: 38px; display: block; }
 .prompt-speaker svg { width: 30px; height: 30px; display: block; }
 .speaker-badge { display: grid; place-items: center; flex: 0 0 auto; }

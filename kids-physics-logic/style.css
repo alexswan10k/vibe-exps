@@ -24,6 +24,10 @@ body {
 }
 button { font-family: inherit; touch-action: manipulation; cursor: pointer; }
 button:focus { outline: 5px solid #4361ee; outline-offset: 3px; }button:focus-visible { outline: 5px solid #4361ee; outline-offset: 3px; }
+/* Safari 10: taps on inline SVG inside a button do not synthesise a
+   click; make the HTML control itself the hit target. */
+button *, [data-narrate] *, .speakable *, .narratable-text * { pointer-events: none; }
+[data-narrate], .speakable, .narratable-text { touch-action: manipulation; }
 
 #app { height: 100vh; height: 100dvh; height: var(--app-height, 100vh); display: flex; flex-direction: column; max-width: 1280px; margin: 0 auto; }
 
