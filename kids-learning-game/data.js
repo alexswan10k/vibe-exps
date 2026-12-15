@@ -97,7 +97,7 @@
         {
             id: 'cow',
             label: 'Cow',
-            soundText: 'Mooo!',
+            soundText: 'Moo!',
             friendId: 'clover',
             cardBg: '#E8F5E9',
             cardBorder: '#81C784',
@@ -115,7 +115,7 @@
         {
             id: 'sheep',
             label: 'Sheep',
-            soundText: 'Baaa!',
+            soundText: 'Baa!',
             friendId: 'cloud',
             cardBg: '#EDE7F6',
             cardBorder: '#B39DDB',

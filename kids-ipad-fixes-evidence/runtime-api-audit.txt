@@ -1,0 +1,53 @@
+== RUNTIME API INVENTORY (own JS only, excl. vendored lucide) ==
+replaceAll                             none
+Array/String.at(                       none
+Object.hasOwn                          none
+structuredClone                        none
+Promise.allSettled                     none
+.flat(/.flatMap(                       none
+globalThis                             none
+padStart/padEnd                        none
+trimStart/trimEnd                      none
+Object.values                          none
+Object.entries                         none
+Object.assign                          kids-learning-game/script.js:2 | letter-garden/index.html:1
+String.matchAll                        none
+AbortController                        none
+ResizeObserver                         none
+IntersectionObserver                   none
+URLSearchParams                        toddler-word-game/main.js:2
+fetch(                                 toddler-word-game/game.js:1
+logical assignment ??= ||= &&=         none
+optional chaining ?.                   none
+nullish ??                             none
+class fields (rough)                   kids-physics-logic/script.js:5 | kids-words-stories/script.js:18 | kids-shop-and-clocks/script.js:3 | kids-cats/script.js:39 | letter-garden/index.html:1
+top-level await                        none
+import/export                          none
+Element.animate                        kids-physics-logic/script.js:3 | kids-cats/script.js:1
+el.closest(                            none
+focus({})                              kids-physics-logic/script.js:1
+PointerEvent                           letter-garden/index.html:1
+setPointerCapture                      kids-words-stories/script.js:2 | letter-garden/index.html:1
+Array.from                             kids-physics-logic/script.js:1 | kids-cats/script.js:2 | letter-garden/index.html:1
+Array.find                             kids-physics-logic/script.js:4 | kids-words-stories/script.js:1 | kids-cats/script.js:3 | kids-learning-game/audio.js:2 | kids-learning-game/script.js:1 | letter-garden/index.html:1
+Array.includes/String.includes         letter-garden/index.html:7
+String.repeat                          kids-physics-logic/script.js:3
+Promise                                kids-physics-logic/script.js:4 | kids-cats/script.js:1 | kids-learning-game/audio.js:6 | toddler-word-game/game.js:5
+Map/Set                                kids-physics-logic/script.js:1 | kids-cats/script.js:1
+matchMedia                             kids-physics-logic/script.js:2 | kids-words-stories/script.js:2 | kids-shop-and-clocks/script.js:2 | kids-cats/script.js:2 | kids-learning-game/confetti.js:2 | kids-learning-game/script.js:2
+
+== lucide.min.js ==
+globalThis                             2
+Object.values                          1
+Object.assign                          3
+Array.from                             2
+
+== HANDLER INVENTORY ==
+kids-physics-logic/script.js: {'click': 18, 'pointerdown': 1, 'touchstart': 2, 'touchend': 1, 'touchmove': 1, 'gesturestart': 1} onclick-prop=0
+kids-words-stories/script.js: {'click': 24, 'pointerdown': 3, 'pointerup': 2, 'pointermove': 1, 'touchstart': 4, 'touchend': 3, 'touchmove': 2, 'keydown': 2, 'gesturestart': 1} onclick-prop=0
+kids-shop-and-clocks/script.js: {'click': 14, 'pointerdown': 2, 'touchstart': 3, 'touchend': 1, 'touchmove': 1, 'keydown': 1, 'gesturestart': 1} onclick-prop=0
+kids-cats/script.js: {'click': 21, 'pointerdown': 2, 'touchstart': 3, 'touchend': 1, 'touchmove': 1, 'keydown': 1, 'gesturestart': 1} onclick-prop=0
+kids-learning-game/script.js: {'click': 14, 'pointerdown': 1, 'pointerup': 1, 'touchstart': 2, 'touchend': 2, 'touchmove': 1, 'gesturestart': 1} onclick-prop=0
+letter-garden/index.html: {'click': 1, 'pointerdown': 1, 'pointerup': 1, 'pointermove': 1, 'touchstart': 2, 'touchend': 2, 'touchmove': 2, 'mousedown': 1, 'gesturestart': 1} onclick-prop=16
+toddler-word-game/game.js: {'click': 1, 'touchstart': 1, 'touchend': 1, 'touchmove': 1, 'gesturestart': 1} onclick-prop=0
+toddler-word-game/ui-manager.js: {'click': 2} onclick-prop=3

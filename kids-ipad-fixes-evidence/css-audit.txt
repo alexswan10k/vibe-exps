@@ -1,0 +1,67 @@
+
+== kids-physics-logic/style.css
+ feature aspect-ratio\s*:: 2
+ feature \binset\s*:: 3
+ feature \bgap\s*:: 24
+ feature place-items: 7
+ feature 100dvh: 1
+ feature :focus-visible: 1
+ feature overscroll-behavior: 1
+ feature scroll-behavior: 1
+
+== kids-words-stories/style.css
+ feature \binset\s*:: 3
+ feature \bgap\s*:: 20
+ feature place-items: 5
+ feature 100dvh: 2
+ feature env\(: 15
+ feature :focus-visible: 2
+ feature overscroll-behavior: 1
+ feature scroll-behavior: 2
+
+== kids-shop-and-clocks/style.css
+ NOFALLBACK .app-shell :: padding: max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))
+ feature \binset\s*:: 3
+ feature \bgap\s*:: 63
+ feature 100dvh: 1
+ feature env\(: 9
+ feature :focus-visible: 2
+ feature overscroll-behavior: 1
+ feature clip-path: 1
+ feature scroll-behavior: 1
+
+== kids-cats/style.css
+ feature \binset\s*:: 3
+ feature \bgap\s*:: 33
+ feature place-items: 10
+ feature 100dvh: 1
+ feature env\(: 1
+ feature :focus-visible: 2
+ feature overscroll-behavior: 1
+ feature scroll-behavior: 1
+
+== kids-learning-game/style.css
+ NOFALLBACK .app-shell :: padding: max(10px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left))
+ feature aspect-ratio\s*:: 3
+ feature \binset\s*:: 2
+ feature \bgap\s*:: 52
+ feature 100dvh: 1
+ feature env\(: 13
+ feature :focus-visible: 1
+ feature overscroll-behavior: 1
+ feature scroll-behavior: 1
+
+== toddler-word-game/styles.css
+ feature aspect-ratio\s*:: 1
+ feature \binset\s*:: 1
+ feature \bgap\s*:: 8
+ feature 100dvh: 1
+ feature backdrop-filter: 2
+
+== letter-garden/index.html
+ feature \binset\s*:: 1
+ feature \bgap\s*:: 19
+ feature 100dvh: 2
