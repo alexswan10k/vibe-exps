@@ -113,7 +113,7 @@ var STATIC_STORIES = {
         "A little sailor steered the boat. He saw a dolphin jumping in the water."
     ],
     'flower': [
-        "The flower opened its petals to the sun. A bee came to say hello. Bzzzz!",
+        "The flower opened its petals to the sun. A bee came to say hello. Buzzed softly!",
         "A beautiful flower grew in the garden. It smelled so sweet, like perfume."
     ],
     'tree': [
@@ -235,7 +235,7 @@ var GENERIC_STORY_TEMPLATES = [
     "Look at the {word}! It is so happy today. It wants to give you a big hug.",
     "The {word} went on a fun adventure. It saw many amazing things!",
     "One day, a {word} started to dance. Wiggle, wiggle, wiggle! What a funny dance.",
-    "The little {word} is very sleepy. Shhh, let's let it take a nice nap.",
+    "The little {word} is very sleepy. Shh, let's let it take a nice nap.",
     "Wow! The {word} is very special. Can you say hello to the {word}?",
     "The {word} found a magical balloon. Up, up, up it went into the sky!",
     "Do you see the {word}? It is hiding. Peek-a-boo! I see you!"

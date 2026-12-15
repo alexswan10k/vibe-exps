@@ -8,6 +8,21 @@
 
     const COUNT_SCALE_HZ = [523.25, 587.33, 659.25, 783.99, 1046.5]; // C5 D5 E5 G5 C6
 
+/* Strip emoji/symbols from anything before it reaches speechSynthesis:
+     display glyphs (Aa pairs, pictures, bullets) must never be scraped
+     into an utterance. Digits and plain prose pass through unchanged. */
+function cleanSpeechText(t) {
+    if (!t) return '';
+    var s = String(t).replace(/[\u2018\u2019]/g, "'");
+    s = s.replace(/[\uD800-\uDFFF]/g, ' ');
+    s = s.replace(/[\u2600-\u27BF\uFE00-\uFE0F\u200D\u00B7\u2022\u2190-\u21FF\u2300-\u23FF\u2B00-\u2BFF]/g, ' ');
+    s = s.replace(/&(?=\s|$)/g, ' and ');
+    s = s.replace(/[\/+<>=\\|_~`^*#]/g, ' ');
+    s = s.replace(/\s+/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
+    return /[A-Za-z0-9]/.test(s) ? s : '';
+  }
+
+
     class SoundEngine {
         constructor() {
             this.muted = this._loadMutePreference();
@@ -399,6 +414,8 @@
             if (this.muted || !this.speechEnabled || !text) {
                 return false;
             }
+            text = cleanSpeechText(text);
+            if (!text) return false;
             try {
                 if (!('speechSynthesis' in global) || typeof global.SpeechSynthesisUtterance !== 'function') {
                     return false;

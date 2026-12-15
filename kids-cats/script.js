@@ -125,7 +125,22 @@ const sfx = {
 };
 
 /* ---------------- speech clues ---------------- */
+
+  /* Strip emoji/symbols from anything before it reaches speechSynthesis:
+     display glyphs (Aa pairs, pictures, bullets) must never be scraped
+     into an utterance. Digits and plain prose pass through unchanged. */
+function cleanSpeechText(t) {
+  if (!t) return '';
+  var s = String(t).replace(/[\u2018\u2019]/g, "'");
+  s = s.replace(/[\uD800-\uDFFF]/g, ' ');
+  s = s.replace(/[\u2600-\u27BF\uFE00-\uFE0F\u200D\u00B7\u2022\u2190-\u21FF\u2300-\u23FF\u2B00-\u2BFF]/g, ' ');
+  s = s.replace(/&(?=\s|$)/g, ' and ');
+  s = s.replace(/[\/+<>=\\|_~`^*#]/g, ' ');
+  s = s.replace(/\s+/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
+  return /[A-Za-z0-9]/.test(s) ? s : '';
+}
 function speak(text) {
+  text = cleanSpeechText(text);
   if (!text) return;
   state.lastSpeech = text;
   if (!state.speechOn || state.muted) return;
@@ -172,9 +187,17 @@ function narrateFor(el) {
   if (mode === "stars-count") return narrateText(starsSpeech(state.count.done));
   return narrateText(el.textContent);
 }
+function closestUp(el, sel) {
+  while (el && el.nodeType === 1) {
+    const m = el.matches || el.webkitMatchesSelector;
+    if (m && m.call(el, sel)) return el;
+    el = el.parentNode;
+  }
+  return null;
+}
 document.addEventListener("click", e => {
-  if (e.target && e.target.closest && e.target.closest("button")) return; // interactive controls keep their primary action
-  const el = e.target && e.target.closest ? e.target.closest("[data-narrate]") : null;
+  if (closestUp(e.target, "button")) return; // interactive controls keep their primary action
+  const el = closestUp(e.target, "[data-narrate]");
   if (!el) return;
   if (el.id === "feelBigCat" && state.feelings.busy) return;
   if (el.id === "feelBigCat") { sfx.pop(); wiggle(el); }
@@ -184,7 +207,7 @@ document.addEventListener("keydown", e => {
   if (e.key !== "Enter" && e.key !== " ") return;
   const el = document.activeElement;
   if (!el || !el.hasAttribute || !el.hasAttribute("data-narrate")) return;
-  if (el.closest && el.closest("button")) return;
+  if (closestUp(el, "button")) return;
   e.preventDefault();
   if (el.id === "feelBigCat") wiggle(el);
   narrateFor(el);
@@ -681,8 +704,8 @@ function careCompleteNeed(needId) {
     const praise = (window.ProcGen && window.ProcGen.carePraise)
       ? window.ProcGen.carePraise(needId)
       : ({ food: "Yum yum! Full tummy!", drink: "Glug glug! Nice drink!",
-           groom: "Purrrr! So soft and shiny!", play: "Wheee! Great playing!",
-           sleep: "Cosy nap time. Shhh...", outside: "Stretch! Fresh air!" }[needId] || "Lovely!");
+           groom: "Purr! So soft and shiny!", play: "Whee! Great playing!",
+           sleep: "Cosy nap time. Shh.", outside: "Stretch! Fresh air!" }[needId] || "Lovely!");
     speak(praise + " Look what the cat wants next!");
     return wait(prefersReduced ? 60 : 700);
   }).then(() => {
@@ -779,8 +802,8 @@ $("#scoopBtn").addEventListener("click", () => {
 const ROUTINE = [
   { id: "wake",      icon: "sun",     pics: "☀️ 🌅",   mood: "sleepy", cls: "",           fx: "sparkles", text: "Good morning! Tap the sun!",       say: "Good morning! Tap the sun to wake up!",       doneSay: "Good morning, cat!",    act: null },
   { id: "breakfast", icon: "food",    pics: "🐟 🍽️", mood: "hungry", cls: "act-eat",    fx: "hearts",   text: "Time for breakfast! Tap the food!", say: "Time for breakfast! Tap the fish food!",      doneSay: "Yum! Breakfast done!",  act: "food" },
-  { id: "play",      icon: "play",    pics: "🧶 ✨",  mood: "play",   cls: "act-play",   fx: "hearts",   text: "Time to play! Tap the yarn!",     say: "Time to play! Tap the yarn ball!",            doneSay: "Wheee! Playtime!",      act: "play" },
-  { id: "nap",       icon: "sleep",   pics: "🛏️ 💤", mood: "sleepy", cls: "act-sleep",  fx: "zzz",      text: "Time for a nap! Tap the bed!",    say: "Time for a nap. Tap the cosy bed!",           doneSay: "Cosy nap. Shhh...",     act: "sleep" }
+  { id: "play",      icon: "play",    pics: "🧶 ✨",  mood: "play",   cls: "act-play",   fx: "hearts",   text: "Time to play! Tap the yarn!",     say: "Time to play! Tap the yarn ball!",            doneSay: "Whee! Playtime!",      act: "play" },
+  { id: "nap",       icon: "sleep",   pics: "🛏️ 💤", mood: "sleepy", cls: "act-sleep",  fx: "zzz",      text: "Time for a nap! Tap the bed!",    say: "Time for a nap. Tap the cosy bed!",           doneSay: "Cosy nap. Shh.",     act: "sleep" }
 ];
 function renderRoutineCards() {
   const wrap = $("#careCards");
@@ -883,7 +906,7 @@ function careHandleRoutine(stepId, btn) {
    ================================================================ */
 const FEELS = [
   { id: "happy",   mood: "happy",   words: "happy and purring",   pics: "😻 ♥", prompt: "Which cat feels happy and purring?",  hint: "Happy cats hold their tail up high and close their eyes.", praise: "Yes! This cat feels happy and purring!" },
-  { id: "sleepy",  mood: "sleepy",  words: "sleepy and cosy",     pics: "💤 🌙", prompt: "Which cat feels sleepy and cosy?",    hint: "Sleepy cats have droopy eyes and say zzz.", praise: "Yes! This cat feels sleepy. Time for a cosy nap!" },
+  { id: "sleepy",  mood: "sleepy",  words: "sleepy and cosy",     pics: "💤 🌙", prompt: "Which cat feels sleepy and cosy?",    hint: "Sleepy cats have droopy eyes and want a rest.", praise: "Yes! This cat feels sleepy. Time for a cosy nap!" },
   { id: "hungry",  mood: "hungry",  words: "hungry",              pics: "🐟 👀", prompt: "Which cat feels hungry?",             hint: "Hungry cats look at the bowl and meow.", praise: "Yes! This cat feels hungry. Meow!" },
   { id: "play",    mood: "play",    words: "excited to play",     pics: "🧶 ✨", prompt: "Which cat feels excited to play?",    hint: "Playful cats crouch down and wiggle their tail.", praise: "Yes! This cat feels excited to play!" },
   { id: "worried", mood: "worried", words: "worried and scared",  pics: "😿 💦", prompt: "Which cat feels worried and scared?", hint: "Scared cats flatten their ears and puff up their tail.", praise: "Yes. Scared cats need space and quiet." }
@@ -1339,9 +1362,27 @@ syncParentButtons();
 setHint($("#homeBubble .bubble-pics"), $("#homeBubble .bubble-text"), "👆 🐱 🔢", "Tap a picture to play!");
 if ("speechSynthesis" in window) { try { window.speechSynthesis.getVoices(); } catch (e) {} }
 
-/* iOS 10 kiosk touch rules (ES5): kid taps/drags on play surfaces must not
-   scroll, zoom or bounce the page. Internal scrollers (zoo grid, grown-ups
-   panels) keep their own touch scrolling. */
+/* iOS 10 / Safari 10.1 touch + visible-height rules (ES5).
+   Real-hardware failures this fixes (see HANDOVER notes in git history):
+   1) Tap bridge: old Safari may not synthesise a click for a tap that
+      lands on an inline-SVG child of a button, on a div-based
+      narratable, or after any touchmove. A genuine tap sequence
+      (touchstart -> touchend, little movement, same target) therefore
+      fires the control's click directly; preventDefault on touchend
+      stops the native synthetic click, and a capture-phase guard
+      swallows any late native click so handlers run exactly once.
+      Press-and-hold "Grown-ups" buttons are excluded (their native
+      click carries the hold/keyboard semantics).
+   2) Targeted touchmove prevention: play-surface drags must not scroll
+      or bounce the kiosk page, but taps starting on buttons, canvases
+      (tracing) and inside grown-ups panels / internal scrollers are
+      left alone so taps are never suppressed.
+   3) Visible-height sizing: 100vh is taller than the visible area when
+      iPad Safari's toolbars overlay the bottom of the screen, which
+      pushed bottom-row controls under the toolbar. The app shell is
+      sized from window.innerHeight via --app-height (and a direct
+      style), minus the 96px iPad-Safari bar zone on classic iPad
+      Safari, refreshed on resize/orientationchange. */
 (function () {
     function touchClosest(el, sel) {
         while (el && el.nodeType === 1) {
@@ -1351,13 +1392,96 @@ if ("speechSynthesis" in window) { try { window.speechSynthesis.getVoices(); } c
         }
         return null;
     }
+    function elMatches(el, sel) {
+        var m = el && (el.matches || el.webkitMatchesSelector);
+        return !!(m && m.call(el, sel));
+    }
+    function nearestInteractive(el) {
+        var narratable = null;
+        while (el && el.nodeType === 1) {
+            if (elMatches(el, '[data-hour-hit]')) return el;
+            if (elMatches(el, 'button')) return el;
+            if (!narratable && (elMatches(el, '[data-narrate]') || elMatches(el, '.narratable-text') || elMatches(el, '.speakable'))) narratable = el;
+            el = el.parentNode;
+        }
+        return narratable;
+    }
+    var HOLD_SEL = '#parentBtn';
+    var supEl = null, supUntil = 0, supManualDone = false;
+    document.addEventListener('click', function (e) {
+        if (!supEl) return;
+        if (Date.now() > supUntil) { supEl = null; return; }
+        if (nearestInteractive(e.target) === supEl) {
+            if (!supManualDone) { supManualDone = true; return; }
+            supEl = null;
+            if (e.stopPropagation) e.stopPropagation();
+            if (e.preventDefault) e.preventDefault();
+        }
+    }, true);
+    function dispatchClick(el) {
+        if (el.click) { el.click(); return; }
+        try {
+            var ev = document.createEvent('MouseEvents');
+            ev.initMouseEvent('click', true, true, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+            el.dispatchEvent(ev);
+        } catch (err) { /* tap already handled as best effort */ }
+    }
+    function fireTap(el) {
+        supEl = el; supUntil = Date.now() + 1000; supManualDone = false;
+        try { dispatchClick(el); } catch (err) {}
+        supManualDone = true;
+        window.setTimeout(function () { if (Date.now() > supUntil) supEl = null; }, 1100);
+    }
+    var touchStart = null;
+    document.addEventListener('touchstart', function (e) {
+        var t = e.touches && e.touches[0];
+        touchStart = t ? { x: t.clientX, y: t.clientY, time: Date.now(), el: nearestInteractive(e.target) } : null;
+    }, false);
+    document.addEventListener('touchend', function (e) {
+        if (!touchStart) return;
+        var t = e.changedTouches && e.changedTouches[0];
+        var start = touchStart;
+        touchStart = null;
+        if (!t || !start.el || start.el.disabled) return;
+        var dx = t.clientX - start.x, dy = t.clientY - start.y;
+        if (dx * dx + dy * dy > 784 || Date.now() - start.time > 800) return;
+        if (nearestInteractive(e.target) !== start.el) return;
+        if (HOLD_SEL && elMatches(start.el, HOLD_SEL)) return;
+        if (e.preventDefault) e.preventDefault();
+        fireTap(start.el);
+    }, false);
     function blockPlayTouchMove(e) {
         var t = e.target;
-        if (t && (touchClosest(t, '.zoo-grid') || touchClosest(t, '.parents-panel') ||
-                  touchClosest(t, '#parentsPanel') || touchClosest(t, '#parentPanel') ||
-                  touchClosest(t, '#parents-panel'))) return;
+        if (t && (touchClosest(t, 'button') || touchClosest(t, 'canvas') || touchClosest(t, '.zoo-grid') || touchClosest(t, '.parents-panel') || touchClosest(t, '.parent-panel') || touchClosest(t, '#parentsPanel') || touchClosest(t, '#parentPanel') || touchClosest(t, '#parents-panel'))) return;
         if (e.preventDefault) e.preventDefault();
     }
     document.addEventListener('touchmove', blockPlayTouchMove, { passive: false });
     document.addEventListener('gesturestart', function (e) { if (e.preventDefault) e.preventDefault(); });
+    function visibleHeight() {
+        var h = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
+        if (!h) return 0;
+        var ua = navigator.userAgent || '';
+        var isIPadSafari = /iPad/.test(ua) && /Safari\//.test(ua) && !/CriOS|FxiOS/.test(ua) && !navigator.standalone;
+        if (isIPadSafari) h -= 96;
+        return h > 200 ? h : window.innerHeight || h;
+    }
+    function setAppHeight() {
+        var h = visibleHeight();
+        if (!h) return;
+        try { document.documentElement.style.setProperty('--app-height', h + 'px'); } catch (err) {}
+        var app = document.getElementById('app') || document.querySelector('.app-shell') || document.getElementById('game-container');
+        if (app) app.style.height = h + 'px';
+        var cls = document.documentElement.classList;
+        if (cls) {
+            if (h <= 700) cls.add('vp-short'); else cls.remove('vp-short');
+            if (h <= 560) cls.add('vp-veryshort'); else cls.remove('vp-veryshort');
+        }
+    }
+    setAppHeight();
+    window.addEventListener('resize', setAppHeight, false);
+    window.addEventListener('orientationchange', function () {
+        window.setTimeout(setAppHeight, 60);
+        window.setTimeout(setAppHeight, 350);
+    }, false);
+    window.addEventListener('load', setAppHeight, false);
 })();

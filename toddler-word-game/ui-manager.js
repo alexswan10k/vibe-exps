@@ -54,6 +54,7 @@ UIManager.prototype.render = function () {
     this.optionsGrid.innerHTML = '';
     options.forEach(function (option) {
         var button = document.createElement('button');
+        button.type = 'button';
         button.className = 'option-card';
 
         var isCorrect = (gameState === 'success' || gameState === 'storytelling') && option.id === target.id;
@@ -80,6 +81,7 @@ UIManager.prototype.render = function () {
 
         if (gameState === 'success') {
             var storyBtn = document.createElement('button');
+            storyBtn.type = 'button';
             storyBtn.className = 'btn-story';
             storyBtn.disabled = isGenerating;
             storyBtn.innerHTML = isGenerating
@@ -90,6 +92,7 @@ UIManager.prototype.render = function () {
         }
 
         var nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
         nextBtn.className = 'btn btn-indigo';
         nextBtn.innerHTML = '<span>Next</span><i data-lucide="arrow-right"></i>';
         nextBtn.onclick = function () { self.game.newRound(); };
