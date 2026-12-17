@@ -363,27 +363,49 @@ Game.prototype.speak = function (text, rate) {
         var t = e.changedTouches && e.changedTouches[0];
         var start = touchStart;
         touchStart = null;
-        if (!t || !start.el || start.el.disabled) return;
-        var dx = t.clientX - start.x, dy = t.clientY - start.y;
-        if (dx * dx + dy * dy > 784 || Date.now() - start.time > 800) return;
-        if (nearestInteractive(e.target) !== start.el) return;
+        if (!start.el || start.el.disabled) return;
         if (HOLD_SEL && elMatches(start.el, HOLD_SEL)) return;
+        /* Sloppy-tap pass (real iPad retest): NO distance/time budget.
+           A 5-year-old's press wanders 30-80px within the button and
+           lasts well over 800ms, and iOS 10 cancels its own click
+           synthesis for such taps -- the old 28px/800ms bridge budget
+           cancelled them too, so trained-on-centre harnesses passed
+           while real kid taps activated nothing. Activate iff the
+           touch ENDS on the same interactive element it started on,
+           resolved through SVG/text children at both ends (the end
+           point is re-hit-tested, so sliding off onto another control
+           does not fire this one). */
+        var endEl = null, probed = false;
+        if (t) {
+            try {
+                var ptEl = document.elementFromPoint(t.clientX, t.clientY);
+                if (ptEl) { probed = true; endEl = nearestInteractive(ptEl); }
+            } catch (err) { endEl = null; }
+        }
+        if (!probed) {
+            try { endEl = nearestInteractive((t && t.target) || e.target); } catch (err) { endEl = null; }
+        }
+        if (endEl !== start.el) return;
         if (e.preventDefault) e.preventDefault();
         fireTap(start.el);
     }, false);
     function blockPlayTouchMove(e) {
         var t = e.target;
-        if (t && (touchClosest(t, 'button') || touchClosest(t, 'canvas') || touchClosest(t, '.zoo-grid') || touchClosest(t, '.parents-panel') || touchClosest(t, '.parent-panel') || touchClosest(t, '#parentsPanel') || touchClosest(t, '#parentPanel') || touchClosest(t, '#parents-panel'))) return;
+        if (t && (touchClosest(t, 'canvas') || touchClosest(t, '.zoo-grid') || touchClosest(t, '.parents-panel') || touchClosest(t, '.parent-panel') || touchClosest(t, '#parentsPanel') || touchClosest(t, '#parentPanel') || touchClosest(t, '#parents-panel'))) return;
         if (e.preventDefault) e.preventDefault();
     }
-    document.addEventListener('touchmove', blockPlayTouchMove, { passive: false });
+    document.addEventListener('touchmove', blockPlayTouchMove, false);
     document.addEventListener('gesturestart', function (e) { if (e.preventDefault) e.preventDefault(); });
     function visibleHeight() {
         var h = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
         if (!h) return 0;
         var ua = navigator.userAgent || '';
         var isIPadSafari = /iPad/.test(ua) && /Safari\//.test(ua) && !/CriOS|FxiOS/.test(ua) && !navigator.standalone;
-        if (isIPadSafari) h -= 96;
+        /* 144px, not 96px: landscape iPad Safari bars (top+bottom)
+           plus rotation settle leave the bottom rows under the toolbar
+           at 96px on the real iPad 4 -- owner retest, pass 2. Standalone
+           / WebView (Shield kiosk) excluded above, so no reserve there. */
+        if (isIPadSafari) h -= 144;
         return h > 200 ? h : window.innerHeight || h;
     }
     function setAppHeight() {
@@ -403,6 +425,10 @@ Game.prototype.speak = function (text, rate) {
     window.addEventListener('orientationchange', function () {
         window.setTimeout(setAppHeight, 60);
         window.setTimeout(setAppHeight, 350);
+        window.setTimeout(setAppHeight, 900);
     }, false);
     window.addEventListener('load', setAppHeight, false);
+    document.addEventListener('DOMContentLoaded', setAppHeight, false);
+    window.setTimeout(setAppHeight, 400);
+    window.setTimeout(setAppHeight, 1000);
 })();
