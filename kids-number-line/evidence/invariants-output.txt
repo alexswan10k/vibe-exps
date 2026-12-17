@@ -1,0 +1,4 @@
+counts per mode: {"forward":600,"back":600,"tens":600,"further":600}
+word checks: 18 numbers incl. irregulars thirty/forty/fifty/sixty/seventy/eighty/ninety
+decades 30+40 seen: true
+FAILURES: 0
