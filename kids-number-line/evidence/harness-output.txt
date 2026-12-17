@@ -1,0 +1,250 @@
+URL: file:///Users/alex/orca/workspaces/vibe-exps/kids-number-line/kids-number-line/index.html
+PointerEvent typeof: undefined
+legacy-gap: True
+  ok: PointerEvent deleted
+  ok: legacy-gap forced
+  ok: real touchscreen tap enters Hop Forward
+  ok: real touchscreen tap returns home
+== Hop Forward ==
+  ok: sloppy start mode forward: {'elKey': 'mode:forward'}
+  tap plain         leaf=False mode forward: fires=1
+  ok: exactly once: mode forward plain fires=1
+  ok: sloppy start prompt bubble: {'elKey': '#promptBtn'}
+  tap wander        leaf=False prompt bubble: fires=1
+  ok: exactly once: prompt bubble wander fires=1
+  ok: prompt tap re-speaks prompt exactly once
+  ok: sloppy start line tick 9: {'elKey': 'tick:9'}
+  tap corner        leaf=False line tick 9: fires=1
+  ok: exactly once: line tick 9 corner fires=1
+  ok: line tap speaks 'nine'
+  ok: line tap pops number big
+  ok: exploration line tap does not hop
+  ok: sloppy start successor tick (hop by tapping line): {'elKey': 'tick:7'}
+  tap wander        leaf=False successor tick (hop by tapping line): fires=1
+  ok: exactly once: successor tick (hop by tapping line) wander fires=1
+  ok: successor tick advances exactly one hop
+  ok: long forward round steps=3
+  ok: sloppy start HOP button wanderhold: {'elKey': 'big-btn|🚀 HOP! ➡️Tap!'}
+  tap wanderhold    leaf=False HOP button wanderhold: fires=1
+  ok: exactly once: HOP button wanderhold wanderhold fires=1
+  ok: hop advances exactly one (now 1)
+  ok: sloppy start HOP button leaf: {'elKey': 'big-btn|🚀 HOP! ➡️Tap!'}
+  tap leaf          leaf=True HOP button leaf: fires=1
+  ok: exactly once: HOP button leaf leaf fires=1
+  ok: hop advances exactly one (now 2)
+  ok: sloppy start HOP button hold: {'elKey': 'big-btn|🚀 HOP! ➡️Tap!'}
+  tap hold          leaf=False HOP button hold: fires=1
+  ok: exactly once: HOP button hold hold fires=1
+  ok: hop advances exactly one (now 3)
+  ok: hop arcs drawn (3 == steps)
+  ok: sloppy start wrong landing choice 6: {'elKey': 'choice:6'}
+  tap wander        leaf=False wrong landing choice 6: fires=1
+  ok: exactly once: wrong landing choice 6 wander fires=1
+  ok: wrong choice: gentle retry, still choosing
+  ok: sloppy start correct landing choice: {'elKey': 'choice:5'}
+  tap hold          leaf=False correct landing choice: fires=1
+  ok: exactly once: correct landing choice hold fires=1
+  ok: correct choice completes round once
+  ok: sloppy start Again button: {'elKey': 'big-btn again-btn|➡️Again!'}
+  tap plain         leaf=False Again button: fires=1
+  ok: exactly once: Again button plain fires=1
+  ok: new round prompt differs from previous
+  ok: sloppy start home button: {'elKey': '#homeBtn'}
+  tap wanderhold    leaf=False home button: fires=1
+  ok: exactly once: home button wanderhold fires=1
+  ok: home return from hop forward
+== Hop Back ==
+  ok: sloppy start mode back: {'elKey': 'mode:back'}
+  tap edge          leaf=False mode back: fires=1
+  ok: exactly once: mode back edge fires=1
+  ok: back landing invariant in page
+  ok: long back round steps=3
+  ok: sloppy start HOP BACK button wanderhold: {'elKey': 'big-btn back-btn|🐰 HOP! ⬅️Tap!'}
+  tap wanderhold    leaf=False HOP BACK button wanderhold: fires=1
+  ok: exactly once: HOP BACK button wanderhold wanderhold fires=1
+  ok: sloppy start HOP BACK button leaf: {'elKey': 'big-btn back-btn|🐰 HOP! ⬅️Tap!'}
+  tap leaf          leaf=True HOP BACK button leaf: fires=1
+  ok: exactly once: HOP BACK button leaf leaf fires=1
+  ok: sloppy start HOP BACK button hold: {'elKey': 'big-btn back-btn|🐰 HOP! ⬅️Tap!'}
+  tap hold          leaf=False HOP BACK button hold: fires=1
+  ok: exactly once: HOP BACK button hold hold fires=1
+  ok: sloppy start wrong back choice: {'elKey': 'choice:7'}
+  tap plain         leaf=False wrong back choice: fires=1
+  ok: exactly once: wrong back choice plain fires=1
+  ok: wrong back choice retries gently
+  ok: sloppy start correct back choice: {'elKey': 'choice:6'}
+  tap corner        leaf=False correct back choice: fires=1
+  ok: exactly once: correct back choice corner fires=1
+  ok: sloppy start home from back: {'elKey': '#homeBtn'}
+  tap plain         leaf=False home from back: fires=1
+  ok: exactly once: home from back plain fires=1
+== Tens and Ones ==
+  ok: sloppy start mode tens: {'elKey': 'mode:tens'}
+  tap hold          leaf=False mode tens: fires=1
+  ok: exactly once: mode tens hold fires=1
+  ok: tens decomp 14=1t+4o
+  ok: build round starts in build phase
+  ok: sloppy start check with empty build (wrong): {'elKey': 'big-btn check-btn|👀Show on line!'}
+  tap edge          leaf=False check with empty build (wrong): fires=1
+  ok: exactly once: check with empty build (wrong) edge fires=1
+  ok: wrong build check stays in build
+  ok: sloppy start TEN rod tap 1: {'elKey': 'big-btn ten-btn|TEN +'}
+  tap plain         leaf=False TEN rod tap 1: fires=1
+  ok: exactly once: TEN rod tap 1 plain fires=1
+  ok: sloppy start ONE tap 1: {'elKey': 'big-btn one-btn|🟦ONE +'}
+  tap plain         leaf=False ONE tap 1: fires=1
+  ok: exactly once: ONE tap 1 plain fires=1
+  ok: sloppy start ONE tap 2: {'elKey': 'big-btn one-btn|🟦ONE +'}
+  tap corner        leaf=False ONE tap 2: fires=1
+  ok: exactly once: ONE tap 2 corner fires=1
+  ok: built value matches target 14
+  ok: sloppy start check correct build: {'elKey': 'big-btn check-btn|👀Show on line!'}
+  tap wander        leaf=False check correct build: fires=1
+  ok: exactly once: check correct build wander fires=1
+  ok: correct build advances to place-it
+  ok: sloppy start wrong segment 0: {'elKey': 'seg:0'}
+  tap plain         leaf=False wrong segment 0: fires=1
+  ok: exactly once: wrong segment 0 plain fires=1
+  ok: wrong segment retries gently
+  ok: sloppy start correct segment (place): {'elKey': 'seg:1'}
+  tap hold          leaf=False correct segment (place): fires=1
+  ok: exactly once: correct segment (place) hold fires=1
+  tens kind done: build number 14
+  ok: sloppy start tens Again: {'elKey': 'big-btn again-btn|➡️Again!'}
+  tap plain         leaf=False tens Again: fires=1
+  ok: exactly once: tens Again plain fires=1
+  ok: tens decomp 11=1t+1o
+  ok: build round starts in build phase
+  ok: sloppy start check with empty build (wrong): {'elKey': 'big-btn check-btn|👀Show on line!'}
+  tap edge          leaf=False check with empty build (wrong): fires=1
+  ok: exactly once: check with empty build (wrong) edge fires=1
+  ok: wrong build check stays in build
+  ok: sloppy start TEN rod tap 1: {'elKey': 'big-btn ten-btn|TEN +'}
+  tap plain         leaf=False TEN rod tap 1: fires=1
+  ok: exactly once: TEN rod tap 1 plain fires=1
+  ok: sloppy start ONE tap 1: {'elKey': 'big-btn one-btn|🟦ONE +'}
+  tap plain         leaf=False ONE tap 1: fires=1
+  ok: exactly once: ONE tap 1 plain fires=1
+  ok: built value matches target 11
+  ok: sloppy start check correct build: {'elKey': 'big-btn check-btn|👀Show on line!'}
+  tap wander        leaf=False check correct build: fires=1
+  ok: exactly once: check correct build wander fires=1
+  ok: correct build advances to place-it
+  ok: sloppy start wrong segment 0: {'elKey': 'seg:0'}
+  tap plain         leaf=False wrong segment 0: fires=1
+  ok: exactly once: wrong segment 0 plain fires=1
+  ok: wrong segment retries gently
+  ok: sloppy start correct segment (place): {'elKey': 'seg:1'}
+  tap hold          leaf=False correct segment (place): fires=1
+  ok: exactly once: correct segment (place) hold fires=1
+  tens kind done: build number 11
+  ok: sloppy start tens Again: {'elKey': 'big-btn again-btn|➡️Again!'}
+  tap plain         leaf=False tens Again: fires=1
+  ok: exactly once: tens Again plain fires=1
+  ok: tens decomp 20=2t+0o
+  ok: sloppy start wrong tens choice: {'elKey': 'choice:27'}
+  tap wander        leaf=False wrong tens choice: fires=1
+  ok: exactly once: wrong tens choice wander fires=1
+  ok: wrong tens choice retries gently
+  ok: sloppy start correct tens choice (READ): {'elKey': 'choice:20'}
+  tap edge          leaf=False correct tens choice (READ): fires=1
+  ok: exactly once: correct tens choice (READ) edge fires=1
+  tens kind done: read number 20
+  ok: both tens sub-flows played: {'build', 'read'}
+  ok: sloppy start home from tens: {'elKey': '#homeBtn'}
+  tap plain         leaf=False home from tens: fires=1
+  ok: exactly once: home from tens plain fires=1
+== Which is Further ==
+  ok: sloppy start mode further (SVG leaf): {'elKey': 'mode:further'}
+  tap wanderhold    leaf=True mode further (SVG leaf): fires=1
+  ok: exactly once: mode further (SVG leaf) wanderhold fires=1
+  ok: further positions unequal, greater wins
+  ok: sloppy start nearer friend (wrong): {'elKey': '#charBtnA'}
+  tap corner        leaf=False nearer friend (wrong): fires=1
+  ok: exactly once: nearer friend (wrong) corner fires=1
+  ok: nearer tap retries gently
+  ok: sloppy start further friend (correct): {'elKey': '#charBtnB'}
+  tap wander        leaf=True further friend (correct): fires=1
+  ok: exactly once: further friend (correct) wander fires=1
+  ok: sloppy start home from further: {'elKey': '#homeBtn'}
+  tap plain         leaf=False home from further: fires=1
+  ok: exactly once: home from further plain fires=1
+== Grown-ups ==
+  ok: sloppy start grown-ups open: {'elKey': '#parentsBtn'}
+  tap hold          leaf=False grown-ups open: fires=1
+  ok: exactly once: grown-ups open hold fires=1
+  ok: parents panel opens
+  ok: sloppy start talk toggle off: {'elKey': '#talkBtn'}
+  tap wander        leaf=False talk toggle off: fires=1
+  ok: exactly once: talk toggle off wander fires=1
+  ok: talk toggled off
+  ok: sloppy start sound toggle off: {'elKey': '#soundBtn'}
+  tap plain         leaf=False sound toggle off: fires=1
+  ok: exactly once: sound toggle off plain fires=1
+  ok: sound toggled off
+  ok: sloppy start talk toggle on: {'elKey': '#talkBtn'}
+  tap corner        leaf=False talk toggle on: fires=1
+  ok: exactly once: talk toggle on corner fires=1
+  ok: sloppy start sound toggle on: {'elKey': '#soundBtn'}
+  tap edge          leaf=False sound toggle on: fires=1
+  ok: exactly once: sound toggle on edge fires=1
+  ok: toggles restored
+  ok: sloppy start grown-ups close: {'elKey': '#closeParentsBtn'}
+  tap hold          leaf=False grown-ups close: fires=1
+  ok: exactly once: grown-ups close hold fires=1
+  ok: parents panel closes
+  ok: sloppy start top speaker button: {'elKey': '#speakBtn'}
+  tap wander        leaf=False top speaker button: fires=1
+  ok: exactly once: top speaker button wander fires=1
+  ok: sloppy start mute button: {'elKey': '#muteBtn'}
+  tap plain         leaf=False mute button: fires=1
+  ok: exactly once: mute button plain fires=1
+  ok: sloppy start unmute button: {'elKey': '#muteBtn'}
+  tap plain         leaf=False unmute button: fires=1
+  ok: exactly once: unmute button plain fires=1
+== Viewport fits ==
+  1024x768: home: bad=0 appBottom=624 inner=[1024, 768]; forward: bad=0 appBottom=624 inner=[1024, 768]; back: bad=0 appBottom=624 inner=[1024, 768]; tens: bad=0 appBottom=624 inner=[1024, 768]; further: bad=0 appBottom=624 inner=[1024, 768]
+  ok: fit 1024x768 home: []
+  ok: fit 1024x768 forward: []
+  ok: fit 1024x768 back: []
+  ok: fit 1024x768 tens: []
+  ok: fit 1024x768 further: []
+  1024x720: home: bad=0 appBottom=576 inner=[1024, 720]; forward: bad=0 appBottom=576 inner=[1024, 720]; back: bad=0 appBottom=576 inner=[1024, 720]; tens: bad=0 appBottom=576 inner=[1024, 720]; further: bad=0 appBottom=576 inner=[1024, 720]
+  ok: fit 1024x720 home: []
+  ok: fit 1024x720 forward: []
+  ok: fit 1024x720 back: []
+  ok: fit 1024x720 tens: []
+  ok: fit 1024x720 further: []
+  1024x672: home: bad=0 appBottom=528 inner=[1024, 672]; forward: bad=0 appBottom=528 inner=[1024, 672]; back: bad=0 appBottom=528 inner=[1024, 672]; tens: bad=0 appBottom=528 inner=[1024, 672]; further: bad=0 appBottom=528 inner=[1024, 672]
+  ok: fit 1024x672 home: []
+  ok: fit 1024x672 forward: []
+  ok: fit 1024x672 back: []
+  ok: fit 1024x672 tens: []
+  ok: fit 1024x672 further: []
+  1024x600: home: bad=0 appBottom=456 inner=[1024, 600]; forward: bad=0 appBottom=456 inner=[1024, 600]; back: bad=0 appBottom=456 inner=[1024, 600]; tens: bad=0 appBottom=456 inner=[1024, 600]; further: bad=0 appBottom=456 inner=[1024, 600]
+  ok: fit 1024x600 home: []
+  ok: fit 1024x600 forward: []
+  ok: fit 1024x600 back: []
+  ok: fit 1024x600 tens: []
+  ok: fit 1024x600 further: []
+  1280x800: home: bad=0 appBottom=656 inner=[1280, 800]; forward: bad=0 appBottom=656 inner=[1280, 800]; back: bad=0 appBottom=656 inner=[1280, 800]; tens: bad=0 appBottom=656 inner=[1280, 800]; further: bad=0 appBottom=656 inner=[1280, 800]
+  ok: fit 1280x800 home: []
+  ok: fit 1280x800 forward: []
+  ok: fit 1280x800 back: []
+  ok: fit 1280x800 tens: []
+  ok: fit 1280x800 further: []
+  390x844: home: bad=0 appBottom=700 inner=[390, 844]; forward: bad=0 appBottom=700 inner=[390, 844]; back: bad=0 appBottom=700 inner=[390, 844]; tens: bad=0 appBottom=700 inner=[390, 844]; further: bad=0 appBottom=700 inner=[390, 844]
+  ok: fit 390x844 home: []
+  ok: fit 390x844 forward: []
+  ok: fit 390x844 back: []
+  ok: fit 390x844 tens: []
+  ok: fit 390x844 further: []
+== Console/page errors ==
+(none)
+  ok: zero console/page errors (got [])
+== Sloppy matrix summary ==
+total synthetic taps: 50; by variant: {'plain': 17, 'wander': 9, 'corner': 5, 'wanderhold': 4, 'leaf': 2, 'hold': 8, 'edge': 5}; SVG-leaf taps: 4
+all taps fired exactly once: True
+FAILURES: []
+SHOTS: {"home": "01-home-1024x768.png", "forward": "02-hop-forward-1024x768.png", "solved": "05-solved-hop-1024x768.png", "back": "03-hop-back-1024x768.png", "tens": "04-tens-1024x768.png", "further": "06-further-1024x768.png"}
+FIT SIZES: ['1024x768', '1024x720', '1024x672', '1024x600', '1280x800', '390x844']

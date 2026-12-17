@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Number Line Hop — Hops, Tens and Ones</title>
+    <link rel="stylesheet" href="style.css" />
+    <script>if (!("gap" in document.documentElement.style)) { document.documentElement.classList.add("legacy-gap"); }</script>
+  </head>
+  <body>
+    <div id="app">
+      <header id="topbar">
+        <button id="homeBtn" class="icon-btn" type="button" aria-label="Home">🏠</button>
+        <div id="stationTitle" aria-hidden="true"><span id="stationTitleIcon">🐸</span><span id="stationTitleText">Number Line Hop!</span></div>
+        <button id="speakBtn" class="icon-btn" type="button" aria-label="Hear it again">🗣️</button>
+        <button id="muteBtn" class="icon-btn" type="button" aria-label="Sound on or off" aria-pressed="false">🔊</button>
+        <button id="parentsBtn" class="icon-btn parents-icon" type="button" aria-label="Grown-ups controls">👪</button>
+      </header>
+
+      <!-- ======= HOME ======= -->
+      <section id="screen-home" class="screen active" aria-label="Choose a number game">
+        <button id="homePrompt" class="prompt-btn" type="button" aria-label="Tap to hear the clue again">
+          <span class="prompt-pics" id="homePics" aria-hidden="true">🐸 👆 🔢</span>
+          <span class="prompt-text" id="homePromptText">Tap a picture to play!</span>
+          <span class="prompt-speaker" aria-hidden="true">🔊</span>
+        </button>
+        <div class="mode-grid">
+          <button class="mode-btn mode-forward" type="button" data-mode="forward" aria-label="Hop forward">
+            <span class="mode-art" aria-hidden="true">
+              <svg viewBox="0 0 240 110" focusable="false">
+                <rect x="6" y="86" width="228" height="9" rx="4" fill="#8a5a33"/>
+                <circle cx="28" cy="78" r="5" fill="#33415c"/><circle cx="68" cy="78" r="5" fill="#33415c"/><circle cx="108" cy="78" r="5" fill="#33415c"/><circle cx="148" cy="78" r="5" fill="#33415c"/><circle cx="188" cy="78" r="5" fill="#33415c"/><circle cx="224" cy="78" r="5" fill="#ef476f"/>
+                <path d="M70 72 Q 92 30 114 72" fill="none" stroke="#06d6a0" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 13"/>
+                <text x="92" y="66" font-size="44" text-anchor="middle">🐸</text>
+                <text x="200" y="44" font-size="34" text-anchor="middle">⭐</text>
+                <polygon points="208,52 232,60 208,68" fill="#ef476f"/>
+              </svg>
+            </span>
+            <span class="mode-label">Hop Forward</span>
+            <span class="mode-sub" aria-hidden="true">🐸 ➡️ ⭐</span>
+          </button>
+          <button class="mode-btn mode-back" type="button" data-mode="back" aria-label="Hop back">
+            <span class="mode-art" aria-hidden="true">
+              <svg viewBox="0 0 240 110" focusable="false">
+                <rect x="6" y="86" width="228" height="9" rx="4" fill="#8a5a33"/>
+                <circle cx="28" cy="78" r="5" fill="#ef476f"/><circle cx="68" cy="78" r="5" fill="#33415c"/><circle cx="108" cy="78" r="5" fill="#33415c"/><circle cx="148" cy="78" r="5" fill="#33415c"/><circle cx="188" cy="78" r="5" fill="#33415c"/><circle cx="224" cy="78" r="5" fill="#33415c"/>
+                <path d="M170 72 Q 148 30 126 72" fill="none" stroke="#118ab2" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 13"/>
+                <text x="148" y="66" font-size="44" text-anchor="middle">🐰</text>
+                <text x="40" y="44" font-size="34" text-anchor="middle">⭐</text>
+                <polygon points="32,52 8,60 32,68" fill="#118ab2"/>
+              </svg>
+            </span>
+            <span class="mode-label">Hop Back</span>
+            <span class="mode-sub" aria-hidden="true">⭐ ⬅️ 🐰</span>
+          </button>
+          <button class="mode-btn mode-tens" type="button" data-mode="tens" aria-label="Tens and ones">
+            <span class="mode-art" aria-hidden="true">
+              <svg viewBox="0 0 240 110" focusable="false">
+                <rect x="20" y="18" width="110" height="22" rx="6" fill="#fb923c"/>
+                <rect x="20" y="48" width="110" height="22" rx="6" fill="#fb923c"/>
+                <rect x="26" y="24" width="8" height="10" fill="#fff"/><rect x="42" y="24" width="8" height="10" fill="#fff"/><rect x="58" y="24" width="8" height="10" fill="#fff"/><rect x="74" y="24" width="8" height="10" fill="#fff"/><rect x="90" y="24" width="8" height="10" fill="#fff"/><rect x="106" y="24" width="8" height="10" fill="#fff"/>
+                <rect x="26" y="54" width="8" height="10" fill="#fff"/><rect x="42" y="54" width="8" height="10" fill="#fff"/><rect x="58" y="54" width="8" height="10" fill="#fff"/><rect x="74" y="54" width="8" height="10" fill="#fff"/><rect x="90" y="54" width="8" height="10" fill="#fff"/><rect x="106" y="54" width="8" height="10" fill="#fff"/>
+                <rect x="150" y="24" width="26" height="26" rx="5" fill="#38bdf8"/><rect x="150" y="58" width="26" height="26" rx="5" fill="#38bdf8"/>
+                <text x="210" y="66" font-size="40" text-anchor="middle">🏠</text>
+              </svg>
+            </span>
+            <span class="mode-label">Tens and Ones</span>
+            <span class="mode-sub" aria-hidden="true">🏠 🔟 1️⃣</span>
+          </button>
+          <button class="mode-btn mode-further" type="button" data-mode="further" aria-label="Which is further">
+            <span class="mode-art" aria-hidden="true">
+              <svg viewBox="0 0 240 110" focusable="false">
+                <rect x="6" y="86" width="228" height="9" rx="4" fill="#8a5a33"/>
+                <rect x="8" y="52" width="7" height="34" fill="#ef476f"/><polygon points="15,52 36,59 15,66" fill="#ef476f"/>
+                <rect x="208" y="40" width="7" height="46" fill="#06d6a0"/><polygon points="215,40 238,48 215,56" fill="#06d6a0"/>
+                <text x="52" y="66" font-size="42" text-anchor="middle">🐸</text>
+                <text x="176" y="56" font-size="42" text-anchor="middle">🚀</text>
+                <path d="M70 92 L200 92" stroke="#ffd166" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 12"/>
+              </svg>
+            </span>
+            <span class="mode-label">Which is Further?</span>
+            <span class="mode-sub" aria-hidden="true">🐸 ↔️ 🚀</span>
+          </button>
+        </div>
+        <p class="home-note">Tap the line to hear numbers! 🔊</p>
+      </section>
+
+      <!-- ======= GAME (all four modes share this stage) ======= -->
+      <section id="screen-game" class="screen" aria-label="Number line game">
+        <button id="promptBtn" class="prompt-btn" type="button" aria-label="Tap to hear the clue again">
+          <span class="prompt-pics" id="promptPics" aria-hidden="true">🐸</span>
+          <span class="prompt-text" id="promptText">Play!</span>
+          <span class="prompt-speaker" aria-hidden="true">🔊</span>
+        </button>
+        <button id="eqRow" class="eq-row" type="button" aria-label="Tap to hear the numbers again">
+          <span id="eqInner"></span>
+        </button>
+        <div id="buildArea" data-narrate="1" role="button" tabindex="0" aria-label="Tap to hear about the tens and ones">
+          <span id="buildInner"></span>
+        </div>
+        <div id="lineWrap" class="line-wrap">
+          <svg id="lineSvg" viewBox="0 0 1000 240" preserveAspectRatio="none" focusable="false" aria-hidden="true"></svg>
+          <div id="popNum" aria-hidden="true"></div>
+          <div id="burstLayer" aria-hidden="true"></div>
+          <div id="tickLayer"></div>
+          <button id="hopperBtn" class="hopper-btn" type="button" aria-label="Hopper, tap to hear its number">
+            <span id="hopperArt" aria-hidden="true"></span>
+            <span id="hopperNum" aria-hidden="true"></span>
+          </button>
+          <button id="charBtnA" class="char-btn" type="button" aria-label="First friend">
+            <span class="char-art" aria-hidden="true"></span><span class="char-num" aria-hidden="true"></span>
+          </button>
+          <button id="charBtnB" class="char-btn" type="button" aria-label="Second friend">
+            <span class="char-art" aria-hidden="true"></span><span class="char-num" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div id="controlRow" class="control-row"></div>
+      </section>
+    </div>
+
+    <!-- ======= Grown-ups panel ======= -->
+    <div id="parentsPanel" class="parents-panel" hidden>
+      <div class="parents-inner">
+        <div class="parents-title">👪 Grown-ups</div>
+        <button id="talkBtn" class="parent-row-btn" type="button" aria-pressed="true"><span class="parent-ico" aria-hidden="true">🗣️</span><span>Talking</span></button>
+        <button id="soundBtn" class="parent-row-btn" type="button" aria-pressed="true"><span class="parent-ico" aria-hidden="true">🔊</span><span>Sounds</span></button>
+        <button id="closeParentsBtn" class="parent-row-btn" type="button"><span class="parent-ico" aria-hidden="true">✅</span><span>Close</span></button>
+        <p class="parent-caption">Talking can be turned off — the game still plays by pictures. Sounds are short counting notes.</p>
+      </div>
+    </div>
+
+    <script src="procgen.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
