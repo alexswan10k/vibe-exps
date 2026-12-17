@@ -1,0 +1,275 @@
+=== harness2 label=after ===
+CONTROL physics .slope-btn[2]
+  .slope-btn[2]                                centre           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'choice-btn slope-btn', ' box=190x120@436,494 before=2 after=3
+  .slope-btn[2]                                svgchild         clicks=1 OK stateChg=True dispatched on polygon box=190x120@436,494 before=2 after=3
+  .slope-btn[2]                                sloppy40         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'choice-btn slope-btn', ' box=190x120@436,494 before=2 after=3
+  .slope-btn[2]                                long1200         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'choice-btn slope-btn', ' box=190x120@436,494 before=2 after=3
+  .slope-btn[2]                                sloppy+long      clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'choice-btn slope-btn', ' box=190x120@436,494 before=2 after=3
+  .slope-btn[2]                                corner           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'choice-btn slope-btn', ' box=190x120@436,494 before=2 after=3
+  .slope-btn[2]                                cdp-centre       clicks=1 OK stateChg=True  box=190x120@436,494 before=2 after=3
+CONTROL physics #rampGo[0]
+  #rampGo[0]                                   centre           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'go-btn', 'endTag': 'BUTT box=262x122@646,493 before='false/true' after='true/true'
+  #rampGo[0]                                   svgchild         EXC Page.wait_for_timeout: Target page, context or browser has been closed
+  [browser relaunched]
+  #rampGo[0]                                   sloppy40         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'go-btn', 'endTag': 'BUTT box=262x122@646,493 before='false/true' after='true/true'
+  #rampGo[0]                                   long1200         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'go-btn', 'endTag': 'BUTT box=262x122@646,493 before='false/true' after='true/true'
+  #rampGo[0]                                   sloppy+long      clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'go-btn', 'endTag': 'BUTT box=262x122@646,493 before='false/true' after='true/true'
+  #rampGo[0]                                   corner           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'go-btn', 'endTag': 'BUTT box=262x122@646,493 before='false/true' after='true/true'
+  #rampGo[0]                                   cdp-centre       clicks=1 OK stateChg=True  box=262x122@646,493 before='false/true' after='true/true'
+CONTROL physics #blockAdd[0]
+  #blockAdd[0]                                 centre           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'choice-btn wide-choice', box=270x102@12,512 before=0 after=1
+  #blockAdd[0]                                 svgchild         n/a (no SVG leaf) box=270x102@12,512
+  #blockAdd[0]                                 sloppy40         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'choice-btn wide-choice', box=270x102@12,512 before=0 after=1
+  #blockAdd[0]                                 long1200         EXC Page.evaluate: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,SuppressFullscreenFromUnfocusedView,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --optimization-guide-performance-class=8 --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --user-data-dir=/var/folders/_f/4p1d8qvn4ll210p10ftlgnhw0000gn/T/playwright_chromiumdev_profile-4rdu8r --remote-debugging-pipe --no-startup-window
+<launched> pid=42107
+[pid=42107][err] Trying to load the allocator multiple times. This is *not* supported.
+[pid=42107][err] [42111:11902312:1216/122020.805974:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=42107][err] [42111:11902389:1216/122020.806245:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=42107][err] [42111:11902312:1216/122020.807223:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=42107][err] [42111:11902389:1216/122020.807274:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=42107][err] [42111:11902312:1216/122020.807374:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=42107][err] [42111:11902389:1216/122020.807429:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=42107][err] [42129:11902529:1216/122023.381264:ERROR:sandbox/mac/system_services.cc:31] SetApplicationIsDaemon: Error Domain=NSOSStatusErrorDomain Code=-50 "paramErr: error in user parameter list" (-50)
+  [browser relaunched]
+  #blockAdd[0]                                 sloppy+long      clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'choice-btn wide-choice', box=270x102@12,512 before=0 after=1
+  #blockAdd[0]                                 corner           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'choice-btn wide-choice', box=270x102@12,512 before=0 after=1
+  #blockAdd[0]                                 cdp-centre       clicks=1 OK stateChg=True  box=270x102@12,512 before=0 after=1
+CONTROL physics #tipBtn[0]
+  #tipBtn[0]                                   centre           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'go-btn', 'endTag': 'BUTT box=316x104@592,511 before=True after=False
+  #tipBtn[0]                                   svgchild         n/a (no SVG leaf) box=317x104@592,511
+  #tipBtn[0]                                   sloppy40         EXC Page.wait_for_timeout: Target page, context or browser has been closed
+  [browser relaunched]
+  #tipBtn[0]                                   long1200         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'go-btn', 'endTag': 'BUTT box=316x104@592,511 before=True after=False
+  #tipBtn[0]                                   sloppy+long      clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'go-btn', 'endTag': 'BUTT box=316x104@592,511 before=True after=False
+  #tipBtn[0]                                   corner           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'go-btn', 'endTag': 'BUTT box=316x104@592,511 before=True after=False
+  #tipBtn[0]                                   cdp-centre       clicks=1 OK stateChg=True  box=316x104@592,511 before=True after=False
+CONTROL physics #predictLeft[0]
+  #predictLeft[0]                              centre           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'predict-card', 'endTag': box=495x202@15,198 before=None after='left'
+  #predictLeft[0]                              svgchild         n/a (no SVG leaf) box=495x202@16,198
+  #predictLeft[0]                              sloppy40         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'predict-card', 'endTag': box=495x202@15,198 before=None after='left'
+  #predictLeft[0]                              long1200         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'predict-card', 'endTag': box=495x202@15,198 before=None after='left'
+  #predictLeft[0]                              sloppy+long      clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'predict-card', 'endTag': box=495x202@15,198 before=None after='left'
+  #predictLeft[0]                              corner           clicks=0 FAIL stateChg=False {'startTag': 'BUTTON', 'startCls': 'predict-card', 'endTag': box=495x202@16,198 before=None after=None
+  #predictLeft[0]                              cdp-centre       clicks=1 OK stateChg=True  box=495x201@16,198 before=None after='left'
+CONTROL physics .bin-btn[0]
+  .bin-btn[0]                                  centre           clicks=1 OK stateChg=False {'startTag': 'BUTTON', 'startCls': 'bin-btn wiggle', 'endTag box=489x138@12,476 before='false' after='false'
+  .bin-btn[0]                                  svgchild         n/a (no SVG leaf) box=489x202@12,412
+  .bin-btn[0]                                  sloppy40         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'bin-btn', 'endTag': 'BUT box=489x202@12,412 before='false' after='true'
+  .bin-btn[0]                                  long1200         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'bin-btn', 'endTag': 'BUT box=489x212@12,402 before='false' after='true'
+  .bin-btn[0]                                  sloppy+long      clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'bin-btn', 'endTag': 'BUT box=489x212@12,402 before='false' after='true'
+  .bin-btn[0]                                  corner           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'bin-btn', 'endTag': 'BUT box=489x212@12,402 before='false' after='true'
+  .bin-btn[0]                                  cdp-centre       clicks=1 OK stateChg=True  box=489x202@12,412 before='false' after='true'
+CONTROL cats .care-card[0]
+  .care-card[0]                                centre           clicks=1 OK stateChg=False {'startTag': 'BUTTON', 'startCls': 'care-card', 'endTag': 'B box=325x138@12,325 before=0 after=0
+  .care-card[0]                                svgchild         clicks=1 OK stateChg=True dispatched on ellipse box=325x138@12,325 before=0 after=1
+  .care-card[0]                                sloppy40         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'care-card wiggle', 'endT box=325x138@12,325 before=0 after=1
+  .care-card[0]                                long1200         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'care-card wiggle', 'endT box=325x138@12,325 before=0 after=1
+  .care-card[0]                                sloppy+long      clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'care-card wiggle', 'endT box=325x138@12,325 before=0 after=1
+  .care-card[0]                                corner           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'care-card wiggle', 'endT box=325x138@12,325 before=0 after=1
+  .care-card[0]                                cdp-centre       clicks=1 OK stateChg=True  box=325x138@12,325 before=0 after=1
+CONTROL cats #scoopBtn[0]
+  #scoopBtn[0]                                 centre           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'scoop-btn hint-pulse wig box=312x130@356,486 before=0 after=1
+  #scoopBtn[0]                                 svgchild         clicks=1 OK stateChg=True dispatched on ellipse box=312x130@356,486 before=0 after=1
+  #scoopBtn[0]                                 sloppy40         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'scoop-btn hint-pulse wig box=312x130@356,486 before=0 after=1
+  #scoopBtn[0]                                 long1200         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'scoop-btn hint-pulse wig box=313x130@356,486 before=0 after=1
+  #scoopBtn[0]                                 sloppy+long      clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'scoop-btn hint-pulse wig box=314x131@355,486 before=0 after=1
+  #scoopBtn[0]                                 corner           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'scoop-btn hint-pulse wig box=313x131@355,486 before=0 after=1
+  #scoopBtn[0]                                 cdp-centre       clicks=1 OK stateChg=True  box=314x131@355,486 before=0 after=1
+CONTROL cats .feel-card[0]
+  .feel-card[0]                                centre           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'feel-card wiggle', 'endT box=317x428@12,186 before=0 after=1
+  .feel-card[0]                                svgchild         clicks=1 OK stateChg=True dispatched on ellipse box=317x428@12,186 before=0 after=1
+  .feel-card[0]                                sloppy40         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'feel-card wiggle', 'endT box=317x428@12,186 before=0 after=1
+  .feel-card[0]                                long1200         clicks=1 OK stateChg=False {'startTag': 'BUTTON', 'startCls': 'feel-card pop-in', 'endT box=317x428@12,186 before=0 after=0
+  .feel-card[0]                                sloppy+long      clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'feel-card wiggle', 'endT box=317x428@12,186 before=0 after=1
+  .feel-card[0]                                corner           clicks=1 OK stateChg=False {'startTag': 'BUTTON', 'startCls': 'feel-card pop-in', 'endT box=317x428@12,186 before=0 after=0
+  .feel-card[0]                                cdp-centre       clicks=1 OK stateChg=False  box=317x428@12,186 before=0 after=0
+CONTROL cats .count-item[0]
+  .count-item[0]                               centre           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'count-item counted pop-i box=104x104@460,322 before=0 after=1
+  .count-item[0]                               svgchild         clicks=1 OK stateChg=False dispatched on ellipse box=104x104@399,322 before=1 after=1
+  .count-item[0]                               sloppy40         clicks=1 OK stateChg=False {'startTag': 'BUTTON', 'startCls': 'count-item counted pop-i box=104x104@338,322 before=1 after=1
+  .count-item[0]                               long1200         clicks=1 OK stateChg=False {'startTag': 'BUTTON', 'startCls': 'count-item counted pop-i box=104x104@338,322 before=1 after=1
+  .count-item[0]                               sloppy+long      clicks=1 OK stateChg=False {'startTag': 'BUTTON', 'startCls': 'count-item counted pop-i box=104x104@399,335 before=1 after=1
+  .count-item[0]                               corner           clicks=1 OK stateChg=False {'startTag': 'BUTTON', 'startCls': 'count-item counted pop-i box=104x104@399,335 before=1 after=1
+  .count-item[0]                               cdp-centre       clicks=1 OK stateChg=False  box=104x104@338,335 before=1 after=1
+CONTROL shop [data-testid='toy-card'][0]
+  [data-testid='toy-card'][0]                  centre           clicks=1 OK stateChg=False {'startTag': 'BUTTON', 'startCls': 'toy-card wiggle', 'endTa box=194x114@10,262 before=0 after=0
+  [data-testid='toy-card'][0]                  svgchild         n/a (no SVG leaf) box=194x114@10,262
+  [data-testid='toy-card'][0]                  sloppy40         clicks=1 OK stateChg=False {'startTag': 'BUTTON', 'startCls': 'toy-card wiggle', 'endTa box=194x114@10,262 before=0 after=0
+  [data-testid='toy-card'][0]                  long1200         clicks=1 OK stateChg=False {'startTag': 'BUTTON', 'startCls': 'toy-card wiggle', 'endTa box=194x114@10,262 before=0 after=0
+  [data-testid='toy-card'][0]                  sloppy+long      clicks=1 OK stateChg=False {'startTag': 'BUTTON', 'startCls': 'toy-card wiggle', 'endTa box=194x114@10,262 before=0 after=0
+  [data-testid='toy-card'][0]                  corner           clicks=1 OK stateChg=False {'startTag': 'BUTTON', 'startCls': 'toy-card wiggle', 'endTa box=194x114@10,262 before=0 after=0
+  [data-testid='toy-card'][0]                  cdp-centre       clicks=1 OK stateChg=False  box=194x114@10,262 before=0 after=0
+CONTROL shop [data-testid='goto-till'][0]
+  [data-testid='goto-till'][0]                 centre           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'big-action-btn go hint-p box=421x80@604,170 before='list' after='till'
+  [data-testid='goto-till'][0]                 svgchild         n/a (no SVG leaf) box=421x80@604,170
+  [data-testid='goto-till'][0]                 sloppy40         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'big-action-btn go hint-p box=421x80@604,170 before='list' after='till'
+  [data-testid='goto-till'][0]                 long1200         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'big-action-btn go hint-p box=421x80@604,170 before='list' after='till'
+  [data-testid='goto-till'][0]                 sloppy+long      clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'big-action-btn go hint-p box=421x80@604,170 before='list' after='till'
+  [data-testid='goto-till'][0]                 corner           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'big-action-btn go hint-p box=421x80@604,170 before='list' after='till'
+  [data-testid='goto-till'][0]                 cdp-centre       clicks=1 OK stateChg=True  box=422x81@603,170 before='list' after='till'
+CONTROL shop [data-testid='coin-5'][0]
+  [data-testid='coin-5'][0]                    centre           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'coin-btn coin-5', 'endTa box=179x75@575,449 before=0 after=5
+  [data-testid='coin-5'][0]                    svgchild         clicks=1 OK stateChg=True dispatched on circle box=179x75@575,449 before=0 after=5
+  [data-testid='coin-5'][0]                    sloppy40         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'coin-btn coin-5', 'endTa box=179x75@575,449 before=0 after=5
+  [data-testid='coin-5'][0]                    long1200         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'coin-btn coin-5', 'endTa box=179x75@575,449 before=0 after=5
+  [data-testid='coin-5'][0]                    sloppy+long      clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'coin-btn coin-5', 'endTa box=179x75@575,449 before=0 after=5
+  [data-testid='coin-5'][0]                    corner           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'coin-btn coin-5', 'endTa box=179x75@575,449 before=0 after=5
+  [data-testid='coin-5'][0]                    cdp-centre       clicks=1 OK stateChg=True  box=179x75@575,449 before=0 after=5
+CONTROL shop [data-testid='clock-choice'][0]
+  [data-testid='clock-choice'][0]              centre           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'clock-choice wiggle', 'e box=313x400@32,214 before='false/0' after='false/1'
+  [data-testid='clock-choice'][0]              svgchild         clicks=1 OK stateChg=True dispatched on circle box=313x400@32,214 before='false/0' after='true/0'
+  [data-testid='clock-choice'][0]              sloppy40         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'clock-choice wiggle', 'e box=313x400@32,214 before='false/0' after='false/1'
+  [data-testid='clock-choice'][0]              long1200         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'clock-choice', 'endTag': box=313x400@32,214 before='false/0' after='true/0'
+  [data-testid='clock-choice'][0]              sloppy+long      clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'clock-choice wiggle', 'e box=313x400@32,214 before='false/0' after='false/1'
+  [data-testid='clock-choice'][0]              corner           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'clock-choice', 'endTag': box=313x400@32,214 before='false/0' after='true/0'
+  [data-testid='clock-choice'][0]              cdp-centre       clicks=1 OK stateChg=True  box=313x400@32,214 before='false/0' after='true/0'
+CONTROL shop [data-testid='hour-num-3'][0]
+  [data-testid='hour-num-3'][0]                centre           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'num-btn', 'endTag': 'BUT box=102x72@730,244 before=4 after=3
+  [data-testid='hour-num-3'][0]                svgchild         n/a (no SVG leaf) box=102x72@730,244
+  [data-testid='hour-num-3'][0]                sloppy40         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'num-btn', 'endTag': 'BUT box=102x72@730,244 before=12 after=3
+  [data-testid='hour-num-3'][0]                long1200         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'num-btn', 'endTag': 'BUT box=102x72@730,244 before=11 after=3
+  [data-testid='hour-num-3'][0]                sloppy+long      clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'num-btn', 'endTag': 'BUT box=102x72@730,244 before=2 after=3
+  [data-testid='hour-num-3'][0]                corner           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'num-btn', 'endTag': 'BUT box=102x72@730,244 before=8 after=3
+  [data-testid='hour-num-3'][0]                cdp-centre       clicks=1 OK stateChg=True  box=102x72@730,244 before=12 after=3
+CONTROL shop [data-testid='minute-zone-30'][0]
+  [data-testid='minute-zone-30'][0]            centre           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'minute-zone-btn', 'endTa box=211x76@730,198 before=0 after=30
+  [data-testid='minute-zone-30'][0]            svgchild         n/a (no SVG leaf) box=211x76@730,198
+  [data-testid='minute-zone-30'][0]            sloppy40         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'minute-zone-btn', 'endTa box=211x76@730,198 before=0 after=30
+  [data-testid='minute-zone-30'][0]            long1200         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'minute-zone-btn', 'endTa box=211x76@730,198 before=0 after=30
+  [data-testid='minute-zone-30'][0]            sloppy+long      clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'minute-zone-btn', 'endTa box=211x76@730,198 before=0 after=30
+  [data-testid='minute-zone-30'][0]            corner           clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'minute-zone-btn', 'endTa box=211x76@730,198 before=0 after=30
+  [data-testid='minute-zone-30'][0]            cdp-centre       clicks=1 OK stateChg=True  box=211x76@730,198 before=0 after=30
+CONTROL shop [data-testid='clock-check'][0]
+  [data-testid='clock-check'][0]               centre           clicks=1 OK stateChg=False {'startTag': 'BUTTON', 'startCls': 'check-btn', 'endTag': 'B box=430x76@511,492 before='false' after='false'
+  [data-testid='clock-check'][0]               svgchild         n/a (no SVG leaf) box=430x76@511,492
+  [data-testid='clock-check'][0]               sloppy40         clicks=1 OK stateChg=False {'startTag': 'BUTTON', 'startCls': 'check-btn', 'endTag': 'B box=430x76@511,492 before='false' after='false'
+  [data-testid='clock-check'][0]               long1200         clicks=1 OK stateChg=False {'startTag': 'BUTTON', 'startCls': 'check-btn', 'endTag': 'B box=430x76@511,492 before='false' after='false'
+  [data-testid='clock-check'][0]               sloppy+long      clicks=1 OK stateChg=False {'startTag': 'BUTTON', 'startCls': 'check-btn', 'endTag': 'B box=430x76@511,492 before='false' after='false'
+  [data-testid='clock-check'][0]               corner           clicks=1 OK stateChg=False {'startTag': 'BUTTON', 'startCls': 'check-btn', 'endTag': 'B box=430x76@511,492 before='false' after='false'
+  [data-testid='clock-check'][0]               cdp-centre       clicks=1 OK stateChg=False  box=430x76@511,492 before='false' after='false'
+CONTROL words #rhymeChoices button[0]
+  #rhymeChoices button[0]                      centre           clicks=1 OK stateChg=None {'startTag': 'BUTTON', 'startCls': 'choice-btn wiggle', 'end box=319x237@12,271 
+  #rhymeChoices button[0]                      svgchild         n/a (no SVG leaf) box=319x237@12,271
+  #rhymeChoices button[0]                      sloppy40         clicks=1 OK stateChg=None {'startTag': 'BUTTON', 'startCls': 'choice-btn wiggle', 'end box=319x237@12,271 
+  #rhymeChoices button[0]                      long1200         clicks=1 OK stateChg=None {'startTag': 'BUTTON', 'startCls': 'choice-btn wiggle', 'end box=319x237@12,271 
+  #rhymeChoices button[0]                      sloppy+long      clicks=1 OK stateChg=None {'startTag': 'BUTTON', 'startCls': 'choice-btn wiggle', 'end box=319x237@12,271 
+  #rhymeChoices button[0]                      corner           clicks=1 OK stateChg=None {'startTag': 'BUTTON', 'startCls': 'choice-btn is-correct po box=319x237@12,271 
+  #rhymeChoices button[0]                      cdp-centre       clicks=1 OK stateChg=None  box=319x237@12,271 
+CONTROL words #buildTiles button[0]
+  #buildTiles button[0]                        centre           clicks=1 OK stateChg=None {'startTag': 'BUTTON', 'startCls': 'choice-btn tile-btn tile box=319x149@12,359 
+  #buildTiles button[0]                        svgchild         n/a (no SVG leaf) box=319x149@12,359
+  #buildTiles button[0]                        sloppy40         clicks=1 OK stateChg=None {'startTag': 'BUTTON', 'startCls': 'choice-btn tile-btn tile box=332x155@6,356 
+  #buildTiles button[0]                        long1200         clicks=1 OK stateChg=None {'startTag': 'BUTTON', 'startCls': 'choice-btn tile-btn tile box=319x149@12,359 
+  #buildTiles button[0]                        sloppy+long      clicks=1 OK stateChg=None {'startTag': 'BUTTON', 'startCls': 'choice-btn tile-btn tile box=319x149@12,359 
+  #buildTiles button[0]                        corner           clicks=1 OK stateChg=None {'startTag': 'BUTTON', 'startCls': 'choice-btn tile-btn tile box=319x149@12,359 
+  #buildTiles button[0]                        cdp-centre       clicks=1 OK stateChg=None  box=332x155@6,356 
+CONTROL words #storyCards button[0]
+  #storyCards button[0]                        centre           clicks=1 OK stateChg=None {'startTag': 'BUTTON', 'startCls': 'choice-btn wiggle', 'end box=234x192@12,316 
+  #storyCards button[0]                        svgchild         n/a (no SVG leaf) box=234x192@12,316
+  #storyCards button[0]                        sloppy40         clicks=1 OK stateChg=None {'startTag': 'BUTTON', 'startCls': 'choice-btn is-placed pop box=243x200@7,312 
+  #storyCards button[0]                        long1200         clicks=1 OK stateChg=None {'startTag': 'BUTTON', 'startCls': 'choice-btn wiggle', 'end box=319x192@12,316 
+  #storyCards button[0]                        sloppy+long      clicks=1 OK stateChg=None {'startTag': 'BUTTON', 'startCls': 'choice-btn wiggle', 'end box=234x192@12,316 
+  #storyCards button[0]                        corner           clicks=1 OK stateChg=None {'startTag': 'BUTTON', 'startCls': 'choice-btn wiggle', 'end box=234x192@12,316 
+  #storyCards button[0]                        cdp-centre       clicks=1 OK stateChg=None  box=242x199@8,313 
+CONTROL shop hour-hit circle[data-hour-hit=3] (dispatch on SVG circle)
+  hour-hit svgchild clicks=1 setHour 12->3 on circle circle
+  [data-hour-hit='3'][0]                       centre           clicks=1 OK stateChg=True {'startTag': 'circle', 'startCls': 'clock-num-hit', 'endTag' box=71x71@413,367 before=12 after=3
+  hour-hit via generic centre dispatch: ok
+CLOCK ENTRY (flow preset 5, startClock() no arg): {'flow': 5, 'mode': 'set', 'hasChoices': False, 'hasNumPad': True}
+CLOCK ENTRY via home button (fresh page): {'flow': 0, 'mode': 'recognise', 'nChoices': 3}
+CLOCK RECOGNISE correct-choice -> {'done': True, 'hasAgain': True}
+CLOCK AGAIN progression -> {'flow': 1, 'mode': 'set'} (expect flow 1 / set)
+OVERLAP [physics ramp] [{'btn': 'homeBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}, {'btn': 'speakBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}, {'btn': 'muteBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}]
+OVERLAP [physics seesaw] [{'btn': 'homeBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}, {'btn': 'speakBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}, {'btn': 'muteBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}]
+OVERLAP [physics sort] [{'btn': 'homeBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}, {'btn': 'speakBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}, {'btn': 'muteBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}, {'btn': 'sortChange', 'pct': 84, 'other': 'DIV.sort-top', 'w': 72, 'h': 72}, {'btn': 'sortItem', 'pct': 72, 'other': 'SPAN.bubble-pics', 'w': 210, 'h': 210}]
+OVERLAP [cats care] [{'btn': 'homeBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}, {'btn': 'speakBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}, {'btn': 'parentBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}, {'btn': 'careThought', 'pct': 72, 'other': 'rect.', 'w': 150, 'h': 150}]
+OVERLAP [cats feelings] [{'btn': 'homeBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}, {'btn': 'speakBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}, {'btn': 'parentBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}]
+OVERLAP [cats count] [{'btn': 'homeBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}, {'btn': 'speakBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}, {'btn': 'parentBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}]
+OVERLAP [shop shop-list] [{'btn': 'home-btn', 'pct': 84, 'other': 'DIV.top-left', 'w': 72, 'h': 72}]
+OVERLAP [shop shop-till] [{'btn': 'home-btn', 'pct': 84, 'other': 'DIV.top-left', 'w': 72, 'h': 72}, {'btn': 'coin-btn coin-20', 'pct': 92, 'other': 'BUTTON.parents-btn', 'w': 367, 'h': 72}]
+OVERLAP [shop clock-recognise] [{'btn': 'home-btn', 'pct': 84, 'other': 'DIV.top-left', 'w': 72, 'h': 72}, {'btn': 'clock-choice', 'pct': 96, 'other': 'BUTTON.parents-btn', 'w': 313, 'h': 400}]
+OVERLAP [shop clock-set] [{'btn': 'home-btn', 'pct': 84, 'other': 'DIV.top-left', 'w': 72, 'h': 72}]
+OVERLAP [words rhyme] [{'btn': 'homeBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}, {'btn': 'speakBtn', 'pct': 84, 'other': 'HEADER.', 'w': 72, 'h': 72}]
+BOTTOM[physics ramp @1024x768] appH=624 clipped=NONE
+BOTTOM[physics ramp @1024x720] appH=576 clipped=NONE
+BOTTOM[physics ramp @1024x672] appH=528 clipped=NONE
+BOTTOM[physics ramp @1024x600] appH=456 clipped=NONE
+BOTTOM[physics seesaw @1024x768] appH=624 clipped=NONE
+BOTTOM[physics seesaw @1024x720] appH=576 clipped=NONE
+BOTTOM[physics seesaw @1024x672] appH=528 clipped=NONE
+BOTTOM[physics seesaw @1024x600] appH=456 clipped=NONE
+BOTTOM[physics sort @1024x768] appH=624 clipped=NONE
+BOTTOM[physics sort @1024x720] appH=576 clipped=NONE
+BOTTOM[physics sort @1024x672] appH=528 clipped=NONE
+BOTTOM[physics sort @1024x600] appH=456 clipped=NONE
+BOTTOM[cats care @1024x768] appH=624 clipped=NONE
+BOTTOM[cats care @1024x720] appH=576 clipped=NONE
+BOTTOM[cats care @1024x672] appH=528 clipped=NONE
+BOTTOM[cats care @1024x600] appH=456 clipped=NONE
+BOTTOM[cats feelings @1024x768] appH=624 clipped=NONE
+BOTTOM[cats feelings @1024x720] appH=576 clipped=NONE
+BOTTOM[cats feelings @1024x672] appH=528 clipped=NONE
+BOTTOM[cats feelings @1024x600] appH=456 clipped=NONE
+BOTTOM[cats count @1024x768] appH=624 clipped=NONE
+BOTTOM[cats count @1024x720] appH=576 clipped=NONE
+BOTTOM[cats count @1024x672] appH=528 clipped=NONE
+BOTTOM[cats count @1024x600] appH=456 clipped=NONE
+BOTTOM[shop shop-list @1024x768] appH=624 clipped=NONE
+BOTTOM[shop shop-list @1024x720] appH=576 clipped=NONE
+BOTTOM[shop shop-list @1024x672] appH=528 clipped=NONE
+BOTTOM[shop shop-list @1024x600] appH=456 clipped=[{'btn': 'toy-card', 'b': 494, 'appB': 456, 'ih': 600, 'r': 204, 'iw': 1024, 'h': 114}, {'btn': 'toy-card', 'b': 494, 'appB': 456, 'ih': 600, 'r': 407, 'iw': 1024, 'h': 114}, {'btn': 'toy-card', 'b': 494, 'appB': 456, 'ih': 600, 'r': 609, 'iw': 1024, 'h': 114}]
+BOTTOM[shop shop-till @1024x768] appH=624 clipped=NONE
+BOTTOM[shop shop-till @1024x720] appH=576 clipped=[{'btn': 'coin-btn coin-20', 'b': 604, 'appB': 576, 'ih': 720, 'r': 942, 'iw': 1024, 'h': 72}]
+BOTTOM[shop shop-till @1024x672] appH=528 clipped=[{'btn': 'coin-btn coin-20', 'b': 596, 'appB': 528, 'ih': 672, 'r': 942, 'iw': 1024, 'h': 72}]
+BOTTOM[shop shop-till @1024x600] appH=456 clipped=[{'btn': 'takeback-btn', 'b': 515, 'appB': 456, 'ih': 600, 'r': 556, 'iw': 1024, 'h': 72}, {'btn': 'coin-btn coin-5', 'b': 516, 'appB': 456, 'ih': 600, 'r': 755, 'iw': 1024, 'h': 75}, {'btn': 'coin-btn coin-10', 'b': 516, 'appB': 456, 'ih': 600, 'r': 942, 'iw': 1024, 'h': 75}, {'btn': 'coin-btn coin-20', 'b': 596, 'appB': 456, 'ih': 600, 'r': 942, 'iw': 1024, 'h': 72}]
+BOTTOM[shop clock-rec @1024x768] appH=624 clipped=NONE
+BOTTOM[shop clock-rec @1024x720] appH=576 clipped=NONE
+BOTTOM[shop clock-rec @1024x672] appH=528 clipped=NONE
+BOTTOM[shop clock-rec @1024x600] appH=456 clipped=NONE
+BOTTOM[shop clock-set @1024x768] appH=624 clipped=NONE
+BOTTOM[shop clock-set @1024x720] appH=576 clipped=NONE
+BOTTOM[shop clock-set @1024x672] appH=528 clipped=NONE
+BOTTOM[shop clock-set @1024x600] appH=456 clipped=[{'btn': 'check-btn', 'b': 469, 'appB': 456, 'ih': 600, 'r': 905, 'iw': 1024, 'h': 76}]
+BOTTOM[words rhyme @1024x768] appH=624 clipped=NONE
+BOTTOM[words rhyme @1024x720] appH=576 clipped=NONE
+BOTTOM[words rhyme @1024x672] appH=528 clipped=NONE
+BOTTOM[words rhyme @1024x600] appH=456 clipped=NONE
+PAGE ERRORS: none
+=== SVG-matches sabotage pass ===
+SABOTAGE CONTROL physics .slope-btn[2] svgchild
+  .slope-btn[2]                                svgchild         clicks=1 OK stateChg=True dispatched on polygon box=190x120@436,494 before=2 after=3
+  .slope-btn[2]                                sloppy40         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'choice-btn slope-btn', ' box=190x120@436,494 before=2 after=3
+SABOTAGE CONTROL cats .care-card[0] svgchild
+  .care-card[0]                                svgchild         clicks=1 OK stateChg=True dispatched on ellipse box=325x138@12,325 before=0 after=1
+  .care-card[0]                                sloppy40         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'care-card wiggle', 'endT box=325x138@12,325 before=0 after=1
+SABOTAGE CONTROL shop [data-testid='coin-5'][0] svgchild
+  [data-testid='coin-5'][0]                    svgchild         clicks=1 OK stateChg=True dispatched on circle box=179x75@575,449 before=0 after=5
+  [data-testid='coin-5'][0]                    sloppy40         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'coin-btn coin-5', 'endTa box=179x75@575,449 before=0 after=5
+SABOTAGE CONTROL shop [data-testid='clock-choice'][0] svgchild
+  [data-testid='clock-choice'][0]              svgchild         clicks=1 OK stateChg=True dispatched on circle box=313x400@32,214 before='false/0' after='true/0'
+  [data-testid='clock-choice'][0]              sloppy40         clicks=1 OK stateChg=True {'startTag': 'BUTTON', 'startCls': 'clock-choice wiggle', 'e box=313x400@32,214 before='false/0' after='false/1'
+SABOTAGE PAGE ERRORS: none
+=== SUMMARY after ===
+SUMMARY physics .slope-btn[2]                                {'centre': 'ok', 'svgchild': 'ok', 'sloppy40': 'ok', 'long1200': 'ok', 'sloppy+long': 'ok', 'corner': 'ok', 'cdp-centre': 'ok'}
+SUMMARY physics #rampGo[0]                                   {'centre': 'ok', 'svgchild': 'exc', 'sloppy40': 'ok', 'long1200': 'ok', 'sloppy+long': 'ok', 'corner': 'ok', 'cdp-centre': 'ok'}
+SUMMARY physics #blockAdd[0]                                 {'centre': 'ok', 'svgchild': 'na', 'sloppy40': 'ok', 'long1200': 'exc', 'sloppy+long': 'ok', 'corner': 'ok', 'cdp-centre': 'ok'}
+SUMMARY physics #tipBtn[0]                                   {'centre': 'ok', 'svgchild': 'na', 'sloppy40': 'exc', 'long1200': 'ok', 'sloppy+long': 'ok', 'corner': 'ok', 'cdp-centre': 'ok'}
+SUMMARY physics #predictLeft[0]                              {'centre': 'ok', 'svgchild': 'na', 'sloppy40': 'ok', 'long1200': 'ok', 'sloppy+long': 'ok', 'corner': 'fail', 'cdp-centre': 'ok'}
+SUMMARY physics .bin-btn[0]                                  {'centre': 'ok', 'svgchild': 'na', 'sloppy40': 'ok', 'long1200': 'ok', 'sloppy+long': 'ok', 'corner': 'ok', 'cdp-centre': 'ok'}
+SUMMARY cats .care-card[0]                                   {'centre': 'ok', 'svgchild': 'ok', 'sloppy40': 'ok', 'long1200': 'ok', 'sloppy+long': 'ok', 'corner': 'ok', 'cdp-centre': 'ok'}
+SUMMARY cats #scoopBtn[0]                                    {'centre': 'ok', 'svgchild': 'ok', 'sloppy40': 'ok', 'long1200': 'ok', 'sloppy+long': 'ok', 'corner': 'ok', 'cdp-centre': 'ok'}
+SUMMARY cats .feel-card[0]                                   {'centre': 'ok', 'svgchild': 'ok', 'sloppy40': 'ok', 'long1200': 'ok', 'sloppy+long': 'ok', 'corner': 'ok', 'cdp-centre': 'ok'}
+SUMMARY cats .count-item[0]                                  {'centre': 'ok', 'svgchild': 'ok', 'sloppy40': 'ok', 'long1200': 'ok', 'sloppy+long': 'ok', 'corner': 'ok', 'cdp-centre': 'ok'}
+SUMMARY shop [data-testid='toy-card'][0]                     {'centre': 'ok', 'svgchild': 'na', 'sloppy40': 'ok', 'long1200': 'ok', 'sloppy+long': 'ok', 'corner': 'ok', 'cdp-centre': 'ok'}
+SUMMARY shop [data-testid='goto-till'][0]                    {'centre': 'ok', 'svgchild': 'na', 'sloppy40': 'ok', 'long1200': 'ok', 'sloppy+long': 'ok', 'corner': 'ok', 'cdp-centre': 'ok'}
+SUMMARY shop [data-testid='coin-5'][0]                       {'centre': 'ok', 'svgchild': 'ok', 'sloppy40': 'ok', 'long1200': 'ok', 'sloppy+long': 'ok', 'corner': 'ok', 'cdp-centre': 'ok'}
+SUMMARY shop [data-testid='clock-choice'][0]                 {'centre': 'ok', 'svgchild': 'ok', 'sloppy40': 'ok', 'long1200': 'ok', 'sloppy+long': 'ok', 'corner': 'ok', 'cdp-centre': 'ok'}
+SUMMARY shop [data-testid='hour-num-3'][0]                   {'centre': 'ok', 'svgchild': 'na', 'sloppy40': 'ok', 'long1200': 'ok', 'sloppy+long': 'ok', 'corner': 'ok', 'cdp-centre': 'ok'}
+SUMMARY shop [data-testid='minute-zone-30'][0]               {'centre': 'ok', 'svgchild': 'na', 'sloppy40': 'ok', 'long1200': 'ok', 'sloppy+long': 'ok', 'corner': 'ok', 'cdp-centre': 'ok'}
+SUMMARY shop [data-testid='clock-check'][0]                  {'centre': 'ok', 'svgchild': 'na', 'sloppy40': 'ok', 'long1200': 'ok', 'sloppy+long': 'ok', 'corner': 'ok', 'cdp-centre': 'ok'}
+SUMMARY words #rhymeChoices button[0]                        {'centre': 'ok', 'svgchild': 'na', 'sloppy40': 'ok', 'long1200': 'ok', 'sloppy+long': 'ok', 'corner': 'ok', 'cdp-centre': 'ok'}
+SUMMARY words #buildTiles button[0]                          {'centre': 'ok', 'svgchild': 'na', 'sloppy40': 'ok', 'long1200': 'ok', 'sloppy+long': 'ok', 'corner': 'ok', 'cdp-centre': 'ok'}
+SUMMARY words #storyCards button[0]                          {'centre': 'ok', 'svgchild': 'na', 'sloppy40': 'ok', 'long1200': 'ok', 'sloppy+long': 'ok', 'corner': 'ok', 'cdp-centre': 'ok'}

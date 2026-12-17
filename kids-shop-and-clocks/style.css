@@ -110,6 +110,8 @@ button *,[data-narrate] *,.speakable *,.narratable-text *{pointer-events:none}
 .progress-bar{height:26px;border-radius:999px;background:#e2e8f0;border:3px solid #94a3b8;overflow:hidden}
 .progress-fill{height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#22c55e);transition:width .35s ease}
 .coin-area{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.9);border:3px solid #bae6fd;border-radius:20px;padding:8px 10px}
+.till-main{display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0}
+.till-left{display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0}
 .coin-stack{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:52px}
 .stack-coin{width:48px;height:48px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;color:#fff;border:3px solid rgba(15,23,42,.35);box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
 .stack-empty{font-size:34px;opacity:.5}
@@ -143,7 +145,7 @@ button *,[data-narrate] *,.speakable *,.narratable-text *{pointer-events:none}
 /* ---------- clock ---------- */
 .clock-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1 1 auto;min-height:0;align-items:stretch}
 .clock-choice{border-radius:24px;background:#fff;border:5px solid #93c5fd;box-shadow:0 5px 12px rgba(15,23,42,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;min-height:150px;min-width:0}
-.clock-choice svg{width:100%;max-width:190px;height:auto}
+.clock-choice svg{width:170px;height:170px;max-width:100%}
 .clock-choice .choice-sky{font-size:26px;line-height:1}
 .clock-set-layout{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;align-items:center}
 .clock-main{flex:0 0 auto;display:flex;align-items:center;justify-content:center}
@@ -254,7 +256,7 @@ button *,[data-narrate] *,.speakable *,.narratable-text *{pointer-events:none}
   .big-clock.has-minutes{width:240px;width:min(88vw,22.5vh,270px);height:240px;height:min(88vw,22.5vh,270px)}
 }
 @media (orientation:landscape) and (min-width:700px){
-  .clock-choice svg{max-width:320px}
+  .clock-choice svg{width:260px;height:260px;width:min(36vh,300px);height:min(36vh,300px);max-width:100%}
   .toy-card .toy-emoji{font-size:72px}
   .toy-card .price-tag{font-size:26px;padding:3px 14px}
   .basket-slot{min-height:104px;font-size:46px}
@@ -373,4 +375,78 @@ html.legacy-gap .home-view>*+*,html.legacy-gap .shop-layout>*+*,html.legacy-gap 
 @media (orientation:portrait) and (max-width:700px){
   html.legacy-gap .shop-layout .shelf{flex:1 1 100%;}
   html.legacy-gap .shop-layout .basket-panel{flex:1 1 100%;}
+}
+/* ---- Pass-2 vp-short compactions: keyed on the APP height (html.vp-short,
+   set by JS when the visible shell is <=700px after the iPad-Safari reserve),
+   not the raw viewport media height. On the real iPad the viewport reports
+   768 while the visible shell is ~624, so max-height media alone never
+   engaged and the GO button / coin row sat below the fold. All play
+   targets stay >=72px; shop list and till reflow to two columns in
+   landscape instead of stacking past the bottom (owner retest). ---- */
+html.vp-short .shop-layout{padding-bottom:56px;gap:6px}
+html.vp-short .till-layout{padding-bottom:56px;gap:6px}
+html.vp-short .toy-card{min-height:72px;padding:4px}
+html.vp-short .toy-card .toy-emoji{font-size:34px}
+html.vp-short .toy-card .price-tag{font-size:18px;padding:1px 8px}
+html.vp-short .dots i{width:8px;height:8px}
+html.vp-short .list-chip{width:56px;height:56px;font-size:32px}
+html.vp-short .basket-slot{min-height:72px;font-size:28px}
+html.vp-short .eq-total{font-size:22px;padding:2px 8px}
+html.vp-short .keeper-face{font-size:36px}
+html.vp-short .scan-item{font-size:24px}
+html.vp-short .scan-row{padding:4px 8px}
+html.vp-short .num-card{min-height:72px;padding:4px 10px}
+html.vp-short .num-card .num-big{font-size:30px}
+html.vp-short .progress-bar{height:18px;border-width:2px}
+html.vp-short .coin-btn{min-height:72px}
+html.vp-short .coin-area{flex-direction:row;align-items:center;flex:0 0 auto}
+html.vp-short .coin-area .coin-stack{flex:1 1 auto;min-height:44px}
+html.vp-short .coin-area .takeback-btn{flex:0 0 auto}
+html.vp-short .stack-coin{width:42px;height:42px;font-size:15px}
+html.vp-short .clock-choice svg{width:150px;height:150px;max-width:100%}
+html.vp-short .clock-choice .choice-sky{font-size:20px}
+@media (orientation:landscape){
+  html.vp-short .shop-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"list next" "shelf basket";align-content:start}
+  html.vp-short .shop-layout .list-card,html.vp-short .shop-layout .purse-card{grid-area:list}
+  html.vp-short .shop-layout .shop-next-row{grid-area:next}
+  html.vp-short .shop-layout .shelf{grid-area:shelf}
+  html.vp-short .shop-layout .basket-panel{grid-area:basket}
+  /* till: left column (totals/progress/coin-area) beside the coin column */
+  html.vp-short .till-main{flex-direction:row;align-items:flex-start}
+  html.vp-short .till-left{flex:1 1 58%}
+  html.vp-short .till-layout .coin-row{flex:1 1 42%;display:flex;flex-wrap:wrap;align-content:flex-start}
+  html.vp-short .till-layout .coin-row .coin-btn{flex:1 1 42%}
+  /* legacy-gap (Safari 10, no grid): flex row-wrap equivalents */
+  html.legacy-gap.vp-short .shop-layout{display:flex;flex-direction:row;flex-wrap:wrap;align-content:flex-start}
+  html.legacy-gap.vp-short .shop-layout .list-card,html.legacy-gap.vp-short .shop-layout .purse-card{flex:1 1 58%;order:1}
+  html.legacy-gap.vp-short .shop-layout .shop-next-row{flex:1 1 38%;order:2}
+  html.legacy-gap.vp-short .shop-layout .shelf{flex:1 1 58%;order:3}
+  html.legacy-gap.vp-short .shop-layout .basket-panel{flex:1 1 38%;order:4}
+  html.legacy-gap.vp-short .till-left>*+*{margin-top:6px}
+  html.legacy-gap.vp-short .till-main>*+*{margin-left:6px}
+}
+html.legacy-gap .till-left>*+*{margin-top:8px}
+html.legacy-gap .till-main>*+*{margin-left:8px}
+@media (orientation:landscape) and (min-width:700px){
+  html.vp-short .big-clock,html.vp-short .big-clock.has-minutes{width:220px;height:220px}
+  html.vp-short .number-pad{grid-template-columns:repeat(6,1fr)}
+}
+.clock-choices{padding-bottom:56px}
+html.vp-veryshort .toy-card{gap:0}
+html.vp-veryshort .toy-card .toy-emoji{font-size:28px}
+html.vp-veryshort .toy-card .price-tag{font-size:16px;padding:0 8px;line-height:1.1}
+html.vp-veryshort .dots{display:none}
+html.vp-veryshort .list-chip{width:48px;height:48px;font-size:28px}
+html.vp-veryshort .till-layout .coin-row .coin-btn{flex:1 1 30%}
+html.vp-veryshort .minute-zone-btn{min-height:72px}
+html.vp-veryshort .check-btn{min-height:72px}
+html.vp-veryshort .clock-controls{gap:4px}
+html.legacy-gap.vp-veryshort .clock-controls>*+*{margin-top:4px}
+@media (orientation:landscape){
+  /* legacy-gap turns .number-pad into wrapping flex, so the 6-column
+     grid rule above needs this flex equivalent (2 rows of 6). */
+  html.legacy-gap.vp-short .number-pad .num-btn{flex:1 1 14%}
+  /* 6-across number pad needs a wider controls column than the 430px
+     landscape cap (6 x 72px targets + legacy margins = 472px). */
+  html.vp-short .clock-controls{max-width:600px}
 }
