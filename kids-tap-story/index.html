@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Tap-a-Story — Tap Words, Hear Stories</title>
+    <meta name="description" content="A short-story reading game for a 5-year-old who cannot read yet: tap every word to hear it, fill the missing word, and choose what happens next. Offline procedural stories, no reading required." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="style.css" />
+  <script>if(!("gap" in document.documentElement.style)){document.documentElement.classList.add("legacy-gap");}</script></head>
+  <body>
+    <div id="app">
+      <!-- ======= Top bar (always: big Home + hear-again) ======= -->
+      <header id="topbar">
+        <button id="homeBtn" class="icon-btn" type="button" aria-label="Home">🏠</button>
+        <div id="stationTitle"><span id="stationTitleIcon" aria-hidden="true">📖</span><span id="stationTitleText">Tap-a-Story</span><span class="speaker-badge" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="#22304a"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="#22304a" stroke-width="2.1" stroke-linecap="round"/></svg></span></div>
+        <button id="speakBtn" class="icon-btn" type="button" aria-label="Hear it again"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="#22304a"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="#22304a" stroke-width="2.1" stroke-linecap="round"/></svg></button>
+      </header>
+
+      <!-- ======= HOME ======= -->
+      <section id="screen-home" class="screen active" aria-label="Choose a story game">
+        <div class="home-hero">
+          <div class="mascot" aria-hidden="true">🦜</div>
+          <button type="button" class="bubble" id="homeBubble" aria-label="Hear the instruction">
+            <span class="bubble-pics" aria-hidden="true">👆 📖 🧩 🔀</span>
+            <span class="bubble-text" id="bubbleText">Tap a picture to hear a story!<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="#22304a"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="#22304a" stroke-width="2.1" stroke-linecap="round"/></svg></span>
+          </button>
+        </div>
+        <div class="home-cards">
+          <button class="home-card card-read" type="button" data-goto="read" aria-label="Read a Story">
+            <span class="card-art" aria-hidden="true">📖 🐱</span>
+            <span class="card-label">Read a Story</span>
+            <span class="card-sub" aria-hidden="true">👆 🔊</span>
+          </button>
+          <button class="home-card card-fill" type="button" data-goto="fill" aria-label="Missing Word">
+            <span class="card-art" aria-hidden="true">🧩 🍎</span>
+            <span class="card-label">Missing Word</span>
+            <span class="card-sub" aria-hidden="true">❓ 👆</span>
+          </button>
+          <button class="home-card card-branch" type="button" data-goto="branch" aria-label="What Happens Next">
+            <span class="card-art" aria-hidden="true">🐶 ➡️ 🎂</span>
+            <span class="card-label">What Happens Next</span>
+            <span class="card-sub" aria-hidden="true">🔀 ✨</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ======= 1. READ-A-STORY ======= -->
+      <section id="screen-read" class="screen" aria-label="Read a Story">
+        <div class="sentence-shell">
+          <div class="side-pic" id="readSidePic" aria-hidden="true">👧</div>
+          <div class="sentence-card" id="readSentence" role="group" aria-label="Story words. Tap a word to hear it."></div>
+        </div>
+        <div class="progress-dots" id="readDots" aria-hidden="true"></div>
+        <div class="bottom-bar" id="readBottomBar">
+          <button id="readSpeaker" class="speaker-big" type="button" aria-label="Hear the whole sentence"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="#22304a"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="#22304a" stroke-width="2.1" stroke-linecap="round"/></svg></button>
+          <button id="readNext" class="coconut-btn" type="button" aria-label="Next sentence"><span class="coconut-pic" aria-hidden="true">🥥</span><span class="coconut-arrow" aria-hidden="true">➡️</span></button>
+        </div>
+        <div class="finish-row hidden" id="readFinish">
+          <button id="readNew" class="finish-btn" type="button" aria-label="New story"><span aria-hidden="true">🔁</span><span aria-hidden="true">🥥</span></button>
+          <button id="readHome" class="finish-btn finish-home" type="button" aria-label="Home">🏠</button>
+        </div>
+      </section>
+
+      <!-- ======= 2. FILL THE MISSING WORD ======= -->
+      <section id="screen-fill" class="screen" aria-label="Missing Word">
+        <button id="fillPrompt" class="prompt-card" type="button" aria-label="Hear the question">
+          <span class="prompt-pic" id="fillHeroPic" aria-hidden="true">👧</span>
+          <span class="prompt-words">
+            <span class="prompt-q" id="fillPromptText">Which word fits the picture?</span>
+            <span class="prompt-hint" aria-hidden="true">👆 🧩 ❓</span>
+          </span>
+          <span class="prompt-speaker" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="#22304a"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="#22304a" stroke-width="2.1" stroke-linecap="round"/></svg></span>
+        </button>
+        <div class="sentence-card sentence-card-fill" id="fillSentence" role="group" aria-label="Sentence with a missing word. Tap the picture clue."></div>
+        <div class="choice-row" id="fillChoices"></div>
+        <div class="bottom-bar bottom-bar-fill">
+          <button id="fillNext" class="coconut-btn" type="button" aria-label="Next sentence"><span class="coconut-pic" aria-hidden="true">🥥</span><span class="coconut-arrow" aria-hidden="true">➡️</span></button>
+        </div>
+      </section>
+
+      <!-- ======= 3. CHOOSE WHAT HAPPENS NEXT ======= -->
+      <section id="screen-branch" class="screen" aria-label="What Happens Next">
+        <div class="branch-wrap" id="branchSentenceWrap">
+          <div class="sentence-shell">
+            <div class="side-pic" id="branchSidePic" aria-hidden="true">👧</div>
+            <div class="sentence-card" id="branchSentence" role="group" aria-label="Story words. Tap a word to hear it."></div>
+          </div>
+          <div class="progress-dots" id="branchDots" aria-hidden="true"></div>
+          <div class="bottom-bar" id="branchBottomBar">
+            <button id="branchSpeaker" class="speaker-big" type="button" aria-label="Hear the whole sentence"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="#22304a"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="#22304a" stroke-width="2.1" stroke-linecap="round"/></svg></button>
+            <button id="branchNext" class="coconut-btn" type="button" aria-label="Next"><span class="coconut-pic" aria-hidden="true">🥥</span><span class="coconut-arrow" aria-hidden="true">➡️</span></button>
+          </div>
+          <div class="finish-row hidden" id="branchFinish">
+            <button id="branchNew" class="finish-btn" type="button" aria-label="New story"><span aria-hidden="true">🔁</span><span aria-hidden="true">🥥</span></button>
+            <button id="branchHome" class="finish-btn finish-home" type="button" aria-label="Home">🏠</button>
+          </div>
+        </div>
+        <div class="branch-wrap hidden" id="branchDecideWrap">
+          <button id="branchPrompt" class="prompt-card" type="button" aria-label="Hear the question">
+            <span class="prompt-pic" id="branchPromptPic" aria-hidden="true">👧</span>
+            <span class="prompt-words">
+              <span class="prompt-q" id="branchPromptText">What does Mia do next?</span>
+              <span class="prompt-hint" aria-hidden="true">👆 🔀</span>
+            </span>
+            <span class="prompt-speaker" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="#22304a"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="#22304a" stroke-width="2.1" stroke-linecap="round"/></svg></span>
+          </button>
+          <div class="choice-row" id="branchChoices"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Word Explorer pop: big picture floats clear of every control -->
+    <div id="wordPop" class="word-pop hidden" role="group" aria-label="Big picture word">
+      <button id="wordPopSay" class="word-pop-say" type="button" aria-label="Hear the word again">
+        <span id="wordPopPic" class="word-pop-pic" aria-hidden="true">🍎</span>
+        <span id="wordPopWord" class="word-pop-word">apple</span>
+      </button>
+      <button id="wordPopClose" class="word-pop-close" type="button" aria-label="Close big picture">✕</button>
+    </div>
+
+    <!-- celebration confetti (non-interactive) -->
+    <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- Grown-ups corner: press-and-hold so a child's tap does nothing -->
+    <button id="parentsBtn" type="button" class="parents-btn" aria-label="Grown-up settings. Press and hold to open.">
+      <span aria-hidden="true">⚙</span><span>Grown-ups</span>
+    </button>
+    <div id="parentsPanel" class="parents-panel hidden" role="dialog" aria-label="Grown-up settings">
+      <button id="parentsClose" type="button" class="parent-row-btn">✕ Close</button>
+      <button id="parentsSound" type="button" class="parent-row-btn" aria-pressed="false">Sound: On</button>
+      <button id="parentsSpeech" type="button" class="parent-row-btn" aria-pressed="false">Talking: On</button>
+      <p class="parents-panel-tip">Tip: press and hold “Grown-ups” (bottom corner) to open this.</p>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="procgen.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
